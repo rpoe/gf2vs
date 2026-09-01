@@ -12,7 +12,9 @@
 // There are functions for verifying is a vector a base vector.
 // The boolean operations and the vector operations are implemented.
 // The count of ones is considered the norm of the vectors. It is the l_1 norm, or hamming weight
-// of the vector. Some times this function is named popcount. It is the result of the scalar product.
+// of the vector. Some times this function is named popcount.
+// It is the result of the scalar product.
+//
 // The scalar product deliveres the count of common bits of 2 vectors.
 // Sub vector spaces are supported. Each set of vectors spans a sub vector space.
 // If the size of the set equals the dimension of the subspace. The set is
@@ -112,7 +114,7 @@ func (s *GF2VectorSpace) NewGF2Vector(value uint) *GF2Vector {
 }
 
 // NewGF2VectorSet return a set of vectors with the values given.
-// TODO add test // zero subspace
+// If u has no members return zero subspace.
 func (s *GF2VectorSpace) NewGF2VectorSet(u []uint) GF2VectorSet {
 	if len(u) == 0 {
 		// return empty set
@@ -173,7 +175,7 @@ func (s *GF2VectorSpace) GF2VectorSpaceBase() GF2VectorSet {
 
 /////////////////////////////////////// GF2VectorSubspace /////////////////////
 
-// String returns a string representing
+// String returns a string represention
 func (sp *GF2VectorSubspace) String() string {
 	return fmt.Sprintf("GF(2)ssp{%v: %v, %v}", sp.dim, sp.ones, sp.container)
 }
@@ -190,7 +192,7 @@ func (sp *GF2VectorSubspace) GF2BaseVector(i uint) *GF2Vector {
 	return nil
 }
 
-// GF2VectroSpaceBase return the set of base vectors of s.
+// GF2VectorSpaceBase return the set of base vectors of s.
 func (sb *GF2VectorSubspace) GF2VectorSpaceBase() GF2VectorSet {
 	set := make(GF2VectorSet, 0, sb.dim)
 	o := sb.ones
@@ -241,13 +243,12 @@ func (v *GF2Vector) IsOnes() bool {
 	return v.val == v.sp.ones
 }
 
-/* TODO
-Cmp compares x and y and returns:
-
--1 if x < y;
-0 if x == y;
-+1 if x > y.
-*/
+// Equal return true if v and u are same,
+// have vector space with same dim and same val.
+func (v *GF2Vector) Equal(u *GF2Vector) bool {
+	return v.sp.dim == u.sp.dim &&
+		v.val == u.val
+}
 
 // BaseVector return the base vector representing the base with index i in the same vector space.
 func (v *GF2Vector) GF2BaseVector(i uint) *GF2Vector {
@@ -300,7 +301,7 @@ func (set GF2VectorSet) Subspace() (ssp *GF2VectorSubspace) {
 // Subspace return first subspace of set, with dim.
 // Check all combinations of subsets of a set of bit vectors
 // to see wether a subset is confined to a subspace.
-// If found equals false sp is nil.
+// If found equals false and sp is nil.
 // dim is int and must be greater 0, to support combinations.
 func (set GF2VectorSet) HasSubspaceWithDim(dim int) (sp *GF2VectorSubspace, found bool) {
 	if dim < 0 {
@@ -388,7 +389,7 @@ func Or(x ...*GF2Vector) *GF2Vector {
 	return &z
 }
 
-// Xor return x_1 | x_2 | ...,
+// Xor return x_1 ^ x_2 ^ ...,
 // panic, if x_i and x_j are of vector spaces of different dimension.
 func Xor(x ...*GF2Vector) *GF2Vector {
 	n := len(x)
@@ -405,7 +406,7 @@ func Xor(x ...*GF2Vector) *GF2Vector {
 	return &z
 }
 
-// ComplementAnd return z = Not(And(x) = ^(x_1 | x_2 | ...),
+// ComplementAnd return z = Not(And(x) = ^(x_1 & x_2 & ...),
 // This can be used to as complement mask
 // TODO add test
 func ComplementAnd(x ...*GF2Vector) *GF2Vector {
@@ -452,7 +453,8 @@ func OnesCount(x *GF2Vector) int {
 	return bits.OnesCount(x.val)
 }
 
-// ScalarProduct returns the scalar product of 2 vectors, which is the norm, the OnesCount of the product vector.
+// ScalarProduct returns the scalar product of 2 vectors, which is the norm,
+// the OnesCount of the product vector.
 func ScalarProduct(a, b *GF2Vector) int {
 	prod := And(a, b)
 	return OnesCount(prod)
