@@ -175,18 +175,20 @@ func (s *GF2VectorSpace) GF2VectorSpaceBase() GF2VectorSet {
 
 /////////////////////////////////////// GF2VectorSubspace /////////////////////
 
-// String returns a string represention
+// String returns a string represention.
 func (sp *GF2VectorSubspace) String() string {
 	return fmt.Sprintf("GF(2)ssp{%v: %v, %v}", sp.dim, sp.ones, sp.container)
 }
 
-// NewGF2Vector not implemented, panic if accidently called
+// NewGF2Vector not implemented, panic if accidently called.
+// Vectors live only in a vector space not in a subspace.
 func (sp *GF2VectorSubspace) NewGF2Vector(value uint) *GF2Vector {
 	panic("not implemented")
 	return nil
 }
 
-// GF2BaseVector not implemented, panic if accidently called
+// GF2BaseVector not implemented, panic if accidently called.
+// Base vectors are only indexed for a vector space not for a subspace.
 func (sp *GF2VectorSubspace) GF2BaseVector(i uint) *GF2Vector {
 	panic("not implemented")
 	return nil
@@ -273,7 +275,8 @@ func (v *GF2Vector) IsBaseVector() bool {
 	return (c > 0) && (c&(c-1)) == 0
 }
 
-// UnitVectors return the set of unit vectors of the given bit vector
+// UnitVectors return the set of unit vectors of the given bit vector.
+// Sometimes this is called bit decomp.
 func (v *GF2Vector) UnitVectors() GF2VectorSet {
 	vec := v.Val()
 	res := make([]*GF2Vector, 0, bits.Len(vec))
@@ -407,8 +410,7 @@ func Xor(x ...*GF2Vector) *GF2Vector {
 }
 
 // ComplementAnd return z = Not(And(x) = ^(x_1 & x_2 & ...),
-// This can be used to as complement mask
-// TODO add test
+// This can be used as complement mask
 func ComplementAnd(x ...*GF2Vector) *GF2Vector {
 	z := And(x...)
 	return Not(z)

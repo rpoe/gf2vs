@@ -286,7 +286,6 @@ func TestGF2Ones(t *testing.T) {
 	}
 }
 
-// One combined test for the function of GF2VectorSpace and GF2Vector
 func TestGF2BaseVector(t *testing.T) {
 	cases := []struct {
 		dim   uint
@@ -443,7 +442,7 @@ func TestCopy(t *testing.T) {
 	}
 }
 
-func TestGF2VectorVal(t *testing.T) {
+func TestVal(t *testing.T) {
 	s := NewGF2VectorSpace(3)
 	v := GF2Vector{s, 2}
 	want := "010"
@@ -502,6 +501,10 @@ func TestIsOnes(t *testing.T) {
 		}
 	}
 }
+
+// Equal return true if v and u are same,
+// have vector space with same dim and same val.
+// TODO func (v *GF2Vector) Equal(u *GF2Vector) bool {
 
 func TestIndexIsBaseVector(t *testing.T) {
 	cases := []struct {
@@ -663,7 +666,6 @@ func TestContainsBitOfVector(t *testing.T) {
 	}
 }
 
-// RemoveBitsOfVector remove the bits of v from the elements of set
 func TestSetClearBits(t *testing.T) {
 	cases := []struct {
 		n   uint
@@ -1165,6 +1167,10 @@ func TestXor(t *testing.T) {
 		}
 	}
 }
+
+// ComplementAnd return z = Not(And(x) = ^(x_1 & x_2 & ...),
+// This can be used to as complement mask
+// TODO func ComplementAnd(x ...*GF2Vector) *GF2Vector {
 
 func TestComplementOr(t *testing.T) {
 	casesp := []struct {
@@ -1680,291 +1686,6 @@ func TestScalarProduct(t *testing.T) {
 		}
 	}
 }
-
-/*
-func TestSpanOfSet(t *testing.T) {
-	cases := []struct {
-		dim   uint
-		a     []uint
-		span  uint
-		spDim int
-	}{
-		// 0
-		{1, []uint{0}, 0, 0},
-		{1, []uint{1}, 1, 1},
-		{2, []uint{2}, 2, 1},
-		{3, []uint{4}, 4, 1},
-		{3, []uint{7}, 7, 3},
-		{1, []uint{0, 0}, 0, 0},
-		{1, []uint{0, 1}, 1, 1},
-		{1, []uint{1, 0}, 1, 1},
-		{1, []uint{1, 1}, 1, 1},
-		{2, []uint{0, 0}, 0, 0},
-		// 10
-		{2, []uint{0, 1}, 1, 1},
-		{2, []uint{0, 2}, 2, 1},
-		{2, []uint{0, 3}, 3, 2},
-		{2, []uint{1, 0}, 1, 1},
-		{2, []uint{1, 1}, 1, 1},
-		{2, []uint{1, 2}, 3, 2},
-		{2, []uint{1, 3}, 3, 2},
-		{2, []uint{2, 0}, 2, 1},
-		{2, []uint{2, 1}, 3, 2},
-		{2, []uint{2, 2}, 2, 1},
-		// 20
-		{2, []uint{2, 3}, 3, 2},
-		{2, []uint{3, 0}, 3, 2},
-		{2, []uint{3, 1}, 3, 2},
-		{2, []uint{3, 2}, 3, 2},
-		{2, []uint{3, 3}, 3, 2},
-		{3, []uint{0, 0}, 0, 0},
-		{3, []uint{0, 1}, 1, 1},
-		{3, []uint{0, 2}, 2, 1},
-		{3, []uint{0, 3}, 3, 2},
-		{3, []uint{0, 4}, 4, 1},
-		// 30
-		{3, []uint{0, 5}, 5, 2},
-		{3, []uint{0, 6}, 6, 2},
-		{3, []uint{0, 7}, 7, 3},
-		{3, []uint{1, 0}, 1, 1},
-		{3, []uint{1, 1}, 1, 1},
-		{3, []uint{1, 2}, 3, 2},
-		{3, []uint{1, 3}, 3, 2},
-		{3, []uint{1, 4}, 5, 2},
-		{3, []uint{1, 5}, 5, 2},
-		{3, []uint{1, 7}, 7, 3},
-		// 40
-		{3, []uint{2, 0}, 2, 1},
-		{3, []uint{2, 1}, 3, 2},
-		{3, []uint{2, 2}, 2, 1},
-		{3, []uint{2, 3}, 3, 2},
-		{3, []uint{2, 4}, 6, 2},
-		{3, []uint{2, 5}, 7, 3},
-		{3, []uint{2, 6}, 6, 2},
-		{3, []uint{2, 7}, 7, 3},
-		{3, []uint{3, 0}, 3, 2},
-		{3, []uint{3, 1}, 3, 2},
-		// 50
-		{3, []uint{3, 2}, 3, 2},
-		{3, []uint{3, 3}, 3, 2},
-		{3, []uint{3, 4}, 7, 3},
-		{3, []uint{3, 5}, 7, 3},
-		{3, []uint{3, 6}, 7, 3},
-		{3, []uint{3, 7}, 7, 3},
-		{3, []uint{4, 0}, 4, 1},
-		{3, []uint{4, 1}, 5, 2},
-		{3, []uint{4, 2}, 6, 2},
-		{3, []uint{4, 3}, 7, 3},
-		// 60
-		{3, []uint{4, 4}, 4, 1},
-		{3, []uint{4, 5}, 5, 2},
-		{3, []uint{4, 6}, 6, 2},
-		{3, []uint{4, 7}, 7, 3},
-		{3, []uint{5, 0}, 5, 2},
-		{3, []uint{5, 1}, 5, 2},
-		{3, []uint{5, 2}, 7, 3},
-		{3, []uint{5, 3}, 7, 3},
-		{3, []uint{5, 4}, 5, 2},
-		{3, []uint{5, 5}, 5, 2},
-		// 70
-		{3, []uint{5, 6}, 7, 3},
-		{3, []uint{5, 7}, 7, 3},
-		{3, []uint{6, 0}, 6, 2},
-		{3, []uint{6, 1}, 7, 3},
-		{3, []uint{6, 2}, 6, 2},
-		{3, []uint{6, 3}, 7, 3},
-		{3, []uint{6, 4}, 6, 2},
-		{3, []uint{6, 5}, 7, 3},
-		{3, []uint{6, 6}, 6, 2},
-		{3, []uint{6, 7}, 7, 3},
-		// 80
-		{3, []uint{7, 0}, 7, 3},
-		{3, []uint{7, 1}, 7, 3},
-		{3, []uint{7, 2}, 7, 3},
-		{3, []uint{7, 3}, 7, 3},
-		{3, []uint{7, 4}, 7, 3},
-		{3, []uint{7, 5}, 7, 3},
-		{3, []uint{7, 6}, 7, 3},
-		{3, []uint{7, 7}, 7, 3},
-		{3, []uint{2, 7, 7}, 7, 3},
-		// 90
-		{3, []uint{1, 2, 3}, 3, 2},
-		{3, []uint{2, 4, 6}, 6, 2},
-		{3, []uint{1, 4, 5}, 5, 2},
-	}
-	for ic, c := range cases {
-		//fmt.Println(i)
-		sp := NewGF2VectorSpace(c.dim)
-		s := make(GF2VectorSet, len(c.a))
-		for i := range c.a {
-			s[i] = sp.NewGF2Vector(c.a[i])
-		}
-		span, spDim := s.SpanOfSet()
-		if span.Val() != c.span || spDim != c.spDim {
-			t.Errorf("%v: %v.SpanOfSet() = %v, %v, want %b, %v",
-				ic, s, span, spDim, c.span, c.spDim)
-		}
-	}
-}
-
-func TestBitDecomp(t *testing.T) {
-	cases := []struct {
-		dim  uint
-		val  uint
-		base []uint
-	}{
-		{1, 0, []uint{}},
-		{1, 1, []uint{1}},
-		{2, 0, []uint{}},
-		{2, 1, []uint{1}},
-		{2, 2, []uint{2}},
-		{2, 3, []uint{1, 2}},
-	}
-	for _, c := range cases {
-		sp := NewGF2VectorSpace(c.dim)
-		vc := sp.NewGF2Vector(c.val)
-		vBase := sp.NewGF2VectorSet(c.base)
-		base := vc.BitDecomp()
-		if !reflect.DeepEqual(base, vBase) {
-			t.Errorf("%v.BitDecomp() = \n%v, want \n%v", vc, base, vBase)
-		}
-	}
-}
-
-func TestSubspaceOfSet(t *testing.T) {
-	cases := []struct {
-		dim     uint
-		sbstDim int
-		set     []uint
-		val     uint
-		found   bool
-	}{
-		{4, 1, []uint{2, 3, 7, 5}, 2, true},
-		{4, 2, []uint{3, 3, 7, 5}, 3, true},
-		{4, 2, []uint{3, 5, 9, 5}, 5, true},
-		{4, 2, []uint{3, 5, 9, 6}, 0, false},
-		{4, 2, []uint{7, 9, 7, 8}, 9, true},
-		{4, 3, []uint{7, 9, 7, 8}, 0, false},
-		{5, 3, []uint{7, 9, 7, 3, 8}, 7, true},
-		{5, 3, []uint{5, 9, 7, 3, 8}, 13, true},
-		{5, 3, []uint{16, 5, 7, 3, 8}, 7, true},
-		{5, 3, []uint{9, 5, 7, 3, 8}, 13, true},
-	}
-	for _, c := range cases {
-		sp := NewGF2VectorSpace(c.dim)
-		set := sp.NewGF2VectorSet(c.set)
-		v, found := set.Subspace(c.sbstDim)
-		val := uint(0)
-		if found {
-			val = v.subOnes
-		}
-		if found != c.found || val != c.val {
-			t.Errorf("%v.Subspace(%v, %v) =\n%v, %v, want\n%v, %v",
-				c.set, set, c.sbstDim, val, found, c.val, c.found)
-		}
-	}
-}
-*/
-/*
-func TestReduceOtherInUnit(t *testing.T) {
-	cases := []struct {
-		val         int
-		allDigits   int
-		u           []int
-		grid        []int
-		gridReduced []int
-	}{
-		{3, 0b1111, []int{0, 1, 2, 3}, []int{3, 3, 7, 11}, []int{3, 3, 4, 8}},
-		{5, 0b1111, []int{0, 1, 4, 5}, []int{3, 5, 7, 6, 9, 5}, []int{2, 5, 7, 6, 8, 5}},
-		{1, 0b1111, []int{0, 1, 4, 5}, []int{4, 6, 7, 5, 8, 6}, []int{4, 6, 7, 5, 8, 6}},
-		{7, 0b11111, []int{0, 1, 2, 3, 4}, []int{9, 5, 7, 3, 8}, []int{8, 5, 7, 3, 8}},
-	}
-	for _, c := range cases {
-		gridWork := make([]int, len(c.grid))
-		copy(gridWork, c.grid)
-		reduceOtherInUnit(c.val, c.allDigits, c.u, gridWork)
-		if !reflect.DeepEqual(gridWork, c.gridReduced) {
-			t.Errorf("reduceOtherInUnit(%v, %0b, %v, %v) =\n%v, want\n%v",
-				c.val, c.allDigits, c.u, c.grid, gridWork, c.gridReduced)
-		}
-	}
-}
-
-func TestUnitBits(t *testing.T) {
-	cases := []struct {
-		vec uint
-		res []int
-	}{
-		{0, []int{}},
-		{1, []int{1}},
-		{2, []int{2}},
-		{3, []int{1, 2}},
-		{4, []int{4}},
-		{5, []int{1, 4}},
-		{6, []int{2, 4}},
-		{7, []int{1, 2, 4}},
-	}
-	for _, c := range cases {
-		res := unitBits(c.vec)
-		if !reflect.DeepEqual(res, c.res) {
-			t.Errorf("unitBits(%v) = \n%v, want\n%v", c.vec, res, c.res)
-		}
-	}
-}
-
-func TestIsValueInSet(t *testing.T) {
-	cases := []struct {
-		value int
-		set   []int
-		grid  []int
-		isIn  bool
-	}{
-		{0, []int{0, 1}, []int{1, 2}, false},
-		{1, []int{0, 1}, []int{1, 2}, true},
-		{2, []int{0, 1}, []int{1, 2}, true},
-		{3, []int{0, 1}, []int{1, 2}, true},
-		{4, []int{0, 1}, []int{1, 2}, false},
-		{4, []int{0, 1}, []int{1, 4}, true},
-		{4, []int{0, 1}, []int{1, 5}, true},
-		{4, []int{0, 1}, []int{1, 6}, true},
-		{5, []int{0, 1}, []int{1, 2}, true},
-	}
-	for _, c := range cases[0:] {
-		isIn := isValueInSet(c.value, c.set, c.grid)
-		if isIn != c.isIn {
-			t.Errorf("isValueInSet(%v, %v, %v) = %v, want %v",
-				c.value, c.set, c.grid, isIn, c.isIn)
-		}
-	}
-}
-
-func TestRemoveValueFromSet(t *testing.T) {
-	cases := []struct {
-		d         int
-		allDigits int
-		set       []int
-		grid      []int
-		gridNew   []int
-	}{
-		{1, 3, []int{0, 1}, []int{1, 2}, []int{0, 2}},
-		{2, 3, []int{0, 1}, []int{1, 2}, []int{1, 0}},
-		{2, 7, []int{0, 1}, []int{3, 7}, []int{1, 5}},
-		{2, 15, []int{0, 1}, []int{3, 7}, []int{1, 5}},
-		{2, 15, []int{0, 1}, []int{6, 7}, []int{4, 5}},
-		{2, 15, []int{0, 1}, []int{5, 7}, []int{5, 5}},
-		{2, 15, []int{0, 1}, []int{13, 7}, []int{13, 5}},
-		{2, 15, []int{0, 1}, []int{13, 12}, []int{13, 12}},
-	}
-	for _, c := range cases[0:] {
-		grds := fmt.Sprint(c.grid)
-		removeValueFromSet(c.d, c.allDigits, c.set, c.grid)
-		if !reflect.DeepEqual(c.grid, c.gridNew) {
-			t.Errorf("removeValueFromSet(%v, %v, %v, %v) grid = \n%v, want\n%v",
-				c.d, c.allDigits, c.set, grds, c.grid, c.gridNew)
-		}
-	}
-}
-*/
 
 /////////////////////////////////////// utility functions /////////////////////
 
