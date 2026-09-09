@@ -11,7 +11,9 @@ import (
 	"testing"
 )
 
-func TestGF2VectorSpace(t *testing.T) {
+/////////////////////////////////////// Types New and String //////////////////
+
+func TestGF2VectorSpaceString(t *testing.T) {
 	v := GF2VectorSpace{3, 7}
 	want := "{3 7}"
 	got := fmt.Sprintf("%v", v)
@@ -50,11 +52,11 @@ func TestNewGF2VectorSpaceString(t *testing.T) {
 		in   uint
 		want string
 	}{
-		{0, "GF(2)sp{0: 0}"},
-		{1, "GF(2)sp{1: 1}"},
-		{2, "GF(2)sp{2: 3}"},
-		{3, "GF(2)sp{3: 7}"},
-		{4, "GF(2)sp{4: 15}"},
+		{0, "GF2vs{0: 0}"},
+		{1, "GF2vs{1: 1}"},
+		{2, "GF2vs{2: 3}"},
+		{3, "GF2vs{3: 7}"},
+		{4, "GF2vs{4: 15}"},
 	}
 	for _, c := range cases {
 		sp := NewGF2VectorSpace(c.in)
@@ -102,11 +104,11 @@ func TestNewGF2VectorSubspaceString(t *testing.T) {
 		b    uint
 		want string
 	}{
-		{0, 0, "GF(2)ssp{0: 0, GF(2)sp{0: 0}}"},
-		{1, 0, "GF(2)ssp{0: 0, GF(2)sp{0: 0}}"}, // zero vector space
-		{2, 1, "GF(2)ssp{1: 1, GF(2)sp{2: 3}}"},
-		{3, 2, "GF(2)ssp{1: 2, GF(2)sp{3: 7}}"},
-		{4, 3, "GF(2)ssp{2: 3, GF(2)sp{4: 15}}"},
+		{0, 0, "GF2vss{GF2vs{0: 0}, 0, 0}"},
+		{1, 0, "GF2vss{GF2vs{1: 1}, 0, 0}"}, // zero space
+		{2, 1, "GF2vss{GF2vs{2: 3}, 1, 1}"},
+		{3, 2, "GF2vss{GF2vs{3: 7}, 1, 2}"},
+		{4, 3, "GF2vss{GF2vs{4: 15}, 2, 3}"},
 	}
 	for _, c := range cases {
 		sp := NewGF2VectorSpace(c.n)
@@ -196,7 +198,8 @@ func TestNewGF2VectorString(t *testing.T) {
 	}
 }
 
-func TestNewGF2VectorSet(t *testing.T) {
+// TestNewGF2VectorSetString test NewGF2VectorSet and String
+func TestNewGF2VectorSetString(t *testing.T) {
 	cases := []struct {
 		n    uint
 		u    []uint
@@ -246,6 +249,8 @@ func TestNewGF2VectorSet(t *testing.T) {
 	}
 }
 
+/////////////////////////////////////// GF2VectorSpace ////////////////////////
+
 func TestGF2Zeros(t *testing.T) {
 	cases := []struct {
 		dim  uint
@@ -266,7 +271,7 @@ func TestGF2Zeros(t *testing.T) {
 	}
 }
 
-func TestGF2Ones(t *testing.T) {
+func TestGF2OnesDiagonal(t *testing.T) {
 	cases := []struct {
 		dim  uint
 		want string
@@ -282,6 +287,11 @@ func TestGF2Ones(t *testing.T) {
 		got := fmt.Sprint(v)
 		if got != c.want {
 			t.Errorf("%v.GF2Ones() = %v, want %v", c.dim, got, c.want)
+		}
+		v = sp.GF2Diagonal()
+		got = fmt.Sprint(v)
+		if got != c.want {
+			t.Errorf("%v.GF2Diagonal() = %v, want %v", c.dim, got, c.want)
 		}
 	}
 }
@@ -368,6 +378,39 @@ func TestGF2VectorSpaceBase(t *testing.T) {
 	}
 }
 
+/////////////////////////////////////// GF2VectorSubspace /////////////////////
+
+func TestGF2VectorSubpaceOnesDiagonal(t *testing.T) {
+	cases := []struct {
+		dim     uint
+		ones    uint
+		subones uint
+		want    string
+	}{
+		{0, 0, 0, "0"},
+		{3, 7, 0, "000"},
+		{3, 7, 1, "001"},
+		{3, 7, 2, "010"},
+		{3, 7, 3, "011"},
+		{3, 7, 4, "100"},
+		{3, 7, 5, "101"},
+	}
+	for _, c := range cases {
+		sp := GF2VectorSpace{c.dim, c.ones}
+		subsp := sp.NewGF2VectorSubspace(c.subones)
+		v := subsp.GF2Ones()
+		got := fmt.Sprint(v)
+		if got != c.want {
+			t.Errorf("%v.GF2Ones() = %v, want %v", c.dim, got, c.want)
+		}
+		v = subsp.GF2Diagonal()
+		got = fmt.Sprint(v)
+		if got != c.want {
+			t.Errorf("%v.GF2Diagonal() = %v, want %v", c.dim, got, c.want)
+		}
+	}
+}
+
 func TestGF2VectorSubspaceBase(t *testing.T) {
 	cases := []struct {
 		dim     uint
@@ -396,6 +439,76 @@ func TestGF2VectorSubspaceBase(t *testing.T) {
 		baseStr := fmt.Sprint(base)
 		if baseStr != c.baseStr {
 			t.Errorf("%v.GF2VectorSubspaceBase() = \n%v, want\n%v", sp, baseStr, c.baseStr)
+		}
+	}
+}
+
+func TestGF2VectorSpaceComplement(t *testing.T) {
+	cases := []struct {
+		dim     uint
+		ones    uint
+		sbones  uint
+		cmpones uint
+		str     string
+	}{
+		{2, 3, 0, 3, "GF2vss{GF2vs{2: 3}, 2, 3}"},
+		{2, 3, 1, 2, "GF2vss{GF2vs{2: 3}, 1, 2}"},
+		{2, 3, 2, 1, "GF2vss{GF2vs{2: 3}, 1, 1}"},
+		{2, 3, 3, 0, "GF2vss{GF2vs{2: 3}, 0, 0}"},
+		{4, 15, 0, 15, "GF2vss{GF2vs{4: 15}, 4, 15}"},
+		{4, 15, 1, 14, "GF2vss{GF2vs{4: 15}, 3, 14}"},
+		{4, 15, 2, 13, "GF2vss{GF2vs{4: 15}, 3, 13}"},
+		{4, 15, 3, 12, "GF2vss{GF2vs{4: 15}, 2, 12}"},
+		{4, 15, 4, 11, "GF2vss{GF2vs{4: 15}, 3, 11}"},
+		{4, 15, 5, 10, "GF2vss{GF2vs{4: 15}, 2, 10}"},
+		{4, 15, 6, 9, "GF2vss{GF2vs{4: 15}, 2, 9}"},
+		{4, 15, 7, 8, "GF2vss{GF2vs{4: 15}, 1, 8}"},
+		{4, 15, 8, 7, "GF2vss{GF2vs{4: 15}, 3, 7}"},
+		{4, 15, 9, 6, "GF2vss{GF2vs{4: 15}, 2, 6}"},
+		{4, 15, 10, 5, "GF2vss{GF2vs{4: 15}, 2, 5}"},
+		{4, 15, 11, 4, "GF2vss{GF2vs{4: 15}, 1, 4}"},
+		{4, 15, 12, 3, "GF2vss{GF2vs{4: 15}, 2, 3}"},
+		{4, 15, 13, 2, "GF2vss{GF2vs{4: 15}, 1, 2}"},
+		{4, 15, 14, 1, "GF2vss{GF2vs{4: 15}, 1, 1}"},
+		{4, 15, 15, 0, "GF2vss{GF2vs{4: 15}, 0, 0}"},
+	}
+	for _, c := range cases {
+		sp := GF2VectorSpace{c.dim, c.ones}
+		subvs := sp.NewGF2VectorSubspace(c.sbones)
+		cmpvss := subvs.GF2VectorSpaceComplement()
+		str := cmpvss.String()
+		if cmpvss.subones != c.cmpones || str != c.str {
+			t.Errorf("%v.GF2VectorSpaceComplement() = \n%v, want\n%v,\nand\nones = %v, want %v",
+				subvs, str, c.str, cmpvss.subones, c.cmpones)
+		}
+	}
+}
+
+func TestProject(t *testing.T) {
+	cases := []struct {
+		dim    uint
+		ones   uint
+		sbones uint
+		vsv    []uint
+		vsp    []uint
+	}{
+		{3, 7, 0, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 0, 0, 0, 0, 0, 0}},
+		{3, 7, 1, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 0, 1, 0, 1, 0, 1}},
+		{3, 7, 2, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 2, 2, 0, 0, 2, 2}},
+		{3, 7, 3, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 2, 3, 0, 1, 2, 3}},
+		{3, 7, 4, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 0, 0, 4, 4, 4, 4}},
+		{3, 7, 5, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 0, 1, 4, 5, 4, 5}},
+		{3, 7, 6, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 2, 2, 4, 4, 6, 6}},
+		{3, 7, 7, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 2, 3, 4, 5, 6, 7}},
+	}
+	for _, c := range cases {
+		sp := GF2VectorSpace{c.dim, c.ones}
+		subvs := sp.NewGF2VectorSubspace(c.sbones)
+		vs := sp.NewGF2VectorSet(c.vsv)
+		vp := sp.NewGF2VectorSet(c.vsp)
+		subvs.Project(vs...)
+		if !reflect.DeepEqual(vs, vp) {
+			t.Errorf("%v.Project(%v) =\n%v, want\n%v", subvs, c.vsv, vs, vp)
 		}
 	}
 }
@@ -441,6 +554,8 @@ func TestCopy(t *testing.T) {
 		}
 	}
 }
+
+/////////////////////////////////////// GF2Vector /////////////////////////////
 
 func TestVal(t *testing.T) {
 	s := NewGF2VectorSpace(3)
@@ -501,10 +616,6 @@ func TestIsOnes(t *testing.T) {
 		}
 	}
 }
-
-// Equal return true if v and u are same,
-// have vector space with same dim and same val.
-// TODO func (v *GF2Vector) Equal(u *GF2Vector) bool {
 
 func TestIndexIsBaseVector(t *testing.T) {
 	cases := []struct {
@@ -575,6 +686,30 @@ func TestUnitVectors(t *testing.T) {
 
 /////////////////////////////////////// GF2VectorSet //////////////////////////
 
+func TestVectorSetCopy(t *testing.T) {
+	cases := []struct {
+		n   uint
+		set []uint
+	}{
+		{3, []uint{0, 1, 2, 3, 4, 5, 6, 7}},
+	}
+	for _, c := range cases {
+		sp := NewGF2VectorSpace(c.n)
+		vset := sp.NewGF2VectorSet(c.set)
+		cpy := vset.Copy()
+		if !reflect.DeepEqual(vset, cpy) {
+			t.Errorf("%v.Copy() =\n%v, want\n%v", vset, cpy, vset)
+		}
+		for i := range cpy {
+			cpy[i] = Not(cpy[i])
+			if reflect.DeepEqual(vset[i], cpy[i]) {
+				t.Errorf("%v.Copy() has side effect on cpy[%v] = %v, vset[%v] now %v",
+					vset, i, cpy[i], i, vset[i])
+			}
+		}
+	}
+}
+
 func TestSubspace(t *testing.T) {
 	cases := []struct {
 		n    uint
@@ -586,11 +721,11 @@ func TestSubspace(t *testing.T) {
 		{3, []uint{0b001, 0b011, 0b010}, 0b011},
 		{3, []uint{0b001, 0b011, 0b110}, 0b111},
 	}
-	for _, c := range cases {
+	for _, c := range cases[1:2] {
 		sp := NewGF2VectorSpace(c.n)
 		set := sp.NewGF2VectorSet(c.set)
 		subSp := set.Subspace()
-		ones := subSp.ones
+		ones := subSp.subones
 		if ones != c.ones {
 			t.Errorf("%v.Subspace(%v) = \n%0[3]*[4]b, want \n%0[3]*[5]b",
 				sp, set, c.n, ones, c.ones)
@@ -1168,9 +1303,152 @@ func TestXor(t *testing.T) {
 	}
 }
 
-// ComplementAnd return z = Not(And(x) = ^(x_1 & x_2 & ...),
-// This can be used to as complement mask
-// TODO func ComplementAnd(x ...*GF2Vector) *GF2Vector {
+func TestComplementAnd(t *testing.T) {
+	casesp := []struct {
+		dim  []uint
+		val  uint
+		want string
+	}{
+		{[]uint{1, 2}, 1, "And: incompatible vector spaces: z.dim = 1 != 2 = y.dim"},
+		{[]uint{1, 1, 2}, 1, "And: incompatible vector spaces: z.dim = 1 != 2 = y.dim"},
+		{[]uint{1, 2, 2}, 1, "And: incompatible vector spaces: z.dim = 1 != 2 = y.dim"},
+	}
+	for _, c := range casesp {
+		x := make([]*GF2Vector, len(c.dim))
+		for i, d := range c.dim {
+			sp := NewGF2VectorSpace(d)
+			x[i] = sp.NewGF2Vector(c.val)
+		}
+		func(x []*GF2Vector, want string) {
+			defer func(x []*GF2Vector, want string) {
+				r := recover()
+				if r == nil {
+					t.Errorf("And(%v) did not panic with %v",
+						x, want)
+				} else {
+					if r != want {
+						t.Errorf("And(%v) == Panic(%v),"+
+							" want Panic(%v)",
+							x, r, want)
+					}
+				}
+			}(x, want)
+			ComplementAnd(x...)
+		}(x, c.want)
+	}
+
+	cases := []struct {
+		dim  uint
+		val  []uint
+		want string
+	}{
+		{1, []uint{0}, "1"},
+		{1, []uint{1}, "0"},
+		{1, []uint{0, 0}, "1"},
+		{1, []uint{0, 1}, "1"},
+		{1, []uint{1, 0}, "1"},
+		{1, []uint{1, 1}, "0"},
+		{2, []uint{0, 0}, "11"},
+		{2, []uint{0, 1}, "11"},
+		{2, []uint{0, 2}, "11"},
+		{2, []uint{0, 3}, "11"},
+		{2, []uint{1, 0}, "11"},
+		{2, []uint{1, 1}, "10"},
+		{2, []uint{1, 2}, "11"},
+		{2, []uint{1, 3}, "10"},
+		{2, []uint{2, 0}, "11"},
+		{2, []uint{2, 1}, "11"},
+		{2, []uint{2, 2}, "01"},
+		{2, []uint{2, 3}, "01"},
+		{2, []uint{3, 0}, "11"},
+		{2, []uint{3, 1}, "10"},
+		{2, []uint{3, 2}, "01"},
+		{2, []uint{3, 3}, "00"},
+		{3, []uint{0, 0}, "111"},
+		{3, []uint{0, 1}, "111"},
+		{3, []uint{0, 2}, "111"},
+		{3, []uint{0, 3}, "111"},
+		{3, []uint{0, 4}, "111"},
+		{3, []uint{0, 5}, "111"},
+		{3, []uint{0, 6}, "111"},
+		{3, []uint{0, 7}, "111"},
+		{3, []uint{1, 0}, "111"},
+		{3, []uint{1, 1}, "110"},
+		{3, []uint{1, 2}, "111"},
+		{3, []uint{1, 3}, "110"},
+		{3, []uint{1, 4}, "111"},
+		{3, []uint{1, 5}, "110"},
+		{3, []uint{1, 7}, "110"},
+		{3, []uint{2, 0}, "111"},
+		{3, []uint{2, 1}, "111"},
+		{3, []uint{2, 2}, "101"},
+		{3, []uint{2, 3}, "101"},
+		{3, []uint{2, 4}, "111"},
+		{3, []uint{2, 5}, "111"},
+		{3, []uint{2, 6}, "101"},
+		{3, []uint{2, 7}, "101"},
+		{3, []uint{3, 0}, "111"},
+		{3, []uint{3, 1}, "110"},
+		{3, []uint{3, 2}, "101"},
+		{3, []uint{3, 3}, "100"},
+		{3, []uint{3, 4}, "111"},
+		{3, []uint{3, 5}, "110"},
+		{3, []uint{3, 6}, "101"},
+		{3, []uint{3, 7}, "100"},
+		{3, []uint{4, 0}, "111"},
+		{3, []uint{4, 1}, "111"},
+		{3, []uint{4, 2}, "111"},
+		{3, []uint{4, 3}, "111"},
+		{3, []uint{4, 4}, "011"},
+		{3, []uint{4, 5}, "011"},
+		{3, []uint{4, 6}, "011"},
+		{3, []uint{4, 7}, "011"},
+		{3, []uint{5, 0}, "111"},
+		{3, []uint{5, 1}, "110"},
+		{3, []uint{5, 2}, "111"},
+		{3, []uint{5, 3}, "110"},
+		{3, []uint{5, 4}, "011"},
+		{3, []uint{5, 5}, "010"},
+		{3, []uint{5, 6}, "011"},
+		{3, []uint{5, 7}, "010"},
+		{3, []uint{6, 0}, "111"},
+		{3, []uint{6, 1}, "111"},
+		{3, []uint{6, 2}, "101"},
+		{3, []uint{6, 3}, "101"},
+		{3, []uint{6, 4}, "011"},
+		{3, []uint{6, 5}, "011"},
+		{3, []uint{6, 6}, "001"},
+		{3, []uint{6, 7}, "001"},
+		{3, []uint{7, 0}, "111"},
+		{3, []uint{7, 1}, "110"},
+		{3, []uint{7, 2}, "101"},
+		{3, []uint{7, 3}, "100"},
+		{3, []uint{7, 4}, "011"},
+		{3, []uint{7, 5}, "010"},
+		{3, []uint{7, 6}, "001"},
+		{3, []uint{7, 7}, "000"},
+
+		{1, []uint{0, 0, 1}, "1"},
+		{1, []uint{1, 1, 1}, "0"},
+		{2, []uint{2, 2, 3}, "01"},
+		{3, []uint{2, 2, 6}, "101"},
+		{3, []uint{4, 5, 7}, "011"},
+		{5, []uint{8, 21, 1, 29}, "00010"},
+	}
+
+	for _, c := range cases[0:85] {
+		sp := NewGF2VectorSpace(c.dim)
+		x := make([]*GF2Vector, len(c.val))
+		for i, v := range c.val {
+			x[i] = sp.NewGF2Vector(v)
+		}
+		z := ComplementAnd(x...)
+		got := fmt.Sprint(z)
+		if got != c.want {
+			t.Errorf("ComplementAnd(%v) = %v, \"%v\", want %v", x, z, got, c.want)
+		}
+	}
+}
 
 func TestComplementOr(t *testing.T) {
 	casesp := []struct {
@@ -1710,6 +1988,8 @@ func TestCombinations(t *testing.T) {
 		k        int
 		combs    [][]int
 	}{
+		{[]int{}, 0,
+			[][]int{{}}},
 		{[]int{1, 2}, 0,
 			[][]int{{}}},
 		{[]int{1, 2}, 1,

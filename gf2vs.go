@@ -1,27 +1,24 @@
-// Copyright 2024 Ralf Poeppel. All rights reserved.
+// Copyright 2024, 2026 Ralf Poeppel. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
 // Package gf2vs is implementing the type vector space of GF(2) the Galois Field of order 2.
 // It is sometimes called bit array (also known as bit map, bit set, bit string, or bit vector).
-// The vectors are defined as special type.
+// The vectors are defined as a special type.
 // In addition to math/bits it implements functions of the vector space of a given size.
 // Each vector is constraint to the vector space given at creation time.
 // The operation complement has only meaning for a vector space of a dedicated size.
 // The unit vectors are considered the base of the vector space.
 // There are functions for verifying is a vector a base vector.
 // The boolean operations and the vector operations are implemented.
-// The count of ones is considered the norm of the vectors. It is the l_1 norm, or hamming weight
-// of the vector. Some times this function is named popcount.
-// It is the result of the scalar product.
-//
-// The scalar product deliveres the count of common bits of 2 vectors.
+// The count of ones is considered the norm of the vectors. It is the l_1 norm, or
+// hamming weight of the vector. Some times this function is named popcount.
+// It is the result of the scalar product. It deliveres the count of common bits of 2 vectors.
 // Sub vector spaces are supported. Each set of vectors spans a sub vector space.
 // If the size of the set equals the dimension of the subspace. The set is
-// confined to a subspace. If a set is partinioned into 2 subsets and one of
-// the subsets is confined to a subspace, the second subset can be restricted to
-// the complement subspace of the vector space. Then the direct sum of the vector spaces exists.
-// The function RestrictToComplement is implementing this algorithmus.
+// confined to a subspace. The func Project is projecting a set of vectors to a supspace.
+//
+// There is no func Equal, as you can use reflect.DeepEqual
 package gf2vs
 
 import (
@@ -39,8 +36,9 @@ type GF2VectorSpace struct {
 
 // GF2VectorSubspace represents a vector subspace
 type GF2VectorSubspace struct {
-	*GF2VectorSpace                 // embbed vector space, a subspace is a space
-	container       *GF2VectorSpace // reference to the vector space containing this subspace
+	*GF2VectorSpace      // embbed vector space, a subspace has a parent space
+	subdim          uint // dimension of the vector subspace
+	subones         uint // bitvector where all bit are set, null vector is shared between space and suspace
 }
 
 // GF2vector represents a vector in GF(2^n) a bitvector of len n,
@@ -78,7 +76,7 @@ func NewGF2VectorSpace(n uint) *GF2VectorSpace {
 
 // String returns a string representing
 func (sp *GF2VectorSpace) String() string {
-	return fmt.Sprintf("GF(2)sp{%v: %v}", sp.dim, sp.ones)
+	return fmt.Sprintf("GF2vs{%v: %v}", sp.dim, sp.ones)
 }
 
 // NewGF2VectorSubspace create a sub vector space of sp with base bits b as sub space
@@ -86,16 +84,15 @@ func (sp *GF2VectorSpace) String() string {
 func (sp *GF2VectorSpace) NewGF2VectorSubspace(b uint) *GF2VectorSubspace {
 	zero := uint(0)
 	if b == zero {
-		sp = &GF2VectorSpace{zero, zero}
-		return &GF2VectorSubspace{sp, sp}
+		// Nullspace
+		return &GF2VectorSubspace{sp, zero, zero}
 	}
 	l := uint(bits.Len(b))
 	if l > sp.dim {
 		panic(fmt.Sprintf("NewGF2VectorSubspace(dim): vector %v not in space with dim = %v", b, sp.dim))
 	}
 	dim := uint(bits.OnesCount(b))
-	subsp := &GF2VectorSpace{dim, b} // GF2VectorSpace is embedded
-	return &GF2VectorSubspace{subsp, sp}
+	return &GF2VectorSubspace{sp, dim, b}
 }
 
 // NewGF2Vector create a vector with value in vector space,
@@ -144,9 +141,15 @@ func (s *GF2VectorSpace) GF2Zeros() *GF2Vector {
 }
 
 // GF2Ones return a GF2Vector where dim bits are set.
+// This is the diagonal of the unit hyper cube of the vector space.
 func (s *GF2VectorSpace) GF2Ones() *GF2Vector {
-	b := GF2Vector{s, s.ones}
-	return &b
+	return &GF2Vector{s, s.ones}
+}
+
+// GF2Diagonal returns the diagonal of the unit hypercube.
+// Same vector as returned by GF2Ones
+func (s *GF2VectorSpace) GF2Diagonal() *GF2Vector {
+	return &GF2Vector{s, s.ones}
 }
 
 // GF2BaseVector return a GF2Vector representing the base with index i.
@@ -177,7 +180,7 @@ func (s *GF2VectorSpace) GF2VectorSpaceBase() GF2VectorSet {
 
 // String returns a string represention.
 func (sp *GF2VectorSubspace) String() string {
-	return fmt.Sprintf("GF(2)ssp{%v: %v, %v}", sp.dim, sp.ones, sp.container)
+	return fmt.Sprintf("GF2vss{%v, %v, %v}", sp.GF2VectorSpace, sp.subdim, sp.subones)
 }
 
 // NewGF2Vector not implemented, panic if accidently called.
@@ -185,6 +188,18 @@ func (sp *GF2VectorSubspace) String() string {
 func (sp *GF2VectorSubspace) NewGF2Vector(value uint) *GF2Vector {
 	panic("not implemented")
 	return nil
+}
+
+// GF2Ones return a GF2Vector where dim bits are set.
+// This is the diagonal of the unit hyper cube of the vector space.
+func (s *GF2VectorSubspace) GF2Ones() *GF2Vector {
+	return &GF2Vector{s.GF2VectorSpace, s.subones}
+}
+
+// GF2Diagonal returns the diagonal of the unit hypercube.
+// Same vector as returned by GF2Ones
+func (s *GF2VectorSubspace) GF2Diagonal() *GF2Vector {
+	return &GF2Vector{s.GF2VectorSpace, s.subones}
 }
 
 // GF2BaseVector not implemented, panic if accidently called.
@@ -196,17 +211,35 @@ func (sp *GF2VectorSubspace) GF2BaseVector(i uint) *GF2Vector {
 
 // GF2VectorSpaceBase return the set of base vectors of s.
 func (sb *GF2VectorSubspace) GF2VectorSpaceBase() GF2VectorSet {
-	set := make(GF2VectorSet, 0, sb.dim)
-	o := sb.ones
+	set := make(GF2VectorSet, 0, sb.subdim)
+	o := sb.subones
 	for o != 0 {
 		b := bits.TrailingZeros(o)
 		v := uint(1) << b
-		sp := sb.container
+		sp := sb.GF2VectorSpace
 		vv := sp.NewGF2Vector(v)
 		set = append(set, vv)
 		o -= v
 	}
 	return set
+}
+
+// GF2VectorSpaceComplement returns the complement vector subspace
+// to the given vector subspace
+func (sb *GF2VectorSubspace) GF2VectorSpaceComplement() *GF2VectorSubspace {
+	sp := sb.GF2VectorSpace
+	spo := sp.GF2Ones()
+	sbo := sb.GF2Ones()
+	sbco := Not(And(spo, sbo))
+	return sp.NewGF2VectorSubspace(sbco.val)
+}
+
+// Project projects the given vectors orthogonal on the subspace.
+func (sp *GF2VectorSubspace) Project(vs ...*GF2Vector) {
+	o := sp.subones
+	for i := range vs {
+		vs[i].val &= o
+	}
 }
 
 /////////////////////////////////////// GF2Vector /////////////////////////////
@@ -243,13 +276,6 @@ func (v *GF2Vector) IsZeros() bool {
 // IsOnes return true if all bits are set.
 func (v *GF2Vector) IsOnes() bool {
 	return v.val == v.sp.ones
-}
-
-// Equal return true if v and u are same,
-// have vector space with same dim and same val.
-func (v *GF2Vector) Equal(u *GF2Vector) bool {
-	return v.sp.dim == u.sp.dim &&
-		v.val == u.val
 }
 
 // BaseVector return the base vector representing the base with index i in the same vector space.
@@ -291,11 +317,19 @@ func (v *GF2Vector) UnitVectors() GF2VectorSet {
 
 /////////////////////////////////////// GF2VectorSet //////////////////////////
 
+// Copy return a copy of set, sharing the same vector space.
+func (set GF2VectorSet) Copy() GF2VectorSet {
+	cpy := make(GF2VectorSet, len(set))
+	for i, v := range set {
+		cpy[i] = v.Copy()
+	}
+	return cpy
+}
+
 // Subspace return the the subspace spanned by set.
 func (set GF2VectorSet) Subspace() (ssp *GF2VectorSubspace) {
 	if len(set) == 0 {
-		sp := NewGF2VectorSpace(uint(0))
-		return sp.NewGF2VectorSubspace(uint(0))
+		return &GF2VectorSubspace{&GF2VectorSpace{0, 0}, 0, 0}
 	}
 	ones := Or(set...)
 	return set[0].sp.NewGF2VectorSubspace(ones.val)
@@ -310,6 +344,14 @@ func (set GF2VectorSet) HasSubspaceWithDim(dim int) (sp *GF2VectorSubspace, foun
 	if dim < 0 {
 		panic(fmt.Sprintf("dim = %v < 0, no Subspace defined.", dim))
 	}
+	if len(set) == 0 {
+		// a set with no elements has no subspace
+		return nil, false
+	}
+	if dim == 0 {
+		// every set has zero space as subspace
+		return &GF2VectorSubspace{set[0].sp, 0, 0}, true
+	}
 
 	// compute all combinations of subset of size dim
 	subsets := combinations(set, dim)
@@ -317,7 +359,7 @@ func (set GF2VectorSet) HasSubspaceWithDim(dim int) (sp *GF2VectorSubspace, foun
 	for _, s := range subsets {
 		set := GF2VectorSet(s)
 		subSp := set.Subspace()
-		if subSp.dim == uint(dim) {
+		if subSp.subdim == uint(dim) {
 			return subSp, true
 		}
 	}
@@ -362,6 +404,9 @@ func Not(x *GF2Vector) *GF2Vector {
 // panic if x_i and x_j are of vector spaces of different dimension.
 func And(x ...*GF2Vector) *GF2Vector {
 	n := len(x)
+	if n == 0 {
+		return &GF2Vector{&GF2VectorSpace{0, 0}, 0}
+	}
 	z := *x[0]
 	for i := 1; i < n; i++ {
 		y := x[i]
@@ -379,6 +424,9 @@ func And(x ...*GF2Vector) *GF2Vector {
 // panic, if x_i and x_j are of vector spaces of different dimension.
 func Or(x ...*GF2Vector) *GF2Vector {
 	n := len(x)
+	if n == 0 {
+		return &GF2Vector{&GF2VectorSpace{0, 0}, 0}
+	}
 	z := *x[0]
 	for i := 1; i < n; i++ {
 		y := x[i]
@@ -396,6 +444,9 @@ func Or(x ...*GF2Vector) *GF2Vector {
 // panic, if x_i and x_j are of vector spaces of different dimension.
 func Xor(x ...*GF2Vector) *GF2Vector {
 	n := len(x)
+	if n == 0 {
+		return &GF2Vector{&GF2VectorSpace{0, 0}, 0}
+	}
 	z := *x[0]
 	for i := 1; i < n; i++ {
 		y := x[i]
