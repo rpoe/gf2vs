@@ -146,7 +146,7 @@ func (s *GF2VectorSpace) GF2Ones() *GF2Vector {
 	return &GF2Vector{s, s.ones}
 }
 
-// GF2Diagonal returns the diagonal of the unit hypercube.
+// GF2Diagonal returns the diagonal vector of the unit hypercube.
 // Same vector as returned by GF2Ones
 func (s *GF2VectorSpace) GF2Diagonal() *GF2Vector {
 	return &GF2Vector{s, s.ones}

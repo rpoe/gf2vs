@@ -41,9 +41,11 @@
 
 \renewcommand{\arraystretch}{1.2} % vertical stretch of arrays
 
+\newcommand{\BB}{\mathbb{B}}
 \newcommand{\BC}{\mathbb{C}}
 \newcommand{\BE}{\mathbb{E}}
 \newcommand{\BF}{\mathbb{F}}
+\newcommand{\BI}{\mathbb{I}}
 \newcommand{\BN}{\mathbb{N}}
 \newcommand{\BQ}{\mathbb{Q}}
 \newcommand{\BR}{\mathbb{R}}
@@ -51,9 +53,28 @@
 \newcommand{\0}{\mathbf{0}}
 \newcommand{\1}{\mathbf{1}}
 
+\newcommand{\TODO}{\text{\color{red} TODO }}
+
+% from https://www.overleaf.com/learn/latex/Theorems_and_proofs
+% Reference guide
+% Theorem styles
+%
+% definition boldface title, Roman body. Commonly used in definitions, conditions, problems and examples.
+% plain boldface title, italicized body. Commonly used in theorems, lemmas, corollaries, propositions and conjectures.
+% remark italicized title, Roman body. Commonly used in remarks, notes, annotations, claims, cases, acknowledgments and conclusions.
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+
+
 \title{Vector space of bit vectors}
 \author{Ralf Poeppel \\ \url{mailto:ralf@poeppel-familie.de}}
-\date{2026-07-19}
+\date{2026-09-06}
 
 \begin{document}
 
@@ -65,6 +86,9 @@ conscisly in one place.
 We include the properties usually only documented for the vector spaces $\BQ^n, \BR^n, \BC^n$, like base, span, dimension,
 norm, scalar product and inner sum. For the properties norm and
 scalar product we provide definitions and show that the corresponding axioms are satisfied.
+A use of the norm and scalar product is the orthognal projection of a vector on a subspace. 
+This projection enables the construction of disjoint subspaces, which can be used in algorithms for 
+finite constraint satisfaction problems.
 \end{abstract}
 
 \section{Introduction}
@@ -76,11 +100,19 @@ A set of bit vectors of the same length forms a vector space.
 Information of all aspects of the vector space of bit vectors are scattered over multiple documents.
 This article is a collection of the properties of the vector space of bit vectors of the same length.
 
-Bits are based on the finite set of integers of order $2$. This set $\{0, 1\}$ with the operations addition and multiplication modulo 2 satisfies the axioms of a field. This finite field is named Galois Field \cite{Lidl2000, wikipedia_en_2026_GaloisField}\footnote{We cite Wikipedia for reused wordings.} $GF(2) = \BF_2$. Over this field there is the vector space $\BF_2^n$.
+Bits are based on the finite set of integers of order $2$. This set $\{0, 1\}$ with the
+operations addition and multiplication modulo 2 satisfying the axioms of a field.
+This finite field is named Galois Field \cite{Lidl2000, wikipedia_en_2026_GaloisField}
+\footnote{We cite Wikipedia for reused wordings.} $GF(2) = \BF_2$.
+Over this field there is the vector space $\BF_2^n$.
+
+Considering bit vectors as elements of a vector space leverages the use of linear algebra of vector spaces for bit vectors.
+Many of the properties of euclidian vector spaces $\BR^n, \BC^n$ are similarly available for $\BF_2^n$, but some edge
+cases need special considerations.
 
 The types and functions for the vector space of bit vectors described in this paper are implemented in the
 Go package~\texttt{gf2vs}~\cite{rp:gopkg:gf2vs}.
-This article is an enhanced documentation of the Go package.
+This article is the documentation of the math used in the Go package.
 
 \section{\texorpdfstring{Field $\BF_2$}{Field F2}}
 
@@ -103,7 +135,8 @@ axioms~\cite{Fischer2020, Lidl2000, wikipedia_en_2026_GroupMathematics}, both op
 Similarly the operations addition and multiplication of the field $\BR$ satisfy the group
 axioms~\cite{Fischer2020}, both operations are commutative.
 
-{\bf Remark:} Please note the different definition of the addition in $\BF_2$ and $\BR$.
+\begin{remark} Please note the different definition of the addition in $\BF_2$ and $\BR$.
+\end{remark}	
 
 For reference we give here only the operations for $\BF_2$.
 
@@ -225,17 +258,395 @@ Obviously $\BF_2$ satisfies the field axioms.
 
 \section{Bit Vectors}
 
-\subsection{Definition}
-We define a bit vector $x$ of size $n$ as a tuple $(x_i)$ of values $x_i \in \BF_2$:
+\subsection{Definitions}
+\begin{definition}{Bit vector} 
+a vector $x$ of size $n$ is a tuple $(x_i)$ of values $x_i \in \BF_2$:
 \begin{equation}
 x := (x_i) := (x_1, x_2, \dots, x_n), \quad \forall x_i \in \BF_2.
 \end{equation}
+\end{definition}
 
-And we define two distinguished constant bit vectors:
+\begin{definition}{Operations on Bit Vectors}
+are defined as bit-wise operation on the bit vectors $x, y, z$
+similar \\ to \cite[ch. 2.4.1]{Fischer2020} and \cite[(1), (2), (3)]{knuth:taocp_v4_f1}.
+As we define the vector operations bit-wise we
+inherit the group properties of the field $\BF_2$.
+\begin{equation}
+\left.
+\begin{array}{lrrcrl}
+\text{Complement} & \neg : \BF_2^n \to \BF_2^n, & \neg x = y & \Leftrightarrow & \neg x_i = \ y_i \ , \\
+\text{Addition, XOR} &+ : \BF_2^n \times \BF_2^n \to \BF_2^n,  & x + y = z & \Leftrightarrow & x_i + y_i = z_i, \\
+\text{Multiplication, AND} & \cdot : \BF_2^n \times \BF_2^n \to \BF_2^n,  & x \cdot y = z  & \Leftrightarrow & x_i \cdot y_i = z_i, \\
+\text{Disjunction, OR} &| : \BF_2^n \times \BF_2^n \to \BF_2^n,  & x | y = z  & \Leftrightarrow & x_i \vee y_i = z_i,   \\
+\text{Scalar multiplication} &\cdot : \BF_2 \times \BF_2^n \to \BF_2^n, & \lambda \cdot x = y  & \Leftrightarrow & \lambda \cdot x_i  = y_i,   \\
+\end{array}
+\right\} i = 1, \dots, n.
+\label{def:vectoroperations}
+\end{equation}
+\end{definition}
+
+\begin{definition}{\texorpdfstring{Set of all bit vectors $\BF_2^n$ of
+size $n$ see \cite[ch 2.4.1]{Fischer2020}}{Set of all bit vectors n}}
+\begin{equation}
+\BF_2^n := \{x =  (x_1, \dots, x_n) : x_i \in \BF_2\}.
+\end{equation}
+\end{definition}
+
+\begin{theorem}
+The set $\BF_2^n$ with the binary operation of vector addition $+$ and the binary function of scalar multiplication $\cdot$,
+as given in equation~\eqref{def:vectoroperations}, define a vector space see \cite{Fischer2020, wikipedia_en_2025_VectorSpace}.
+\end{theorem}
+We repeat here the axioms of a vector space and leave the proof to the reader.
+\begin{enumerate}
+\item Associativity of vector addition \ \\
+$u + (v + w) = (u + v) + w, \enspace \forall u, v, w \in \BF_2^n$.
+\item Commutativity of vector addition \ \\
+$u + v = v + u, \enspace \forall u, v \in \BF_2^n$.
+\item Identity element of vector addition \ \\
+$\exists \0 \in \BF_2^n : v + \0 = v, \enspace \forall v \in \BF_2^n$.
+\item Inverse elements of vector addition \ \\
+$\forall v \in \BF_2^n \enspace \exists -v \in \BF_2^n : v + (-v) = \0$, and $-v = v$, i.e.\ each vector is its own additive inverse, 
+see equation (\ref{def:opaddition}).
+\item Compatibility of scalar multiplication with field multiplication \ \\
+$\lambda (\eta v) = (\lambda \eta) v, \enspace \lambda, \eta \in \BF_2, \; v \in \BF_2^n$.
+\item Identity element of scalar multiplication \ \\
+$1 v = v, \enspace 1 \in \BF_2, \; v \in \BF_2^n$, where $1$ is the multiplicative identity of $\BF_2$.
+\item Distributivity of scalar multiplication with respect to vector addition \ \\
+$\lambda (u + v) = \lambda u + \lambda v, \enspace \lambda \in \BF_2, \; u, v \in \BF_2^n$.
+\item Distributivity of scalar multiplication with respect to field addition \ \\
+$(\lambda + \eta) v = \lambda v + \eta v, \enspace \lambda, \eta \in \BF_2, \; v \in \BF_2^n$.
+\end{enumerate}
+The axioms of a vector space are satisfied for $\BF_2^n$.
+
+\begin{definition}{Constant vectors} 
+\begin{eqnarray}
+\0 := (x_i = 0) & \text{ identity element of operations } | \text{ and } +,\\
+\1 := (x_i = 1) & \text{ identity element of operation } \cdot.
+\end{eqnarray}
+\end{definition}
+
+\begin{definition}{Index set} $\BI$ the numbers from $1$ to $n$, a subset of $\BN$
+\begin{equation}
+\BI := \{1, 2, \dots, n\}, \quad \BI \subset \BN.
+\end{equation}
+\end{definition}
+
+\begin{definition}{Unit vectors}
+$e_i$, vectors where the $i$th element is $1$ and other elements are $0$,
+\begin{equation}
+e_i := (x_k),
+\enspace i \in \BI, \enspace x_k \in \BF,
+\enspace x_k = \left\{
+\begin{array}{ll}
+1, & k = i, \\
+0, & k \ne i, \\
+\end{array}
+\right..
+\end{equation}
+\end{definition}
+\begin{remark}The unit vectors are the only vectors with norm $1$ in the vector space.
+\begin{equation}
+\| e_i \|_1 = 1, \quad \forall i \in \{1, \dots n \}.
+\label{normUnitVector}
+\end{equation}
+\end{remark}
+\begin{remark}
+The identity elements of addition and multiplication are identical for the
+fields $K \in \{\BC, \BR, \BQ, \BZ, \BN, \BF\}$ and the unit vectors are
+identical for all vector spaces over a fieldi $K$.
+\end{remark}
+
+\begin{definition}{Index} $\iota$ the index of the $1$ in unit vector $e_i$.
+\begin{equation}
+	\iota : \BE \to \BI, \quad \iota(e_i) = i.
+\end{equation}
+\end{definition}
+In the software package \texttt{gf2vs.go} we use the Go library function~\texttt{math/bits.Len(x uint)} for computing the
+index of a given unit vector. The function~\texttt{math/bits.Len(x)} computes the number of bits required to represent
+an unsigned integer. This is an optimized implementation of equation (\ref{size}).
+
+
+\begin{definition}{Absolut value}
+\begin{equation}
+| \cdot |: \BF_2^n \to \BN^n, \quad |x| = y  \Leftrightarrow | x_i | = y_i, \quad i = 1, \dots, n.
+\label{def:absoluteValue}
+\end{equation}
+\end{definition}
+In addition to the operations we define mappings of bit vectors to natural numbers.
+We define the mapping $| \cdot |$ for formal mapping of a bit vector from $\BF_2^n$ to $\BN^n$,
+by applying bit-wise the operation absolute value of equation (\ref{def:value}).
+
+The addition in the field $\BF_2$ is modulo~2. Hence each sum in $\BF_2$ evaluates to either $0$ or $1$.
+In particular, for $x \in \BF_2^n$ we have
+\begin{equation}
+\left( \sum_{i=1}^n x_i \right)\bmod 2 = \left\{
+\begin{array}{ll}
+1, & | \{i \in \{1, \dots, n\} : x_i = 1\}| \text{ is odd},  \\
+0, & | \{i \in \{1, \dots, n\} : x_i = 1\}| \text{ is even}.  \\
+\end{array}
+\right.
+\label{sumInGf2}
+\end{equation}
+From this it follows that we cannot directly use the usual norm definitions (as over $\BR$) to measure vector length in~$\BF_2^n$.
+
+\begin{definition}{Hamming weight}
+In coding theory \cite{Hamming1950, wikipedia_en_2025_HammingWeight} the Hamming weight (number of 1-entries)
+of~ $x \in \{0, 1\}^n$ is defined.
+\begin{equation}
+\begin{array}{ll}
+w_H : \BF_2^n \rightarrow \BN, & w_H(x) = | \{i \in \{1, \dots, n\} : x_i = 1\}|,
+\end{array}
+\end{equation}
+\end{definition}
+and the associated {\em Hamming distance} $d_H$ is:
+\begin{equation}
+\begin{array}{ll}
+d_H : \BF_2^n \times \BF_2^n \rightarrow \BN, & d_H(x, y) = w_H(x - y).
+\end{array}
+\end{equation}
+In programming languages a library function for computing the Hanming Weight is provided.
+In the language C the function is named popcount() and in the language Go it is the
+function  ~\texttt{OnesCount(x~uint)~uint} in package~\texttt{math/bits}.
+
+If we first apply operation absolute value $| \cdot |$ we map a vector from $\BF_2^n \to \BN^n$,
+by embedding $\BF_2^n = \{0, 1\}^n \subset \BR^n$. By this mapping we overcome the limitation of equation
+(\ref{sumInGf2}).
+On vectors $y = (y_i)$ in $\BR^n$ norms are defined
+and we get:
+\begin{equation}
+\| y \|_1 = \sum_{i=1}^n | y_i | = w_H(y).
+\end{equation}
+In $\BR^n$ the norm $\| y \|_1$ is named $\ell_1$-norm see \cite{Forster2016_Analysis_1, Mathworld2025:L1-Norm}.
+Obviously it equals the Hamming weight on bit vectors.
+This norm is sometimes called absolute-value
+norm~\cite{wikipedia_en_2025_NormMathematics}.
+We use the Hamming weight and define it to be the norm $\| x\| $ of a bit vector.
+
+\begin{definition}{Bit vector norm}
+\begin{equation}
+\| \cdot \| : \BF_2^n \to \BN, \quad \| x \| = \sum_{i=1}^n |x_i|,
+\label{def:norm}
+\end{equation}
+\end{definition}
+The value of the norm of a vector of $\BF_2^n$ is an element of the set $\{0, 1, \dots, n\} \subset \BN \subset \BZ \subset \BR$.
+
+\begin{proof}
+To prove that equation (\ref{def:norm}) defines a norm, it must satisfy the three norm axioms: positive definiteness,
+absolute homogeneity, and the triangle inequality.
+\begin{enumerate}
+\item Positive definiteness \
+\begin{enumerate}
+\item Non-negativity $\| x \| \ge 0$.
+
+Since the absolute value of a bit $x_i$ is always greater than or equal to zero $|x_i| \ge 0$ the
+sum of these absolute values is also never negative. $\|x\| = \sum_{i=1}^{n} |x_i| \ge 0$.
+\item Definiteness $\| x \| = 0 \Leftrightarrow x = \0$.
 \begin{description}
-\item[Zero, $\0$, zero vector] all components are $0$, identity element of vector addition equation (\ref{def:vectoroperations}).
-\item[Ones, $\1$, ones vector] all components are $1$, identity element of vector multiplication.
+\item[$\implies :$]Let $\|x\| = 0$. This means $\sum_{i=1}^{n} |x_i| = 0$.
+Since the absolute value of a bit is never negative ($|x_i| \ge 0$),
+this sum can equal $0$ only if every single term is $0$.
+Thus $|x_i| = 0$ must hold for all $i \in \{1, 2, \dots, n\}$.
+It follows a vector with all $x_i = 0$, corresponds exactly to the zero vector $x = \0$.
+\item[$\impliedby $:] If $x = \0$, then each component $x_i = 0$. Consequently, $|x_i| = 0$ as well,
+and the sum equals zero:~$\|\0\| = \sum_{i=1}^{n} |0| = 0$.
 \end{description}
+\end{enumerate}
+\item Absolute homogeneity $ \| \lambda \cdot x\| = \lambda \cdot \| x\|$. \\
+Factoring a scalar out of the norm results in that factor being multiplied as an absolute value.
+For any scalar $\lambda \in \BF$ and any vector $x \in \BF^n$,
+the following holds: $\|\lambda x\| = \sum_{i=1}^{n} |\lambda x_i|$
+Using the multiplicative property of the absolute value
+$|\lambda x_i| = |\lambda| \cdot |x_i|$,
+we obtain: $\|\lambda x\| = \sum_{i=1}^{n} (|\lambda| \cdot |x_i|)$
+Since the scalar $|\lambda|$ is constant for all terms in the sum,
+we can factor it out: $\|\lambda x\| = |\lambda| \cdot \sum_{i=1}^{n} |x_i| = |\lambda| \cdot \|x\|$.
+\item Subadditivity / Triangle inequality $\|x + y\| \le \| x \| + \| y \|$, \\
+The norm of the sum of two vectors is never greater than the sum of the individual norms.
+For two vectors $x, y \in \BF^n$, the following holds: $\|x + y\| = \sum_{i=1}^{n} |x_i + y_i|$.
+From the definition of addition, equation (\ref{def:opaddition}) and the definition
+of the absolut value (\ref{def:value}) we know the absolut value of the sum of
+two numbers $x_i, y_i \in \BF$ is never greater than the sum of their absolute values $|x_i + y_i| \le |x_i| + |y_i|$.
+Based on the rules for summation, we can split 
+$\|x + y\| \le \sum_{i=1}^{n} (|x_i| + |y_i|)$ into two separate
+sums: $\|x + y\| \le \sum_{i=1}^{n} |x_i| + \sum_{i=1}^{n} |y_i|$.
+This corresponds exactly to the definition of the norms of the individual vectors: $\|x + y\| \le \|x\| + \|y\|$.
+\end{enumerate}
+Since the bit vector norm satisfies all three axioms, it is a valid norm from a mathematical perspective.
+\end{proof}
+
+\begin{definition}{Bit vector scalar product} is our definition of the scalar product, dot product \cite{Fischer2020, wikipedia_en_2025_DotProduct} or inner
+product of two vectors as given in equation~(\ref{def:innerproduct}):
+\begin{equation}
+	\langle , \rangle : \BF_2^n \times \BF_2^n \to \BN, \quad \langle x , y \rangle \Leftrightarrow \| x \cdot y \|
+	= \sum_{i=1}^n |x_i \cdot y_i|.
+\label{def:innerproduct}
+\end{equation}
+\end{definition}
+The obtained value equals the standard scalar product of $x, y \in \{0, 1\}^n \subset \BR^n$
+\begin{equation}
+\begin{array}{ll}
+\langle , \rangle : \BR^n \times \BR^n \rightarrow \BR, & \langle x , y \rangle  = \sum_{i=1}^n x_i \cdot y_i.
+\end{array}
+\end{equation}
+
+\begin{proof}
+By computation we can easily proof the properties of the scalar product, for $x, y \in \BF_2^n$ and $\lambda \in \BF_2$:
+\begin{enumerate}
+\item Bilinearity \
+\begin{enumerate}
+\item Distributivity in the first argument:
+$\langle x + x', y \rangle = \langle x, y \rangle + \langle x', y \rangle$.
+\begin{equation*}
+\begin{array}{rlr}
+	\langle x+x',y\rangle & =\sum _{i=1}^{n}|(x_i+x_i')y_i| & \text{(definition)}, \\
+	&=\sum _{i=1}^{n} |(x_i y_i + x_i' y_i)| & \text{(distributiv law for bits)}, \\
+	&=\sum _{i=1}^{n} |x_i y_i| + \sum_{i=1}^{n} |x_i' y_i| & \text{(sum splitting)},\\
+	&=\langle x,y\rangle +\langle x',y\rangle.
+\end{array}
+\end{equation*}
+\item Distributivity in the second argument:
+$\langle x, y + y' \rangle = \langle x, y \rangle + \langle x, y' \rangle$.
+\begin{equation*}
+\begin{array}{rlr}
+\langle x,y+y' \rangle & =\sum _{i=1}^{n}|x_i (y_i + y_i')|  & \text{(definition)}, \\
+	&=\sum _{i=1}^{n} |(x_i y_i + x_i y_i')| & \text{(distributiv law for bits)}, \\
+	&=\sum _{i=1}^{n} |x_i y_i| + \sum_{i=1}^{n} |x_i y_i'| & \text{(sum splitting)}, \\
+	&=\langle x,y\rangle +\langle x,y'\rangle.
+\end{array}
+\end{equation*}
+\item Homogeneity in the first argument:
+\(\langle \lambda x, y \rangle = \lambda \langle x, y \rangle\).
+\begin{equation*}
+\begin{array}{rlr}
+	\langle \lambda x,y\rangle & =\sum _{i=1}^{n} | (\lambda x_i) y_i |  & \text{(definition)}, \\
+	& =\sum _{i=1}^{n} | \lambda (x_i y_i) | & \text{(associative law of bits)}, \\
+	& =|\lambda| \sum _{i=1}^{n} |x_i y_i | & (|\lambda| \text{ independent of summation index}), \\
+	& = \lambda \langle x,y \rangle & (|\lambda| = \lambda).
+\end{array}
+\end{equation*}
+\item Homogeneity in the second argument:
+\(\langle x, \lambda y \rangle = \lambda \langle x, y \rangle\).
+\begin{equation*}
+\begin{array}{rlr}
+	\langle x, \lambda y \rangle & =\sum _{i=1}^{n} | x_i (\lambda y_i) |  & \text{(definition)}, \\
+	& =\sum _{i=1}^{n} | \lambda (x_i y_i) | & \text{(commutative and associative laws of bits)}, \\
+	& =|\lambda| \sum _{i=1}^{n} |x_i y_i | & (|\lambda| \text{ independent of summation index}), \\
+	& = \lambda \langle x,y \rangle & (|\lambda| = \lambda).
+\end{array}
+\end{equation*}
+\end{enumerate}
+\item Commutativity
+$\langle x, y \rangle = \langle y, x \rangle$.
+\begin{equation*}
+\begin{array}{rlr}
+	\langle x, y \rangle & =\sum _{i=1}^{n} | x_i y_i) |  & \text{(definition)}, \\
+	& =\sum _{i=1}^{n} | y_i x_i) | & \text{(commutative law of bits)}, \\
+	& =\langle y,x \rangle.
+\end{array}
+\end{equation*}
+\item Positive definiteness \
+\begin{enumerate}
+\item Non-negativity $\langle x, x\rangle \ge 0$. \\
+Since the absolute value of a product of bits $x_i \cdot x_i$ is always greater than or equal to zero $|x_i \cdot x_i| \ge 0$ the
+sum of these absolute values is also never negative. $\langle x, x\rangle  = \sum_{i=1}^{n} |x_i \cdot x_i| \ge 0$.
+\item Definiteness  $\langle x, x\rangle = 0 \Leftrightarrow x = \0$.
+\begin{description}
+\item[$\implies :$] Let $\langle x, x\rangle = 0$. This means $\sum_{i=1}^{n} |x_i \cdot x_i| = 0$.
+This sum can equal $0$ only if every single term is $0$.
+Thus $x_i \cdot x_i = x_i  = 0$ must hold for all $i \in \{1, 2, \dots, n\}$.
+It follows a vector with all $x_i = 0$, corresponds exactly to the zero vector $x = \0$.
+\item[$\impliedby $:] If $x = \0$, then each component $x_i = 0$. Consequently, $|x_i \cdot x_i| = 0$ as well,
+and the sum equals zero:~$\langle \0, \0 \rangle = \sum_{i=1}^{n} |0 \cdot 0| = 0$.
+\end{description}
+\end{enumerate}
+\item Orthogonality $x \perp y : \langle x, y\rangle = 0, \langle x, \neg x \rangle = 0 \Leftrightarrow x \perp \neg x$
+\begin{description}
+\item[$\implies :$] Let $\langle x, \neg x \rangle = 0$. This means $\sum_{i=1}^{n} |x_i \cdot \neg x_i| = 0$.
+Since $x_i \cdot \neg x_i = 0$ for all $i \in \{1, \dots, n\}$. So $x \perp \neg x$.
+\item[$\impliedby $:] If $x \perp \neg x$, then $x_i \cdot \neg x_i = 0$ for each component.
+Consequently, $\langle x, \neg x \rangle = 0$ as well.
+\end{description}
+In coding theory \cite{Lint1988} the orthogonal bit vector is called the dual code.
+\end{enumerate}
+Since the bit vector scalar product, defined here,
+satisfies all axioms of a scalar product it is a scalar product, a bilinear form in 
+mathematical perspective.
+\end{proof}
+
+\begin{remark} The scalar product of two unit vectors is either $0$ or $1$ and both are either same or orthogonal to each other.
+\begin{equation}
+\langle e_i, e_j \rangle = \left\{ 
+\begin{array}{lll}
+	i = j, & 1, & \Rightarrow e_i = e_j\\
+	i \ne j & 0, & \Rightarrow e_i \perp e_j. \\
+\end{array}
+\right. \\
+\end{equation}
+\end{remark}
+
+\TODO
+
+
+\begin{definition}{Subset of unit vectors} $\BE$ of a vector space $\BF_2^n$
+\begin{equation}
+\BE := \{e_i\}, \quad \BE \subset \BF_2^n.
+\end{equation}
+\end{definition}
+
+\begin{theorem}
+The subset $\BE$ is one base of the vector space $\BF_2^n$.
+\end{theorem}
+\begin{proof}
+Every vector $x \in \BF_2^n$ can be written as a linear combination of
+of unit vectors as the unit vectors are apparently linear independently.
+\begin{equation}
+x = \sum_{i=1}^n a_i e_i, \quad a_i \in \BF, e_i \in \BE, \quad \forall x \in \BF_2^n.
+\label{proof:base}
+\end{equation}
+\end{proof}
+\begin{remark}
+Equation (\ref{proof:base}) is used equally for each vector space on any field $K$ using
+the operation addition as defined for the field~ $K$ and the $1$ the identity element of the operation multiplication.
+\end{remark}
+
+\begin{definition} The diagonal function $\rho$ is used to compute the space diagonal of the hypercube with
+edges of lenght $1$ in $\BF_2^n$.
+	\begin{equation}
+		\rho : \BE^n \to \BF_2^n, \quad \rho(x) = \sum_{i=1}^n e_i.
+	\end{equation}
+\end{definition}
+\begin{remark}
+For the vector space $\BF_2^n$ the sum of the base vectors is $\1$ the ones vector.
+\begin{equation}
+	\sum_{i=1}^n e_i = \1.
+\end{equation}
+\end{remark}
+
+\begin{definition} The indicator function $\chi$ is used to determine if a given vector is a basis vector.
+\cite{Anderson2011, Warren2013}
+\begin{equation}
+	\begin{array}{l}
+        \chi : \BE \to \BB, \\
+	\chi(x) = (x \ne \0) \wedge ((x \cdot (x + e_1)))  \left\{ 
+	\begin{array}{ll}
+		= \0, true, x \in \BE,  \\
+		\ne \0, false, x \not\in \BE. \\
+	\end{array}
+	\right.
+	\end{array}
+	\label{powerOf2}
+\end{equation}
+\end{definition}
+
+\begin{remark}
+The equation (\ref{powerOf2}) is used in the function~\texttt{x.IsBaseVector()} of \texttt{gf2vs.go}.
+The algorithm is the fastest test to verify a vector is a unit vector of $\BF_2^n$ for arbitrary $n$.
+\end{remark}
+
+\TODO 
+
+\subsubsection{Orthonormal Base}
+With the properties of the norm and the scalar product it follows $\BE$ is an orthonormal base, and this is the only orthonormal base of $\BF_2^n$, as the unit vectors are the only vectors in $\BF_2^n$ with a length of 1 in the vector space, see equation (\ref{normUnitVector}).
 
 \subsection{Mapping of Integers to Bit Vectors}
 
@@ -282,219 +693,9 @@ computer for the programming language. This limits on most hardware architecture
 of the vectors used to represent integers. 
 The Go package~\texttt{gf2vs} supports vector spaces of arbitrary length, up to 64 bit.
 
-\subsection{Operations on Bit Vectors}
 
-Equation (\ref{def:vectoroperations}) defines bit-wise operations on the bit vectors $x, y, z$ see \cite[ch. 2.4.1]{Fischer2020} and \cite[(1), (2), (3)]{knuth:taocp_v4_f1}.
-As we define the vector operations bit-wise we
-inherit the group properties of the field $\BF_2$.
-\begin{equation}
-\left.
-\begin{array}{lrrcrl}
-\text{Complement} & \neg : \BF_2^n \to \BF_2^n, & \neg x = y & \Leftrightarrow & \neg x_i = \ y_i \ , \\
-\text{Addition, XOR} &+ : \BF_2^n \times \BF_2^n \to \BF_2^n,  & x + y = z & \Leftrightarrow & x_i + y_i = z_i, \\
-\text{Multiplication, AND} & \cdot : \BF_2^n \times \BF_2^n \to \BF_2^n,  & x \cdot y = z  & \Leftrightarrow & x_i \cdot y_i = z_i, \\
-\text{Disjunction, OR} &| : \BF_2^n \times \BF_2^n \to \BF_2^n,  & x | y = z  & \Leftrightarrow & x_i \vee y_i = z_i,   \\
-\text{Scalar multiplication} &\cdot : \BF_2 \times \BF_2^n \to \BF_2^n, & \lambda \cdot x = y  & \Leftrightarrow & \lambda \cdot x_i  = y_i,   \\
-\text{Absolut value} & | \cdot |: \BF_2^n \to \BN^n, & |x| = y & \Leftrightarrow & | x_i | = y_i, \\
-\text{Bit vector norm} & \| \cdot \| : \BF_2^n \to \BN, & \| x \| & \Leftrightarrow & \sum_{i=1}^n |x_i|, \\
-\text{Bit vector scalar product} & \langle , \rangle : \BF_2^n \times \BF_2^n \to \BN, & \langle x , y \rangle & \Leftrightarrow & \| x \cdot y \|.
-\end{array}
-\right\} i = 1, \dots, n.
-\label{def:vectoroperations}
-\end{equation}
-We define the mapping $| \cdot |$ for formal mapping of a bit vector from $\BF_2^n$ to $\BN^n$.
-Details of the operations bit vector norm and bit vector scalar product are given below.
 
-\subsection{Bit Vector Norm}
-The addition in the field $\BF_2$ is modulo~2. Hence each sum in $\BF_2$ evaluates to either $0$ or $1$.
-In particular, for $x \in \BF_2^n$ we have
-\begin{equation}
-	\left( \sum_{i=1}^n x_i \right)\bmod 2 = \left\{
-	\begin{array}{ll}
-		1, & | \{i \in \{1, \dots, n\} : x_i = 1\}| \text{ is odd},  \\
-		0, & | \{i \in \{1, \dots, n\} : x_i = 1\}| \text{ is even}.  \\
-	\end{array}
-	\right.
-	\label{sumInGf2}
-\end{equation}
-From this it follows that we cannot directly use the usual norm definitions (as over $\BR$) to measure vector length in~$\BF_2^n$.
 
-In coding theory \cite{Hamming1950, wikipedia_en_2025_HammingWeight} the {\em Hamming weight} $w_H$ (number of 1-entries)
-of~ $x \in \{0, 1\}^n$ is defined as:
-\begin{equation}
-\begin{array}{ll}
-w_H : \BF_2^n \rightarrow \BN, & w_H(x) = | \{i \in \{1, \dots, n\} : x_i = 1\}|,
-\end{array}
-\end{equation}
-and the associated {\em Hamming distance} $d_H$ is:
-\begin{equation}
-\begin{array}{ll}
-d_H : \BF_2^n \times \BF_2^n \rightarrow \BN, & d_H(x, y) = w_H(x - y).
-\end{array}
-\end{equation}
-
-If we first apply operation absolute value $| \  |$ we map a vector from $\BF_2^n \to \BN^n$,
-by embedding $\BF_2^n = \{0, 1\}^n \subset \BR^n$. By this mapping we overcome the limitation of equation
-(\ref{sumInGf2}).
-On vectors $x = (x_i)$ in $\BR^n$ norms are defined
-and we get:
-\begin{equation}
-\| x \|_1 = \sum_{i=1}^n | x_i | = w_H(x).
-\end{equation}
-In $\BR^n$ $\| x \|_1$ is named $\ell_1$-norm see \cite{Forster2016_Analysis_1, Mathworld2025:L1-Norm}.
-Obviously it equals the Hamming weight on bit vectors.
-This norm is sometimes called absolute-value
-norm~\cite{wikipedia_en_2025_NormMathematics}.
-We use the Hamming weight and define it to be the norm $\| x\| $ of a bit vector.
-\begin{equation}
-\| x \| = \sum_{i=1}^n | x_i |.
-\label{def:norm}
-\end{equation}
-The value of the norm of a vector of $\BF_2^n$ is an element of the set $\{0, 1, \dots, n\} \subset \BN \subset \BZ \subset \BR$.
-
-In the programming languages C the function is named popcount() and in the language Go it is the
-function  ~\texttt{OnesCount(x~uint)~uint} in package~\texttt{math/bits}.
-
-To prove that equation (\ref{def:norm}) defines a norm, it must satisfy the three norm axioms: positive definiteness,
-absolute homogeneity, and the triangle inequality.
-\begin{description}
-\item[Positive definiteness] \
-\begin{description}
-\item[Non-negativity] $\| x \| \ge 0$.
-
-Since the absolute value of a bit $x_i$ is always greater than or equal to zero $|x_i| \ge 0$ the
-sum of these absolute values is also never negative. $\|x\| = \sum_{i=1}^{n} |x_i| \ge 0$.
-\item[Definiteness] $\| x \| = 0 \Leftrightarrow x = \0$.
-\begin{description}
-\item[$\implies :$]Let $\|x\| = 0$. This means $\sum_{i=1}^{n} |x_i| = 0$.
-Since the absolute value of a bit is never negative ($|x_i| \ge 0$),
-this sum can equal $0$ only if every single term is $0$.
-Thus $|x_i| = 0$ must hold for all $i \in \{1, 2, \dots, n\}$.
-It follows a vector with all $x_i = 0$, corresponds exactly to the zero vector $x = \0$.
-\item[$\impliedby $:] If $x = \0$, then each component $x_i = 0$. Consequently, $|x_i| = 0$ as well,
-and the sum equals zero:~$\|\0\| = \sum_{i=1}^{n} |0| = 0$.
-\end{description}
-\end{description}
-\item[Absolute homogeneity] $ \| \lambda \cdot x\| = \lambda \cdot \| x\|$. \\
-Factoring a scalar out of the norm results in that factor being multiplied as an absolute value.
-For any scalar $\lambda \in \BF$ and any vector $x \in \BF^n$,
-the following holds: $\|\lambda x\| = \sum_{i=1}^{n} |\lambda x_i|$
-Using the multiplicative property of the absolute value
-$|\lambda x_i| = |\lambda| \cdot |x_i|$,
-we obtain: $\|\lambda x\| = \sum_{i=1}^{n} (|\lambda| \cdot |x_i|)$
-Since the scalar $|\lambda|$ is constant for all terms in the sum,
-we can factor it out: $\|\lambda x\| = |\lambda| \cdot \sum_{i=1}^{n} |x_i| = |\lambda| \cdot \|x\|$.
-\item[Subadditivity / Triangle inequality] $\|x + y\| \le \| x \| + \| y \|$, \\
-The norm of the sum of two vectors is never greater than the sum of the individual norms.
-For two vectors $x, y \in \BF^n$, the following holds: $\|x + y\| = \sum_{i=1}^{n} |x_i + y_i|$.
-From equation (\ref{def:opaddition}) and the definition of the absolut value we know the absolut value of the sum of
-two numbers $x_i, y_i \in \BF$ is never greater than the sum of their absolute values $|x_i + y_i| \le |x_i| + |y_i|$.
-Based on the rules for summation, we can split 
-$\|x + y\| \le \sum_{i=1}^{n} (|x_i| + |y_i|)$ into two separate
-sums: $\|x + y\| \le \sum_{i=1}^{n} |x_i| + \sum_{i=1}^{n} |y_i|$.
-This corresponds exactly to the definition of the norms of the individual vectors: $\|x + y\| \le \|x\| + \|y\|$.
-\end{description}
-Since the bit vector norm satisfies all three axioms, it is a valid norm from a mathematical perspective.
-\qed
-
-\subsection{Bit Vector Scalar Product}
-We define the scalar product, dot product \cite{Fischer2020, wikipedia_en_2025_DotProduct} or inner
-product of two vectors as given in equation~(\ref{def:innerproduct}):
-\begin{equation}
-\begin{array}{ll}
-\langle , \rangle : \BF_2^n \times \BF_2^n \to \BR, & \langle x , y \rangle =  \sum_{i=1}^n |x_i \cdot y_i| =  \| x \cdot y \| = w_H(x \cdot y).
-\end{array}
-\label{def:innerproduct}
-\end{equation}
-The obtained value equals the standard scalar product of $x, y \in \{0, 1\}^n \subset \BR^n$
-\begin{equation}
-\begin{array}{ll}
-\langle , \rangle : \BR^n \times \BR^n \rightarrow \BR, & \langle x , y \rangle  = \sum_i^n x_i \cdot y_i.
-\end{array}
-\end{equation}
-
-By computation we can easily proof the properties of the scalar product, for $x, y \in \BF_2^n$ and $\lambda \in \BF_2$:
-\begin{description}
-\item[Bilinearity] \
-\begin{description}
-\item[Distributivity in the first argument:]
-$\langle x + x', y \rangle = \langle x, y \rangle + \langle x', y \rangle$.
-\begin{equation*}
-\begin{array}{rlr}
-	\langle x+x',y\rangle & =\sum _{i=1}^{n}|(x_i+x_i')y_i| & \text{(definition)}, \\
-	&=\sum _{i=1}^{n} |(x_i y_i + x_i' y_i)| & \text{(distributiv law for bits)}, \\
-	&=\sum _{i=1}^{n} |x_i y_i| + \sum_{i=1}^{n} |x_i' y_i| & \text{(sum splitting)},\\
-	&=\langle x,y\rangle +\langle x',y\rangle.
-\end{array}
-\end{equation*}
-\item[Distributivity in the second argument:]
-$\langle x, y + y' \rangle = \langle x, y \rangle + \langle x, y' \rangle$.
-\begin{equation*}
-\begin{array}{rlr}
-\langle x,y+y' \rangle & =\sum _{i=1}^{n}|x_i (y_i + y_i')|  & \text{(definition)}, \\
-	&=\sum _{i=1}^{n} |(x_i y_i + x_i y_i')| & \text{(distributiv law for bits)}, \\
-	&=\sum _{i=1}^{n} |x_i y_i| + \sum_{i=1}^{n} |x_i y_i'| & \text{(sum splitting)}, \\
-	&=\langle x,y\rangle +\langle x,y'\rangle.
-\end{array}
-\end{equation*}
-\item[Homogeneity in the first argument:]
-\(\langle \lambda x, y \rangle = \lambda \langle x, y \rangle\).
-\begin{equation*}
-\begin{array}{rlr}
-	\langle \lambda x,y\rangle & =\sum _{i=1}^{n} | (\lambda x_i) y_i |  & \text{(definition)}, \\
-	& =\sum _{i=1}^{n} | \lambda (x_i y_i) | & \text{(associative law of bits)}, \\
-	& =|\lambda| \sum _{i=1}^{n} |x_i y_i | & (|\lambda| \text{ independent of summation index}), \\
-	& = \lambda \langle x,y \rangle & (|\lambda| = \lambda).
-\end{array}
-\end{equation*}
-\item[Homogeneity in the second argument:]
-\(\langle x, \lambda y \rangle = \lambda \langle x, y \rangle\).
-\begin{equation*}
-\begin{array}{rlr}
-	\langle x, \lambda y \rangle & =\sum _{i=1}^{n} | x_i (\lambda y_i) |  & \text{(definition)}, \\
-	& =\sum _{i=1}^{n} | \lambda (x_i y_i) | & \text{(commutative and associative laws of bits)}, \\
-	& =|\lambda| \sum _{i=1}^{n} |x_i y_i | & (|\lambda| \text{ independent of summation index}), \\
-	& = \lambda \langle x,y \rangle & (|\lambda| = \lambda).
-\end{array}
-\end{equation*}
-\end{description}
-\item[Commutativity]
-$\langle x, y \rangle = \langle y, x \rangle$.
-\begin{equation*}
-\begin{array}{rlr}
-	\langle x, y \rangle & =\sum _{i=1}^{n} | x_i y_i) |  & \text{(definition)}, \\
-	& =\sum _{i=1}^{n} | y_i x_i) | & \text{(commutative law of bits)}, \\
-	& =\langle y,x \rangle.
-\end{array}
-\end{equation*}
-\item[Positive definiteness] \
-\begin{description}
-\item[Non-negativity] $\langle x, x\rangle \ge 0$. \\
-Since the absolute value of a product of bits $x_i \cdot x_i$ is always greater than or equal to zero $|x_i \cdot x_i| \ge 0$ the
-sum of these absolute values is also never negative. $\langle x, x\rangle  = \sum_{i=1}^{n} |x_i \cdot x_i| \ge 0$.
-\item[Definiteness] $\langle x, x\rangle = 0 \Leftrightarrow x = \0$.
-\begin{description}
-\item[$\implies :$] Let $\langle x, x\rangle = 0$. This means $\sum_{i=1}^{n} |x_i \cdot x_i| = 0$.
-This sum can equal $0$ only if every single term is $0$.
-Thus $x_i \cdot x_i = x_i  = 0$ must hold for all $i \in \{1, 2, \dots, n\}$.
-It follows a vector with all $x_i = 0$, corresponds exactly to the zero vector $x = \0$.
-\item[$\impliedby $:] If $x = \0$, then each component $x_i = 0$. Consequently, $|x_i \cdot x_i| = 0$ as well,
-and the sum equals zero:~$\langle \0, \0 \rangle = \sum_{i=1}^{n} |0 \cdot 0| = 0$.
-\end{description}
-\end{description}
-\item[Orthogonality] $x \perp y : \langle x, y\rangle = 0, \langle x, \neg x \rangle = 0 \Leftrightarrow x \perp \neg x$
-\begin{description}
-\item[$\implies :$] Let $\langle x, \neg x \rangle = 0$. This means $\sum_{i=1}^{n} |x_i \cdot \neg x_i| = 0$.
-Since $x_i \cdot \neg x_i = 0$ for all $i \in \{1, \dots, n\}$. So $x \perp \neg x$.
-\item[$\impliedby $:] If $x \perp \neg x$, then $x_i \cdot \neg x_i = 0$ for each component.
-Consequently, $\langle x, \neg x \rangle = 0$ as well.
-\end{description}
-In coding theory \cite{Lint1988} the orthogonal bit vector is called the dual code.
-\end{description}
-
-Since the bit vector scalar product, defined here,
-satisfies all axioms of a scalar product it is a scalar product, bilinear form in 
-mathematical perspective. \qed
 
 \subsection{Identities}
 
@@ -591,7 +792,6 @@ iff $x$ is a unit vector
 \cite{Anderson2011, Warren2013}
 \begin{equation}
 	(x \ne \0) \wedge ((x \cdot (x + e_1))) = \0.
-	\label{powerOf2}
 \end{equation}
 The equation (\ref{powerOf2}) is used in the function~\texttt{x.IsBaseVector()} of \texttt{gf2vs.go}.
 The algorithm is the fastest test to verify a vector is a unit vector of $\BF_2^n$ for arbitrary $n$.
