@@ -90,6 +90,9 @@
       \field{urlyear}{2026}
       \field{year}{2024}
       \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/Axler2024_LinearAlgebraDoneRight.pdf:PDF
+      \endverb
       \verb{urlraw}
       \verb https://linear.axler.net/LADR4e.pdf
       \endverb
@@ -134,6 +137,9 @@
       \field{edition}{19}
       \field{title}{Lineare Algebra: Eine Einführung für Studienanfänger}
       \field{year}{2020}
+      \verb{file}
+      \verb :/home/ralf/Buecher/Algebra/Fischer-Springborn2020_Book_LineareAlgebra.pdf:PDF
+      \endverb
     \endentry
     \entry{Forster2016_Analysis_1}{book}{}{}
       \name{author}{1}{}{%
@@ -164,6 +170,12 @@
       \field{isbn}{9783658115449}
       \field{title}{Analysis / Otto Forster ; 1: Differential- und Integralrechnung einer Veränderlichen}
       \field{year}{2016}
+      \verb{urlraw}
+      \verb https://www.tib.eu/de/suchen/id/TIBKAT%3A842657355
+      \endverb
+      \verb{url}
+      \verb https://www.tib.eu/de/suchen/id/TIBKAT%3A842657355
+      \endverb
     \endentry
     \entry{Hamming1950}{article}{}{}
       \name{author}{1}{}{%
@@ -197,6 +209,9 @@
       \field{urldateera}{ce}
       \field{pages}{147\bibrangedash 160}
       \range{pages}{14}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Logik/Hamming1950_ErrorDetectingCodes.pdf:PDF
+      \endverb
       \verb{urlraw}
       \verb https://dn710109.ca.archive.org/0/items/bstj29-2-147/bstj29-2-147.pdf
       \endverb
@@ -269,7 +284,20 @@
       \field{labeltitlesource}{title}
       \field{isbn}{0198538030}
       \field{title}{A first course in coding theory}
+      \field{urlday}{29}
+      \field{urlmonth}{1}
+      \field{urlyear}{2026}
       \field{year}{2004}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Logik/Hill2004_ First Course in Coding Theory .pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf
+      \endverb
+      \verb{url}
+      \verb https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf
+      \endverb
     \endentry
     \entry{knuth:taocp_v4_f0}{book}{}{}
       \name{author}{1}{}{%
@@ -297,8 +325,21 @@
       \field{labeltitlesource}{title}
       \field{subtitle}{Introduction to Combinatorical Algorithms and Boolean Functions}
       \field{title}{The Art of Computer Programming, Vol 4, Fasc 0}
+      \field{urlday}{17}
+      \field{urlmonth}{1}
+      \field{urlyear}{2018}
       \field{volume}{4 Fascicle 0}
       \field{year}{2008}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/TAOCP/fasc0a.pdf:PDF;:/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/TAOCP/fasc0a.ps.gz:gz;:/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/TAOCP/fasc0b.pdf:PDF;:/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/TAOCP/fasc0b.ps.gz:gz;:/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/TAOCP/fasc0c.pdf:PDF;:/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/TAOCP/fasc0c.ps.gz:gz
+      \endverb
+      \verb{urlraw}
+      \verb https://www-cs-faculty.stanford.edu/~knuth/fasc0a.ps.gz
+      \endverb
+      \verb{url}
+      \verb https://www-cs-faculty.stanford.edu/~knuth/fasc0a.ps.gz
+      \endverb
     \endentry
     \entry{knuth:taocp_v4_f1}{book}{}{}
       \name{author}{1}{}{%
@@ -326,8 +367,75 @@
       \field{labeltitlesource}{title}
       \field{subtitle}{Bitwise Tricks and Techniques}
       \field{title}{The Art of Computer Programming, Vol 4, Fasc 1}
+      \field{urlday}{8}
+      \field{urlmonth}{10}
+      \field{urlyear}{2025}
       \field{volume}{4 Fascicle 1}
       \field{year}{2008}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/TAOCP/fasc1a.pdf:PDF;
+      \endverb
+      \verb{urlraw}
+      \verb https://www-cs-faculty.stanford.edu/~knuth/fasc1a.ps.gz
+      \endverb
+      \verb{url}
+      \verb https://www-cs-faculty.stanford.edu/~knuth/fasc1a.ps.gz
+      \endverb
+    \endentry
+    \entry{Lay2014}{book}{}{}
+      \name{author}{3}{}{%
+        {{hash=812abe9ca02b74c73eeaa68f66c0a1cb}{%
+           family={Lay},
+           familyi={L\bibinitperiod},
+           given={David\bibnamedelima C},
+           giveni={D\bibinitperiod\bibinitdelim C\bibinitperiod}}}%
+        {{hash=ed0b20b6deb4115de7fe20d2cd219114}{%
+           family={Lay},
+           familyi={L\bibinitperiod},
+           given={Steven\bibnamedelima R},
+           giveni={S\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+        {{hash=60ec90fead91f4236fe55fa0e89f9eb2}{%
+           family={McDonald},
+           familyi={M\bibinitperiod},
+           given={Judi\bibnamedelima J},
+           giveni={J\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Harlow}%
+      }
+      \list{publisher}{1}{%
+        {Pearson Education, Limited;}%
+      }
+      \strng{namehash}{31ae000fbbb50761ebe90ebcd9573965}
+      \strng{fullhash}{31ae000fbbb50761ebe90ebcd9573965}
+      \strng{fullhashraw}{31ae000fbbb50761ebe90ebcd9573965}
+      \strng{bibnamehash}{31ae000fbbb50761ebe90ebcd9573965}
+      \strng{authorbibnamehash}{31ae000fbbb50761ebe90ebcd9573965}
+      \strng{authornamehash}{31ae000fbbb50761ebe90ebcd9573965}
+      \strng{authorfullhash}{31ae000fbbb50761ebe90ebcd9573965}
+      \strng{authorfullhashraw}{31ae000fbbb50761ebe90ebcd9573965}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{5}
+      \field{isbn}{978-0-321-98238-4}
+      \field{title}{Linear Algebra and Its Applications}
+      \field{urlday}{17}
+      \field{urlmonth}{9}
+      \field{urlyear}{2026}
+      \field{year}{2014}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/Lay2014_Linear Algebra and its Applications 5th Edition.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb https://broman.dev/download/Linear Algebra and its Applications 5th Edition.pdf
+      \endverb
+      \verb{url}
+      \verb https://broman.dev/download/Linear%20Algebra%20and%20its%20Applications%205th%20Edition.pdf
+      \endverb
     \endentry
     \entry{Lidl2000}{book}{}{}
       \name{author}{2}{}{%
@@ -363,10 +471,20 @@
       \field{isbn}{9780511525926}
       \field{series}{Encyclopedia of mathematics and its applications, volume 20}
       \field{title}{Finite fields}
-      \field{volume}{20}
+      \field{urlday}{18}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{volume 20}
       \field{year}{2000}
+      \field{urldateera}{ce}
       \verb{doi}
       \verb 10.1017/CBO9780511525926
+      \endverb
+      \verb{urlraw}
+      \verb https://www.cambridge.org/core/books/finite-fields/75BDAA74ABAE713196E718392B9E5E72
+      \endverb
+      \verb{url}
+      \verb https://www.cambridge.org/core/books/finite-fields/75BDAA74ABAE713196E718392B9E5E72
       \endverb
     \endentry
     \entry{Lint1988}{book}{}{}
@@ -398,10 +516,23 @@
       \field{isbn}{9783034892865}
       \field{series}{Oberwolfach seminars, 12}
       \field{title}{Introduction to Coding Theory and Algebraic Geometry}
+      \field{urlday}{3}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
       \field{volume}{12}
       \field{year}{1988}
+      \field{urldateera}{ce}
       \verb{doi}
       \verb 10.1007/978-3-0348-9286-5
+      \endverb
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Logik/Lint1988_Introduction To Coding Theory And Algebraic Geometry.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb https://theswissbay.ch/pdf/Gentoomen Library/Information Theory/Coding Theory/Introduction To Coding Theory And Algebraic Geometry - Jacobus Van Lint.pdf
+      \endverb
+      \verb{url}
+      \verb https://theswissbay.ch/pdf/Gentoomen%20Library/Information%20Theory/Coding%20Theory/Introduction%20To%20Coding%20Theory%20And%20Algebraic%20Geometry%20-%20Jacobus%20Van%20Lint.pdf
       \endverb
     \endentry
     \entry{rp:gopkg:gf2vs}{misc}{}{}
@@ -432,6 +563,97 @@
       \field{year}{2026}
       \field{dateera}{ce}
     \endentry
+    \entry{Strang2003}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=93733dfde0c47db226efad798ab3b662}{%
+           family={Strang},
+           familyi={S\bibinitperiod},
+           given={Gilbert},
+           giveni={G\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {de}%
+      }
+      \list{location}{1}{%
+        {Berlin, Germany}%
+      }
+      \list{origlanguage}{1}{%
+        {en}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{93733dfde0c47db226efad798ab3b662}
+      \strng{fullhash}{93733dfde0c47db226efad798ab3b662}
+      \strng{fullhashraw}{93733dfde0c47db226efad798ab3b662}
+      \strng{bibnamehash}{93733dfde0c47db226efad798ab3b662}
+      \strng{authorbibnamehash}{93733dfde0c47db226efad798ab3b662}
+      \strng{authornamehash}{93733dfde0c47db226efad798ab3b662}
+      \strng{authorfullhash}{93733dfde0c47db226efad798ab3b662}
+      \strng{authorfullhashraw}{93733dfde0c47db226efad798ab3b662}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{2003}
+      \field{month}{3}
+      \field{note}{Original English edition published by Wellesley-Cambridge Press, 1998}
+      \field{series}{Springer-Lehrbuch}
+      \field{title}{Lineare Algebra}
+      \field{urlday}{18}
+      \field{urlmonth}{7}
+      \field{urlyear}{2025}
+      \field{year}{2003}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/Strang2003_Linear-Algebra_978-3-642-55631-9.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb https://link.springer.com/book/10.1007/978-3-642-55631-9
+      \endverb
+      \verb{url}
+      \verb https://link.springer.com/book/10.1007/978-3-642-55631-9
+      \endverb
+    \endentry
+    \entry{Walser2014}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=8bb221eb0b5e47e0123a356cad8c72e5}{%
+           family={Walser},
+           familyi={W\bibinitperiod},
+           given={Hans},
+           giveni={H\bibinitperiod}}}%
+      }
+      \strng{namehash}{8bb221eb0b5e47e0123a356cad8c72e5}
+      \strng{fullhash}{8bb221eb0b5e47e0123a356cad8c72e5}
+      \strng{fullhashraw}{8bb221eb0b5e47e0123a356cad8c72e5}
+      \strng{bibnamehash}{8bb221eb0b5e47e0123a356cad8c72e5}
+      \strng{authorbibnamehash}{8bb221eb0b5e47e0123a356cad8c72e5}
+      \strng{authornamehash}{8bb221eb0b5e47e0123a356cad8c72e5}
+      \strng{authorfullhash}{8bb221eb0b5e47e0123a356cad8c72e5}
+      \strng{authorfullhashraw}{8bb221eb0b5e47e0123a356cad8c72e5}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{day}{29}
+      \field{month}{9}
+      \field{title}{Der n-dimensionale Hyperwürfel}
+      \field{urlday}{18}
+      \field{urlmonth}{9}
+      \field{urlyear}{2026}
+      \field{year}{2014}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/Walser2014_Hyperwuerfel.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb https://walser-h-m.ch/hans/Vortraege/Vortrag39_2/Hyperwuerfel.pdf
+      \endverb
+      \verb{url}
+      \verb https://walser-h-m.ch/hans/Vortraege/Vortrag39_2/Hyperwuerfel.pdf
+      \endverb
+    \endentry
     \entry{Mathworld2025:L1-Norm}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=819197bfeff32a3f58d49b2a3eb0a580}{%
@@ -460,6 +682,37 @@
       \field{year}{2025}
       \field{dateera}{ce}
     \endentry
+    \entry{wikipedia_de_2019_Nullvektorraum}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=9c677286866aad38f8e9b660f5411814}{%
+           family={Wikipedia},
+           familyi={W\bibinitperiod}}}%
+      }
+      \strng{namehash}{9c677286866aad38f8e9b660f5411814}
+      \strng{fullhash}{9c677286866aad38f8e9b660f5411814}
+      \strng{fullhashraw}{9c677286866aad38f8e9b660f5411814}
+      \strng{bibnamehash}{9c677286866aad38f8e9b660f5411814}
+      \strng{authorbibnamehash}{9c677286866aad38f8e9b660f5411814}
+      \strng{authornamehash}{9c677286866aad38f8e9b660f5411814}
+      \strng{authorfullhash}{9c677286866aad38f8e9b660f5411814}
+      \strng{authorfullhashraw}{9c677286866aad38f8e9b660f5411814}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[Online; Stand 17. September 2026]}
+      \field{title}{Nullvektorraum --- Wikipedia{,} die freie Enzyklopädie}
+      \field{year}{2019}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/wikipedia_de_2026_Nullvektorraum.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb \url{https://de.wikipedia.org/w/index.php?title=Nullvektorraum&oldid=195092560}
+      \endverb
+      \verb{url}
+      \verb %5Curl%7Bhttps://de.wikipedia.org/w/index.php?title=Nullvektorraum&oldid=195092560%7D
+      \endverb
+    \endentry
     \entry{wikipedia_en_2025_DistributiveProperty}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
@@ -483,6 +736,9 @@
       \field{note}{[Online; accessed 28-January-2026]}
       \field{title}{Distributive property --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2025}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/wikipedia_en_2025_Distributive_property.pdf:PDF
+      \endverb
     \endentry
     \entry{wikipedia_en_2025_DotProduct}{misc}{}{}
       \name{author}{1}{}{%
@@ -507,6 +763,9 @@
       \field{note}{[Online; accessed 2-February-2026]}
       \field{title}{Dot product --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2025}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/wikipedia_en_2025_DotProduct.pdf:PDF
+      \endverb
     \endentry
     \entry{wikipedia_en_2025_ExclusiveOr}{misc}{}{}
       \name{author}{1}{}{%
@@ -575,7 +834,7 @@
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://en.wikipedia.org/w/index.php?title=Group_mathematics&oldid=1330839314}}
+      \field{howpublished}{\url{https://en.wikipedia.org/w/index.php?title=Group_(mathematics)&oldid=1330839314}}
       \field{note}{[Online; accessed 12-January-2026]}
       \field{title}{Group (mathematics) --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2026}
@@ -603,6 +862,9 @@
       \field{note}{[Online; accessed 13-January-2026]}
       \field{title}{Hamming weight --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2025}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Analysis/wikipedia_en_2025_HammingWeight.pdf:PDF
+      \endverb
     \endentry
     \entry{wikipedia_en_2025_LogicalConjunction}{misc}{}{}
       \name{author}{1}{}{%
@@ -671,7 +933,7 @@
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://en.wikipedia.org/w/index.php?title=Norm_mathematics&oldid=1326013131}}
+      \field{howpublished}{\url{https://en.wikipedia.org/w/index.php?title=Norm_(mathematics)&oldid=1326013131}}
       \field{note}{[Online; accessed 14-January-2026]}
       \field{title}{Norm (mathematics) --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2025}
@@ -699,6 +961,9 @@
       \field{note}{[Online; accessed 21-April-2026]}
       \field{title}{Steinitz exchange lemma --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2026}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/wikipedia_en_2026_SteinitzExchangeLemma.pdf:PDF
+      \endverb
     \endentry
     \entry{wikipedia_en_2025_VectorSpace}{misc}{}{}
       \name{author}{1}{}{%
@@ -723,6 +988,33 @@
       \field{note}{[Online; accessed 12-January-2026]}
       \field{title}{Vector space --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2025}
+    \endentry
+    \entry{wikipedia_en_2026_Zero_Object}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
+           family={{Wikipedia contributors}},
+           familyi={W\bibinitperiod}}}%
+      }
+      \strng{namehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{fullhash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{fullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{bibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorbibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
+      \field{extraname}{12}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://en.wikipedia.org/w/index.php?title=Zero_object_(algebra)&oldid=1373589804}}
+      \field{note}{[Online; accessed 17-September-2026]}
+      \field{title}{Zero object (algebra) --- {Wikipedia}{,} The Free Encyclopedia}
+      \field{year}{2026}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/wikipedia_en_2026_Zero_object_(algebra).pdf:PDF
+      \endverb
     \endentry
   \enddatalist
 \endrefsection
