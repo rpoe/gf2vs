@@ -55,6 +55,8 @@
 
 \newcommand{\TODO}{\text{\color{red} TODO }}
 
+\DeclareMathOperator{\spn}{span}
+
 % from https://www.overleaf.com/learn/latex/Theorems_and_proofs
 % Reference guide
 % Theorem styles
@@ -74,7 +76,7 @@
 
 \title{Vector space of bit vectors}
 \author{Ralf Poeppel \\ \url{mailto:ralf@poeppel-familie.de}}
-\date{2026-09-20}
+\date{2026-09-27}
 
 \begin{document}
 
@@ -118,12 +120,12 @@ This article is the documentation of the math used in the Go package.
 
 \subsection{Supporting Set}
 
+In logic we have the boolean values False $F = \perp = 0$ and True~ $T = \top = 1$~\cite{knuth:taocp_v4_f0}.
+We use the notation $\BB$ for the boolean set $\BB = \{F, T\} = \{ \perp, \top \} = \{0, 1\}$.
+
 Digital computer work with 2 states, mostly electric voltage, on and off. In computer science the two states are named bit and
 are modeled as the set $\{0, 1\}$. This is the set $\BZ_2 \subset \BN \subset \BZ \subset \BR$.
 This set is equivalent to the set of representatives of the cyclic group $\BZ/2\BZ$ of order~2~in algebra.
-
-In logic we have the boolean values False $F = 0$ and True~ $T = 1$~\cite{knuth:taocp_v4_f0}.
-We use the symbol $\BB$ to note the boolean set $\BB = \{F, T\} = \{0, 1\}$.
 
 The representatives of the cyclic set $\BZ/2\BZ$ with operations modulo~2 satisfy the algebraic field axioms.
 We use the notation $\BF_2$ for the field. It is equivalent to the Galois Field $GF(2)$.
@@ -252,7 +254,7 @@ $a \vee b = b \vee a$.
 The set $\BF_2$ with the operations addition and multiplication satisfies the field axioms \cite{Fischer2020, Hill2004}.
 \begin{enumerate}
 \item $(\BF_2, +)$ is an abelian group.
-\item $(\BF_2 := \BF_2\setminus \{0\}, \cdot)$ is an abelian group.
+\item $(\BF_2^* := \BF_2\setminus \{0\}, \cdot)$ is an abelian group.
 \item The distributive property \cite{Axler2024, wikipedia_en_2025_DistributiveProperty} is satisfied $\forall a, b, c \in \BF_2$
 \begin{equation}
 \begin{array}{c}
@@ -281,11 +283,18 @@ size $n$ see \cite[ch 2.4.1]{Fischer2020}}{Set of all bit vectors n}}
 \end{equation}
 \end{definition}
 
+\begin{definition}{Constant vectors} 
+\begin{eqnarray}
+	\0 := (x_i = 0), & \text{ zero vector, } & \text{ identity element of operations } | \text{ and } +,\\
+	\1 := (x_i = 1), & \text{ ones vector, } & \text{ identity element of operation } \cdot.
+\end{eqnarray}
+\end{definition}
+
 \begin{definition}{Operations on Bit Vectors}
 are defined as bit-wise operation on the bit vectors $x, y, z$
 similar \\ to \cite[ch. 2.4.1]{Fischer2020} and \cite[(1), (2), (3)]{knuth:taocp_v4_f1}.
 As we define the vector operations bit-wise we
-inherit the group properties of the field $\BF_2$.
+inherit the properties of the field $\BF_2$. Hence $\BF_2^n$ is a field too.
 \begin{equation}
 \left.
 \begin{array}{lrrcrl}
@@ -298,13 +307,6 @@ inherit the group properties of the field $\BF_2$.
 \right\} i = 1, \dots, n.
 \label{def:vectoroperations}
 \end{equation}
-\end{definition}
-
-\begin{definition}{Constant vectors} 
-\begin{eqnarray}
-	\0 := (x_i = 0), & \text{ zero vector, } & \text{ identity element of operations } | \text{ and } +,\\
-	\1 := (x_i = 1), & \text{ ones vector, } & \text{ identity element of operation } \cdot.
-\end{eqnarray}
 \end{definition}
 
 Operations on bit vectors of size $n$ exhibit many identities, listed here. 
@@ -324,6 +326,8 @@ D. E. Knuth \cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them.
 & \neg(x + y) = (\neg x) + y = x + (\neg y); & \\
 & \neg ( x \cdot y) = (\neg x) | (\neg y), \enspace \neg(x | y) = (\neg x) \cdot (\neg y): & \text{De Morgan}; \\
 \end{flalign}
+
+\subsection{Vector Space}
 
 \begin{theorem}
 The set $\BF_2^n$ with the binary operation of vector addition $+$ and the binary function of scalar multiplication $\cdot$,
@@ -415,10 +419,11 @@ by applying bit-wise the operation absolute value of equation (\ref{def:value}).
 \begin{definition}[Mapping function $\varphi$] 
 We use $\varphi$ for mapping a set of integers $A := \{a_j \le 2^n \in \BN, j = 1, \dots, m\}$ to a set of bit vectors
 $B := \{x_j \in \BF_2^n, j = 1, \dots, m\}$. First we compute the size $n$ of the vector space.
-Obviously if all $a_j = 0$, we get $n = 0$ and we get $B = \{\0, \dots, \0\} = \{\0\}$.
+If all $a_j = 0$, we set $n = 0$ and we set $B = \{\0, \dots, \0\} = \{\0\}$.
 This is the zero dimensional vector space or zero object of vector spaces, sometimes called zero subspace
 \cite{Lay2014, wikipedia_en_2026_Zero_Object, wikipedia_de_2019_Nullvektorraum, Axler2024,  Strang2003}. 
-Otherwise we have $\max(a_j) > 0$, and can use equation~(\ref{size}) for determining the size of the vectors and the dimension of
+Otherwise we have $\max(a_j) > 0$, and can use equation~(\ref{size}) for determining $n$
+the size of the vectors and the dimension of
 the vector space.
 \begin{equation}
 n = \lfloor \log_{2}(\max(a_j)) \rfloor + 1, \quad j = 1, \dots, m.
@@ -441,6 +446,8 @@ The inverse mapping $\varphi^{-1}$ is
 a_j = (\sum_{i=1}^n |x_i| \cdot 2 ^{i-1})_j, \quad j = 1, \dots, m.
 \label{integer}
 \end{equation}
+Here the addition of $\BN$ is used.\footnote{We use $\sum$ for addition of natural numbers, and
+$(\sum) \bmod 2$ for addition of binary numbers and bit vectors.}
 \end{definition}
 In the programming language Go, as in most programming languages these mapping are
 used when parsing integer strings and formatting integers.
@@ -449,10 +456,7 @@ computer for the programming language. This limits on most hardware architecture
 of the vectors used to represent integers. 
 The Go package~\texttt{gf2vs} supports vector spaces of arbitrary length, up to $n = 64$ bit.
 
-
-
-
-
+\subsection{Norm}
 
 The addition in the field $\BF_2$ is modulo~2. Hence each sum in $\BF_2$ evaluates to either $0$ or $1$.
 In particular, for $x \in \BF_2^n$ we have
@@ -482,7 +486,7 @@ and the associated {\em Hamming distance} $d_H$ is:
 d_H : \BF_2^n \times \BF_2^n \rightarrow \BN, & d_H(x, y) = w_H(x - y).
 \end{array}
 \end{equation}
-In programming languages a library function for computing the Hanming Weight is provided.
+In most programming languages a library function for computing the Hanming Weight is provided.
 In the language C the function is named popcount() and in the language Go it is the
 function  ~\texttt{OnesCount(x~uint)~uint} in package~\texttt{math/bits}.
 
@@ -490,15 +494,15 @@ If we first apply operation absolute value $| \cdot |$ we map a vector from $\BF
 by embedding $\BF_2^n = \{0, 1\}^n \subset \BR^n$. By this mapping we overcome the limitation of equation
 (\ref{sumInGf2}).
 On vectors $y = (y_i)$ in $\BR^n$ norms are defined
-and we get:
+and we get for example:
 \begin{equation}
 \| y \|_1 = \sum_{i=1}^n | y_i | = w_H(y).
 \end{equation}
 In $\BR^n$ the norm $\| y \|_1$ is named $\ell_1$-norm see \cite{Forster2016_Analysis_1, Mathworld2025:L1-Norm}.
-Obviously it equals the Hamming weight on bit vectors.
 This norm is sometimes called absolute-value
 norm~\cite{wikipedia_en_2025_NormMathematics}.
-We use the Hamming weight and define it to be the norm $\| x\| $ of a bit vector.
+Obviously it equals the Hamming weight on bit vectors.
+We use the Hamming weight and define it to be the norm $\| x\| $ of a bit vector $x$.
 
 \begin{definition}{Bit vector norm}
 \begin{equation}
@@ -529,7 +533,7 @@ It follows a vector with all $x_i = 0$, corresponds exactly to the zero vector $
 and the sum equals zero:~$\|\0\| = \sum_{i=1}^{n} |0| = 0$.
 \end{description}
 \end{enumerate}
-\item Absolute homogeneity $ \| \lambda \cdot x\| = \lambda \cdot \| x\|$. \\
+\item Absolute homogeneity $ \| \lambda \cdot x\| = |\lambda| \cdot \| x\|$. \\
 Factoring a scalar out of the norm results in that factor being multiplied as an absolute value.
 For any scalar $\lambda \in \BF$ and any vector $x \in \BF^n$,
 the following holds: $\|\lambda x\| = \sum_{i=1}^{n} |\lambda x_i|$
@@ -696,26 +700,49 @@ A linear combination of a set of vectors $\{ x_1, \dots, x_m \}$ in $\BF_2^n$ is
 \begin{equation}
 v = a_1 x_1 + \dots + a_m x_m,
 \end{equation}
-where $a_i \in \BF_2$.
+where $a_i \in \BF_2$ and $v \in \BF_2^n$.
 \end{definition}
 
+\begin{definition}[Generating System]
+We call the set of vectors $S := \{ x_1, \dots, x_m \} \subseteq \BF_2^n$ whose
+linear combinations form every vector in a vector space
+a generating set, or spanning set.
+\end{definition}
 
+\begin{definition}[Span]
+The set of all linear combinations of a set of vectors
+$S := \{x_1, \dots, x_m\} \subseteq \BF_2^n$ is called the span of $\{x_1, \dots, x_m\}$
+denoted by $\spn(S) = \spn(\{x_1, \dots, x_m\})$.
+In other words 
+\footnote{adapted from \cite[Def 2.4]{Axler2024}}.
+\begin{equation}
+\spn(S) = \spn(\{x_1, \dots, x_m\}) = \{ a_1 x_1 + \cdots, + a_m x_m : a_1, \dots, a_m \in \BF \} 
+\subseteq \BF_2^n.
+\end{equation}
+The span of the empty set $\{ \}$ is defined to be $\spn(\{\}) = \{ \0 \}$.
+\end{definition}
+
+\subsection{Set of Unit Vectors}
 We define the subset of unit vectors $\BE$.
 \begin{definition}[Set of unit vectors]  $\BE$ is the subset of all unit vectors of a vector space $\BF_2^n$
 \begin{equation}
-\BE := \{e_i\}, \quad \BE \subset \BF_2^n.
+\BE := \{e_i\}, \quad e_i \in \BF_2^n.
 \end{equation}
 \end{definition}
+
 The subset $\BE$ forms a generating system. Each vector $v$ of $\BF_2^n$ is a linear combination of scalars $a_i$ and the $e_i$:
 \begin{equation}
-v = \sum_{i=1}^n a_i e_i, \enspace a_i \in \BF_2, \enspace e_i \in \BE, \quad \forall v \in \BF_2^n.
+v = \sum_{i=1}^n a_i e_i, \enspace a_i \in \BF_2,
+\enspace e_i \in \BE, \quad \forall v \in \BF_2^n.
 \label{def:genSystem}
 \end{equation}
-For the vector space $\BF_2^n$ the addition is modulo 2.
 
+So $\BE$ spans $\BF_2^n$ 
+\begin{equation}
+\spn ( \BE ) = \BF_2^n
+\end{equation}
 Equation (\ref{def:genSystem}) is used equally for each vector space on any field $K \in \{\BQ, \BZ, \BR, \BC\}$ using
 the operations addition and multiplication with the $1$ as identity element.
-
 
 \begin{theorem} The vectors $e_i$ are linear independent. \end{theorem}
 
@@ -732,35 +759,36 @@ The subset $\BE$ is one basis of the vector space $\BF_2^n$.
 \end{theorem}
 \begin{proof}
 Every vector $x \in \BF_2^n$ can be written as a linear combination of
-of unit vectors as the unit vectors are apparently linear independently.
+of unit vectors $e_i$ as the unit vectors are linear independently.
 \begin{equation}
 x = \sum_{i=1}^n a_i e_i, \quad a_i \in \BF, e_i \in \BE, \quad \forall x \in \BF_2^n.
 \label{proof:basis}
 \end{equation}
-And the $\BE$ is a generating system.
+And $\BE$ is a generating system.
 \end{proof}
 \begin{remark}
 Equation (\ref{proof:basis}) is used equally for each vector space on any field $K$ using
 the operation addition as defined for the field~ $K$ having $1$ as the identity element of the operation multiplication.
 \end{remark}
 
+\pagebreak
 \begin{theorem}
 $\BE$ is an orthonormal basis of $\BF_2^n$.
 \end{theorem}
 \begin{proof}
 As per equation (\ref{orthognality}) the $e_i$ are pair-wise orthogonal and as per equation
-\ref{normunitvector} the vectors have length $1$. Hence $\BE$ is an orthonormal basis.
+(\ref{normunitvector}) the vectors have length $1$. Hence $\BE$ is an orthonormal basis.
 \end{proof}
 
-\begin{definition} The indicator function $\chi$ is used to determine if a given vector is a basis vector.
+\begin{definition}[Indicattor function] The indicator function $\chi$ is used to determine if a given vector is a basis vector.
 \cite{Anderson2011, Warren2013}
 \begin{equation}
 	\begin{array}{l}
         \chi : \BE \to \BB, \\
 	\chi(x) = (x \ne \0) \wedge ((x \cdot (x + e_1)))  \left\{ 
 	\begin{array}{ll}
-		= \0, true, x \in \BE,  \\
-		\ne \0, false, x \not\in \BE. \\
+		= \0, & true, x \in \BE,  \\
+		\ne \0, & false, x \not\in \BE. \\
 	\end{array}
 	\right.
 	\end{array}
