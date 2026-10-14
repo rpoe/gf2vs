@@ -841,29 +841,47 @@ $\BE$ is an orthonormal basis of $\BF_2^n$.
 As per equation (\ref{orthognality}) the $e_i$ are pair-wise orthogonal and as per equation
 (\ref{normunitvector}) the vectors have length $1$. Hence $\BE$ is an orthonormal basis.
 \end{proof}
+\begin{notation}[Canonical Basis] We name a basis of unit vectors canonical basis.
+\end{notation}
 
 \begin{definition}[Unit Hypercube] The unit hypercube $H$ \cite{Walser2014} is the hypercube with edges of length $1$
 in $\BF_2^n$.  The only vectors with length $1$ are the unit vectors see (\ref{normunitvector}).
 So the edges of the hypercube are unit vectors and
 unit vectors shifted in parallel by 1. We represent a hypercube $H$ by the set of the used unit vectors
 \begin{equation}
-	H := \{h_j : h_j \in \BE, j = 1, \dots m\}.
+H := \{h_j : h_j \in \BE, j = 1, \dots m\}.
 \end{equation}
 \end{definition}
 
 \begin{definition} The diagonal function $\rho$ is used to compute the vector of the space diagonal of a hypercube $H$.
 with edges of length $1$ in $\BF_2^n$.
 \begin{equation}
-	\rho : \BE^n \to \BF_2^n, \quad \rho(H) = \sum_{i=1}^m e_i.
+\rho : \BE \to \BF_2^n, \quad \rho(H) = \sum_{i=1}^n e_i = \bigvee_{i=1}^n e_i.
+\end{equation}
+The inverse function computes a basis for a vector $x$.
+\begin{equation}
+\rho^{-1} : \BF_2^n \to \BE, \quad \rho^{-1}(x) = \{e_i : x_i = 1, i = 1, \dots, n\}
+\label{rhoinverse}
 \end{equation}
 \end{definition}
-
 \begin{remark}
 For the hypercube of all unit vectors, $H = \BE$ the diagonal is $\1$ the ones vector.
 \begin{equation}
 \rho(\BE) =\sum_{i=1}^n e_i = \1.
 \end{equation}
 \end{remark}
+\begin{remark}
+We can apply the diagonal function evenly to subsets of $\BE$ and the inverse function
+on any bit vector $x$ for computing the minimal required canonical base.
+\end{remark}
+For every set $X = \{x_1, \dots, x_m \}$ of bit vectors we can compute
+the diagonal vector $d$ with 
+\begin{equation}
+d := \rho(X) = \bigvee_{j=1}^m x_j,
+\end{equation}
+and use this diagonal vector for determining the minimal canonical basis of $X$.
+
+
 
 \subsection{Subspace}
 
@@ -878,7 +896,6 @@ $U$ satisfies the three conditions \cite[Theorem 1.34]{Axler2024}.
 \end{enumerate}
 \end{definition}
 
-\pagebreak
 \begin{theorem} Every subset of $\BE \subset \BF_2^n$ spans a subspace.
 \end{theorem}
 \begin{proof}
@@ -917,6 +934,18 @@ v & = & \lambda u \\
 $c_j = \lambda a_j$ is element of $\BF_2$ see equation (\ref{def:opmultiplication}). And we get $v = \sum_{j=1}^n c_j e_j \in U$.
 \end{enumerate}
 \end{proof}
+\begin{definition}
+For every subspace, we are able to compute the diagonal vector
+\end{definition}
+
+
+
+
+\begin{theorem}
+The dimension of asubspace equals the Hamming weight of the diagonal vector of the hypercube 
+spanned by the canonical basis of the subspace.
+\end{theorem}
+
 
 \begin{definition}[Direct Sum, $\oplus$]
 We adopt the definition of direct sum as given by \cite[Definition 1.41]{Axler2024}.
