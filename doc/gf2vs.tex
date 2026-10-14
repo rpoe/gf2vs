@@ -67,6 +67,7 @@
 
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
+\newtheorem{notation}[definition]{Notation}
 
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
@@ -76,7 +77,7 @@
 
 \title{Vector space of bit vectors}
 \author{Ralf Poeppel \\ \url{mailto:ralf@poeppel-familie.de}}
-\date{2026-09-27}
+\date{2026-10-10}
 
 \begin{document}
 
@@ -91,48 +92,57 @@ scalar product we provide definitions and show that the corresponding axioms are
 A use of the norm and scalar product is the orthognal projection of a vector on a subspace. 
 This projection enables the construction of disjoint subspaces, which can be used in algorithms for 
 finite constraint satisfaction problems.
+
+The types and functions for the vector space of bit vectors described in this paper are implemented in the
+package~\texttt{gf2vs}~\cite{rp:gopkg:gf2vs} written in the programming language~\texttt{Go}~\cite{godev}.
+This article is a supplemental documentation of the math used in the Go package.
+
 \end{abstract}
 
 \section{Introduction}
 
-Bit vectors are frequently used in computer science. They are used for integers,
-combinatorial algorithms, coding theory,
-and for logical and arithmetic operations \cite{knuth:taocp_v4_f1, Hill2004}.
+Digital computer work with 2 states, mostly electric voltage, on and off. In computer science the two states are named bit and
+are modeled as the set $\{0, 1\}$.
+Bits are used for representation of the boolean values false: $F = \bot = 0$ and true: $T = \top = 1$~\cite{knuth:taocp_v4_f0}.
+We use the notation $\BB$ for the boolean set $\BB = \{$ false, true $\} = \{F, T\} = \{ \perp, \top \} = \{0, 1\}$.
+The used operations on boolean values are: NOT $:= \neg$, OR $:= \vee$, AND $:= \wedge$, XOR $:= \oplus$.
+
+Digitial computer work with lists of bits. Numbers are mapped to one or several lists of bits. A list of bits is named word or
+bit vector.
+Today many computer work with a word size of 64 bit.
+In math the simplest numbers are natural numbers of the set $\BN = \{0, 1, 2, \dots \}$.
+These are the basic elements for numerical computing.
+In computer science natural numbers are named unsigned integers.
+In the programming language \texttt{Go} unsigned integers are of type \texttt{uint}.
+
+Bit vectors are used in compouter science for logical and arithmetic operations of numbers and
+in combinatorical algorithms and coding theory \cite{knuth:taocp_v4_f1, Hill2004}.
+
 A set of bit vectors of the same length forms a vector space.
 Information of all aspects of the vector space of bit vectors are scattered over multiple documents.
 This article is a collection of the properties of the vector space of bit vectors of the same length.
 
-Bits are based on the finite set of integers of order $2$. This set $\{0, 1\}$ with the
+Bits are based on the finite set $\{0, 1\}$ of integers of order $2$.
+This finite set is the set $\BZ_2 \subset \BN \subset \BZ \subset \BR$.
+This set is equivalent to the set of representatives of the cyclic group $\BZ/2\BZ$ of order~2~in algebra.
+The the cyclic group $\BZ/2\BZ$ with the
 operations addition and multiplication modulo 2 satisfying the axioms of a field.
+We use the notation $\BF_2$ for the field.
 This finite field is named Galois Field \cite{Lidl2000, wikipedia_en_2026_GaloisField}
-\footnote{We cite Wikipedia for reused wordings.} $GF(2) = \BF_2$.
-Over this field there is the vector space $\BF_2^n$.
+\footnote{We cite Wikipedia for reused wordings.} $GF(2) = \BF_2$ too.
 
+Over this field there is the vector space $\BF_2^n$.
 Considering bit vectors as elements of a vector space leverages the use of linear algebra of vector spaces for bit vectors.
 Many of the properties of euclidian vector spaces $\BR^n, \BC^n$ are similarly available for $\BF_2^n$, but some edge
 cases need special considerations.
 
-The types and functions for the vector space of bit vectors described in this paper are implemented in the
-Go package~\texttt{gf2vs}~\cite{rp:gopkg:gf2vs}.
-This article is the documentation of the math used in the Go package.
-
 \section{\texorpdfstring{Field $\BF_2$}{Field F2}}
 
-\subsection{Supporting Set}
-
-In logic we have the boolean values False $F = \perp = 0$ and True~ $T = \top = 1$~\cite{knuth:taocp_v4_f0}.
-We use the notation $\BB$ for the boolean set $\BB = \{F, T\} = \{ \perp, \top \} = \{0, 1\}$.
-
-Digital computer work with 2 states, mostly electric voltage, on and off. In computer science the two states are named bit and
-are modeled as the set $\{0, 1\}$. This is the set $\BZ_2 \subset \BN \subset \BZ \subset \BR$.
-This set is equivalent to the set of representatives of the cyclic group $\BZ/2\BZ$ of order~2~in algebra.
-
-The representatives of the cyclic set $\BZ/2\BZ$ with operations modulo~2 satisfy the algebraic field axioms.
-We use the notation $\BF_2$ for the field. It is equivalent to the Galois Field $GF(2)$.
+Unary and binary operations are defined on the field $\BF_2$.
 
 \subsection{Unary Operations}
 
-\begin{definition} Complement
+\begin{definition}[Complement]
 \begin{equation}
 \begin{array}{ll}
 \neg : \BF_2 \rightarrow \BF_2, & \neg x = 1 + x, \\
@@ -143,7 +153,7 @@ We use the notation $\BF_2$ for the field. It is equivalent to the Galois Field 
 \end{equation}
 \end{definition}
 
-\begin{definition} Absolute Value
+\begin{definition}[Absolute Value]
 Absolute value $| \cdot |$ maps an element $x$ of $\BF_2$ to $\BN$:
 \begin{equation}
 \begin{array}{ll}
@@ -154,7 +164,7 @@ Absolute value $| \cdot |$ maps an element $x$ of $\BF_2$ to $\BN$:
 \end{array}
 \label{def:value}
 \end{equation}
-After application of this mapping, we can use the definition of the addition as in $\BN$.
+We use this mapping for switching formally from additon modulo~2 to the classical addition as defined for $\BN$.
 \end{definition}
 
 \subsection{Binary Operations}
@@ -166,11 +176,11 @@ axioms~\cite{Fischer2020, Lidl2000, wikipedia_en_2026_GroupMathematics}, both op
 Similarly the operations addition and multiplication of the field $\BR$ satisfy the group
 axioms~\cite{Fischer2020}, both operations are commutative.
 
-\begin{remark} Please note the different definition of the addition in $\BF_2$ and $\BR$.
+\begin{remark} Please note the different definition of the addition in $\BF_2$ and $\BN$.
 \end{remark}	
 
 For reference we give here only the operations for $\BF_2$.
-\begin{definition} The {\em addition},
+\begin{definition}[Addition] The addition,
 obeying $(1+1) \bmod 2 = 0$, is named exclusive disjunction in logic and XOR in computer science
 \cite{knuth:taocp_v4_f0, wikipedia_en_2025_ExclusiveOr}.
 \begin{equation}
@@ -197,7 +207,7 @@ The elements of the set $\{0, 1\}$ are their own inverses, see equation (\ref{de
 $a + b = b + a$.
 \end{enumerate}
 
-\begin{definition} The {\em multiplication} is named conjunction in logic and
+\begin{definition}[Multiplication] The multiplication is named conjunction in logic and
 AND in computer science
 \cite{knuth:taocp_v4_f0, wikipedia_en_2025_LogicalConjunction}.
 The multiplication is identically defined as in $\BZ$.
@@ -227,7 +237,7 @@ the only invertible element is $1$, hence $a^{-1} = 1$ for $a = 1$.
 $a \cdot b = b \cdot a$.
 \end{enumerate}
 
-\begin{definition} In boolean algebra we have the operation {\em disjunction}, named OR in computer
+\begin{definition}[Disjunction] In boolean algebra we have the operation inclusive disjunction, named OR in computer
 science \cite{knuth:taocp_v4_f0, wikipedia_en_2025_InclusiveOr}.
 \begin{equation}
 \begin{array}{ll}
@@ -269,30 +279,29 @@ Obviously $\BF_2$ satisfies the field axioms.
 \section{\texorpdfstring{Vector Space $\BF_2^n$}{Vector Space}}
 
 \subsection{Supporting Set}
-\begin{definition}{Bit vector} 
-a vector $x$ of size $n$ is a tuple $(x_i)$ of values $x_i \in \BF_2$:
+\begin{definition}[Bit vector] A bit vector $x$ of size $n$ is a tuple $(x_i)$ of values $x_i \in \BF_2$:
 \begin{equation}
 x := (x_i) := (x_1, x_2, \dots, x_n), \quad \forall x_i \in \BF_2.
 \end{equation}
 \end{definition}
 
-\begin{definition}{\texorpdfstring{Set of all bit vectors $\BF_2^n$ of
-size $n$ see \cite[ch 2.4.1]{Fischer2020}}{Set of all bit vectors n}}
+\begin{definition}[Set of Bit Vectors] $\BF_2^n$ is the set of all bit vectors of 
+size $n$ see \cite[ch 2.4.1]{Fischer2020}:
 \begin{equation}
 \BF_2^n := \{x =  (x_1, \dots, x_n) : x_i \in \BF_2\}.
 \end{equation}
 \end{definition}
 
-\begin{definition}{Constant vectors} 
+\begin{notation}[Constant vectors] 
 \begin{eqnarray}
 	\0 := (x_i = 0), & \text{ zero vector, } & \text{ identity element of operations } | \text{ and } +,\\
 	\1 := (x_i = 1), & \text{ ones vector, } & \text{ identity element of operation } \cdot.
 \end{eqnarray}
-\end{definition}
+\end{notation}
 
-\begin{definition}{Operations on Bit Vectors}
+\begin{definition}[Bit vector operations] Operations on Bit Vectors
 are defined as bit-wise operation on the bit vectors $x, y, z$
-similar \\ to \cite[ch. 2.4.1]{Fischer2020} and \cite[(1), (2), (3)]{knuth:taocp_v4_f1}.
+similar to \cite[ch. 2.4.1]{Fischer2020} and \cite[(1), (2), (3)]{knuth:taocp_v4_f1}.
 As we define the vector operations bit-wise we
 inherit the properties of the field $\BF_2$. Hence $\BF_2^n$ is a field too.
 \begin{equation}
@@ -324,7 +333,7 @@ D. E. Knuth \cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them.
 & x + x = \0, \enspace x \cdot x = x, \enspace x | x = x; & \\
 & x + (\neg x) = \1, \enspace x \cdot (\neg x) = \0, \enspace x | (\neg x) = \1; & \\
 & \neg(x + y) = (\neg x) + y = x + (\neg y); & \\
-& \neg ( x \cdot y) = (\neg x) | (\neg y), \enspace \neg(x | y) = (\neg x) \cdot (\neg y): & \text{De Morgan}; \\
+& \neg ( x \cdot y) = (\neg x) | (\neg y), \enspace \neg(x | y) = (\neg x) \cdot (\neg y): & \text{De Morgan}.
 \end{flalign}
 
 \subsection{Vector Space}
@@ -333,7 +342,7 @@ D. E. Knuth \cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them.
 The set $\BF_2^n$ with the binary operation of vector addition $+$ and the binary function of scalar multiplication $\cdot$,
 as given in equation~\eqref{def:vectoroperations}, define a vector space see \cite{Fischer2020, wikipedia_en_2025_VectorSpace}.
 \end{theorem}
-The axioms of a vector space, here repeated are satisfied for $\BF_2^n$.
+The axioms of a vector space are satisfied for $\BF_2^n$.
 We leave the proof to the reader.
 \begin{enumerate}
 \item Associativity of vector addition \ \\
@@ -355,8 +364,8 @@ $\lambda (u + v) = \lambda u + \lambda v, \enspace \lambda \in \BF_2, \; u, v \i
 $(\lambda + \eta) v = \lambda v + \eta v, \enspace \lambda, \eta \in \BF_2, \; v \in \BF_2^n$.
 \end{enumerate}
 
-\begin{definition}{Unit vectors}
-$e_i$, vectors where the $i$th element is $1$ and other elements are $0$,
+\begin{definition}[Unit vectors] Unit vectors
+$e_i$ are vectors where the $i$th element is $1$ and other elements are $0$,
 \begin{equation}
 e_i := (x_k),
 \enspace i \in \{1, 2, \dots, n\}, \enspace x_k \in \BF,
@@ -371,41 +380,133 @@ e_i := (x_k),
 \end{definition}
 \begin{remark}
 The identity elements of addition and multiplication are identical for the
-fields $K \in \{\BC, \BR, \BQ, \BZ, \BN, \BF\}$ and the unit vectors are
-identical for all vector spaces over a fieldi $K$.
+fields $\BC, \BR, \BQ, \BZ, \BN, \BF$ and the unit vectors are
+identical for all finite vector spaces over each of these fields.
 \end{remark}
 
 \section{Relation of Bit Vectors and Natural Numbers}
 
-In computers unsigned integers $a \in \BN$ are represented by bit vectors. In this paper we
+In computers integers $a \in \BN$ are represented by bit vectors. In this paper we
 consider unsigned integer $a \ge 0$ only. 
 Regarding the special considerations for representation of integers $a < 0$
 as bit vectors see \cite{knuth:taocp_v4_f1}.
+
 We provide here the relations between
 bit vectors of size $n$, elements of $\BF_2^n$ and natural numbers the elements of $\BN$.
 
-
-\begin{definition}[Natural numbers]
+\begin{definition}[Mapping function for positive Integers] 
+We define the function $\Phi$ for mapping a set of
+integers $A := \{a_j \le 2^n \in \BN, j = 1, \dots, m\}$ to a set of bit vectors
+$X := \{x_j \in \BF_2^n, j = 1, \dots, m\}$.
 \begin{equation}
-	\BN := \{0, 1, 2, \dots \}
+\Phi : A \to X, \quad \{x_j\} = \{\varphi(a_j)\}
 \end{equation}
-\end{definition}
+For mapping a set $A$ we apply the function $\varphi$ to each element.
 
-\begin{definition}{Index set} $\BI$ the numbers from $1$ to $n$, a subset of $\BN$ with size $n$
+We consider only finite vector spaces of size $n$. Which is dependent 
+on the size of the numbers in $A$. First we determine $a_{mx}$ the biggest value of $A$:
+\begin{equation}
+a_{mx} = \max(a_j), \quad a_j \in A,
+\end{equation}
+and use this value for computing the size $n$ of the vector space.
+There are two cases:
+\begin{description}
+\item[$a_{mx} = 0$:]
+In this case all $a_j = 0$, $A = \{0, \dots, 0\}$. For $a_j = 0$ we define 
+\begin{equation}
+\varphi(0) := \0.
+\end{equation}
+And we set $n = 0$ and hence $X = \{\0, \dots, \0\} = \{\0\}$ with $\0 = (0)$.
+$\{(0)\}$ is the zero dimensional vector space or zero object of vector spaces, sometimes called zero subspace
+\cite{Lay2014, wikipedia_en_2026_Zero_Object, wikipedia_de_2019_Nullvektorraum, Axler2024,  Strang2003}. 
+\item[$a_{mx} > 0$:]
+We can determine
+the dimension $n$ of
+the vector space with:
+\begin{equation}
+n = \lfloor \log_{2}a_{mx} \rfloor + 1.
+\label{size}
+\end{equation}
+Knowing $n$, we can calculate the vectors $x_j$ component-wise from the values $a_j$. We use the symbols $y := x_j, b := a_j$
+for a single vector and a single value in the definition of the mapping.
+\begin{equation}
+\varphi : \BN \to \BF_2^n, \quad 
+y = \varphi(b) =
+\begin{pmatrix}
+\lfloor \frac{b}{2^0} \rfloor \bmod 2 \\
+\lfloor \frac{b}{2^1} \rfloor \bmod 2 \\
+\vdots \\
+\lfloor \frac{b}{2^{n-1}} \rfloor \bmod 2
+\end{pmatrix},
+\label{vector}
+\end{equation}
+The inverse mapping $\varphi^{-1}$ is
+\begin{equation}
+\varphi^{-1} : \BF_2^n \rightarrow \BN, \quad
+b = \varphi^{-1}(y) = \left(\sum_{i=1}^n |y| \cdot 2 ^{i-1}\right),
+\label{integer}
+\end{equation}
+Here the addition of $\BN$ is used.\footnote{We use $\sum$ for addition of natural numbers, and
+$(\sum) \bmod 2$ for addition of binary numbers and bit vectors.}
+\end{description}
+\end{definition}
+\begin{remark}
+From equation (\ref{integer}) it follows the inverse mapping of the unit vectors $e_i$
+gives the powers of 2.
+\begin{equation}
+\varphi^{-1}(e_i) \in \{1, 2, 4, \dots\}.
+\end{equation}
+\end{remark}
+In the programming language Go, as in most programming languages these mapping is
+used when parsing integer strings and formatting integers.
+Internally integers are stored as bit vectors compatible with the hardware word size of the target
+computer for the programming language. This limits on most hardware architectures the maximum vector size to a power of 2
+of the vectors used to represent integers. 
+The Go package~\texttt{gf2vs} supports vector spaces of arbitrary length, up to $n = 64$.
+The operations on unsigned integer in programming languages are numerical operations $+, -, \cdot, \\$ as defined for $\BN$
+and bitvector operations. In \texttt{Go} these are NOT: $\verb|^|$, OR: $\|$, XOR: \verb|^|, AND: $\&$.
+
+\begin{definition}[Indicator function] The indicator function $\chi$ is used to determine if a given vector is a unit vector.
+\begin{equation}
+	\begin{array}{l}
+	\chi : \BF_2^n \to \BB, \\
+		\chi(x) = \left\{ 
+	\begin{array}{lll}
+		1, & true, & x \in \BE,  \\
+		0, & false, & x \not\in \BE, \\
+	\end{array}
+	\right..
+	\end{array}
+	\label{indicator}
+\end{equation}
+In the programming language \texttt{Go}, the value \texttt{v} of the indicator function for a variable
+\texttt{u} of type \texttt{uint} can be elegantly calculated using the equation
+\begin{equation}
+	\verb|(c > 0) && (c&(c-1)) == 0| 
+	\label{powerOf2}
+\end{equation}
+found for \texttt{C} at \cite[PowerOfTwo]{Anderson2011}, \cite{Warren2013}.
+\end{definition}
+\begin{remark}
+The equation (\ref{powerOf2}) is used in the function~\texttt{x.IsBaseVector()} of \texttt{gf2vs.go}.
+The algorithm is the fastest test to verify a vector is a unit vector of $\BF_2^n$ for arbitrary $n$.
+\end{remark}
+
+\begin{definition}[Index Set] The subset of $\BN$ with size $n$ of the numbers from $1$ to $n$ is the index set $\BI$.
 \begin{equation}
 \BI := \{1, 2, \dots, n\}, \quad \BI \subset \BN.
 \end{equation}
 \end{definition}
 
-\begin{definition}{Index} $\iota$ the index of the $1$ in unit vector $e_i$.
+\begin{definition}[Index] $\iota$ the index of the $1$ in unit vector $e_i$.
 \begin{equation}
 	\iota : \BE \to \BI, \quad \iota(e_i) = i.
 \end{equation}
 \end{definition}
 In the software package \texttt{gf2vs.go} we use the Go library function~\texttt{math/bits.Len(x uint)} for computing the
-index of a given unit vector $x$ with $\chi(x) = true$ see equation (\ref{powerOf2}).
+index of a given unit vector $x$ if $\chi(x) = true$ see equation (\ref{indicator}).
 The function~\texttt{math/bits.Len(x)} computes the number of bits required to represent
-an unsigned integer. This is an optimized implementation of equation (\ref{size}).
+an unsigned integer. The library function utilizes a lookup table implementation.
 
 \begin{definition}[Absolut value]
 We define the mapping $| \cdot |$ for formal mapping of a bit vector from $\BF_2^n$ to $\BN^n$,
@@ -415,46 +516,6 @@ by applying bit-wise the operation absolute value of equation (\ref{def:value}).
 \label{def:absoluteValue}
 \end{equation}
 \end{definition}
-
-\begin{definition}[Mapping function $\varphi$] 
-We use $\varphi$ for mapping a set of integers $A := \{a_j \le 2^n \in \BN, j = 1, \dots, m\}$ to a set of bit vectors
-$B := \{x_j \in \BF_2^n, j = 1, \dots, m\}$. First we compute the size $n$ of the vector space.
-If all $a_j = 0$, we set $n = 0$ and we set $B = \{\0, \dots, \0\} = \{\0\}$.
-This is the zero dimensional vector space or zero object of vector spaces, sometimes called zero subspace
-\cite{Lay2014, wikipedia_en_2026_Zero_Object, wikipedia_de_2019_Nullvektorraum, Axler2024,  Strang2003}. 
-Otherwise we have $\max(a_j) > 0$, and can use equation~(\ref{size}) for determining $n$
-the size of the vectors and the dimension of
-the vector space.
-\begin{equation}
-n = \lfloor \log_{2}(\max(a_j)) \rfloor + 1, \quad j = 1, \dots, m.
-\label{size}
-\end{equation}
-\begin{equation}
-\varphi : \BN \to \BF_2^n, \quad 
-x_j =
-\begin{pmatrix}
-\lfloor \frac{a_j}{2^0} \rfloor \bmod 2 \\
-\lfloor \frac{a_j}{2^1} \rfloor \bmod 2 \\
-\vdots \\
-\lfloor \frac{a_j}{2^{n-1}} \rfloor \bmod 2
-\end{pmatrix}, \quad j = 1, \dots m,
-\label{vector}
-\end{equation}
-The inverse mapping $\varphi^{-1}$ is
-\begin{equation}
-\varphi^{-1} : \BF_2^n \rightarrow \BN, \quad
-a_j = (\sum_{i=1}^n |x_i| \cdot 2 ^{i-1})_j, \quad j = 1, \dots, m.
-\label{integer}
-\end{equation}
-Here the addition of $\BN$ is used.\footnote{We use $\sum$ for addition of natural numbers, and
-$(\sum) \bmod 2$ for addition of binary numbers and bit vectors.}
-\end{definition}
-In the programming language Go, as in most programming languages these mapping are
-used when parsing integer strings and formatting integers.
-Internally integers are stored as bit vectors compatible with the hardware word size of the target
-computer for the programming language. This limits on most hardware architectures the vector size to a power of 2
-of the vectors used to represent integers. 
-The Go package~\texttt{gf2vs} supports vector spaces of arbitrary length, up to $n = 64$ bit.
 
 \subsection{Norm}
 
@@ -471,24 +532,26 @@ In particular, for $x \in \BF_2^n$ we have
 \end{equation}
 From this it follows that we cannot directly use the usual norm definitions (as over $\BR$) to measure vector length in~$\BF_2^n$.
 
-\begin{definition}{Hamming weight}
+\begin{definition}[Hamming weight]
 In coding theory \cite{Hamming1950, wikipedia_en_2025_HammingWeight} the Hamming weight (number of 1-entries)
-of~ $x \in \{0, 1\}^n$ is defined.
+of a vector $x \in \{0, 1\}^n$ is defined as
 \begin{equation}
 \begin{array}{ll}
-w_H : \BF_2^n \rightarrow \BN, & w_H(x) = | \{i \in \{1, \dots, n\} : x_i = 1\}|,
+w_H : \BF_2^n \rightarrow \BN, & w_H(x) = | \{i \in \{1, \dots, n\} : x_i = 1\}|.
 \end{array}
 \end{equation}
 \end{definition}
-and the associated {\em Hamming distance} $d_H$ is:
-\begin{equation}
-\begin{array}{ll}
-d_H : \BF_2^n \times \BF_2^n \rightarrow \BN, & d_H(x, y) = w_H(x - y).
-\end{array}
-\end{equation}
 In most programming languages a library function for computing the Hanming Weight is provided.
 In the language C the function is named popcount() and in the language Go it is the
 function  ~\texttt{OnesCount(x~uint)~uint} in package~\texttt{math/bits}.
+\begin{definition}[Hamming distance]
+Associated to the Hamming weight is the Hamming distance $d_H$:
+\begin{equation}
+\begin{array}{ll}
+d_H : \BF_2^n \times \BF_2^n \rightarrow \BN, & d_H(x, y) = w_H(x + y).
+\end{array}
+\end{equation}
+\end{definition}
 
 If we first apply operation absolute value $| \cdot |$ we map a vector from $\BF_2^n \to \BN^n$,
 by embedding $\BF_2^n = \{0, 1\}^n \subset \BR^n$. By this mapping we overcome the limitation of equation
@@ -510,7 +573,7 @@ We use the Hamming weight and define it to be the norm $\| x\| $ of a bit vector
 \label{def:norm}
 \end{equation}
 \end{definition}
-The value of the norm of a vector of $\BF_2^n$ is an element of the set $\{0, 1, \dots, n\} \subset \BN \subset \BZ \subset \BR$.
+The value of the norm of a vector in $\BF_2^n$ is an element of the set $\{0, 1, \dots, n\} \subset \BN \subset \BZ \subset \BR$.
 
 \begin{proof}
 To prove that equation (\ref{def:norm}) defines a norm, it must satisfy the three norm axioms: positive definiteness,
@@ -559,7 +622,7 @@ Since the bit vector norm satisfies all three axioms, it is a valid norm from a 
 \begin{remark} We view the norm of a vector as its length.  \end{remark}
 \begin{remark}
 As per definition (\ref{def:unitvector})
-the the unit vectors are the only vectors with $1$ bit set,
+the unit vectors are the only vectors with $1$ bit set,
 hence these are the only vectors with norm $1$ in the vector space.
 \begin{equation}
 \| e_i \| = 1 .
@@ -689,7 +752,7 @@ And we have these two identities:
 
 \section{Sets of Bit Vectors}
 
-The vector space $\BF_2^n$ is a set consisting of $2^n$ vectors. Here we take a closer look at subsets of the the
+The vector space $\BF_2^n$ is a set consisting of $2^n$ vectors. Here we take a closer look at subsets of the
 vector space.
 
 \subsection{Linear Combinations and Span}
@@ -759,7 +822,7 @@ The subset $\BE$ is one basis of the vector space $\BF_2^n$.
 \end{theorem}
 \begin{proof}
 Every vector $x \in \BF_2^n$ can be written as a linear combination of
-of unit vectors $e_i$ as the unit vectors are linear independently.
+of unit vectors $e_i$ as the unit vectors are linear independent.
 \begin{equation}
 x = \sum_{i=1}^n a_i e_i, \quad a_i \in \BF, e_i \in \BE, \quad \forall x \in \BF_2^n.
 \label{proof:basis}
@@ -771,7 +834,6 @@ Equation (\ref{proof:basis}) is used equally for each vector space on any field 
 the operation addition as defined for the field~ $K$ having $1$ as the identity element of the operation multiplication.
 \end{remark}
 
-\pagebreak
 \begin{theorem}
 $\BE$ is an orthonormal basis of $\BF_2^n$.
 \end{theorem}
@@ -779,27 +841,6 @@ $\BE$ is an orthonormal basis of $\BF_2^n$.
 As per equation (\ref{orthognality}) the $e_i$ are pair-wise orthogonal and as per equation
 (\ref{normunitvector}) the vectors have length $1$. Hence $\BE$ is an orthonormal basis.
 \end{proof}
-
-\begin{definition}[Indicattor function] The indicator function $\chi$ is used to determine if a given vector is a basis vector.
-\cite{Anderson2011, Warren2013}
-\begin{equation}
-	\begin{array}{l}
-        \chi : \BE \to \BB, \\
-	\chi(x) = (x \ne \0) \wedge ((x \cdot (x + e_1)))  \left\{ 
-	\begin{array}{ll}
-		= \0, & true, x \in \BE,  \\
-		\ne \0, & false, x \not\in \BE. \\
-	\end{array}
-	\right.
-	\end{array}
-	\label{powerOf2}
-\end{equation}
-\end{definition}
-
-\begin{remark}
-The equation (\ref{powerOf2}) is used in the function~\texttt{x.IsBaseVector()} of \texttt{gf2vs.go}.
-The algorithm is the fastest test to verify a vector is a unit vector of $\BF_2^n$ for arbitrary $n$.
-\end{remark}
 
 \begin{definition}[Unit Hypercube] The unit hypercube $H$ \cite{Walser2014} is the hypercube with edges of length $1$
 in $\BF_2^n$.  The only vectors with length $1$ are the unit vectors see (\ref{normunitvector}).
@@ -831,18 +872,76 @@ As for other vector spaces, we can define subspaces.
 A subset $U$ of $\BF_2^n$ is a subspace iff 
 $U$ satisfies the three conditions \cite[Theorem 1.34]{Axler2024}.
 \begin{enumerate}
-%\item Associativity: \quad
 \item additive identity $\0 \in U$.
 \item closed under addition $u, w \in U \Rightarrow u + w \in U$.
-\item closed under scalar multiplication $a \in \BF, u \in U \Rightarrow a u \in U$.
+\item closed under scalar multiplication $\lambda \in \BF, u \in U \Rightarrow \lambda u \in U$.
 \end{enumerate}
 \end{definition}
 
-\TODO
+\pagebreak
+\begin{theorem} Every subset of $\BE \subset \BF_2^n$ spans a subspace.
+\end{theorem}
+\begin{proof}
+We proof the three conditions of a subspace:
 
-For $\BF_2^n$ every subset of $\BE$ spans a subspace. The conditions can be easily verified. 
+Let $M$ be a subset of $\BE$; $M := \{ e_1, \dots. e_m \} \subseteq \BE$ and $U$ := $\spn(M) = \spn({e_1, \dots, e_m})$
+be the subspace spanned by $M$. Then
+every vector $v \in U$ is a linear combination of the elements of $M$.
+\begin{equation}
+v = \sum_{i=1}^m a_j e_j, \quad a_j \in \BF_2
+\end{equation}
+\begin{enumerate}
+\item additive identity $\0 \in U$. \\
+For each vector in $U$ we have $v = \sum_{j=1}^m a_j e_j$. If all $a_j = 0$ we get $v = \0$. So $\0 \in U$.
+\item closed under addition $u, w \in U \Rightarrow u + w \in U$. \\
+Let $u, w$ be vectors in the subset $M$. We can write both vectors as linear combination, 
+\begin{eqnarray}
+u = \sum_{j=1}^m a_j e_j,\\ 
+w = \sum_{j=1}^m b_j e_j,
+\end{eqnarray}
+with arbitary $a_j, b_j \in \BF_2$.
+The sum is
+\begin{eqnarray}
+v & := & u + w \\
+& = & \sum_{j=1}^m a_j e_j + \sum_{j=1}^m b_j e_j \\
+& = & \sum_{j=1}^m (a_j + b_j) e_j
+\end{eqnarray}
+The value $c_j := (a_j + b_j)$ is in $\BF_2$ see equation (\ref{def:opaddition}), hence we have $v = \sum_{j=1}^m c_j e_j \in U$. 
+\item closed under scalar multiplication $\lambda \in \BF, u \in U \Rightarrow \lambda u \in U$. \\
+Let $u \in U$ be a vector of the subspace and $\lambda \in \BF_2$ be a value amd $v = \lambda u$. We have:
+\begin{eqnarray}
+v & = & \lambda u \\
+ & = & \lambda \sum_{j=1}^m a_j e_j \\
+ & = & \sum_{j=1}^m \lambda a_j e_j 
+\end{eqnarray}
+$c_j = \lambda a_j$ is element of $\BF_2$ see equation (\ref{def:opmultiplication}). And we get $v = \sum_{j=1}^n c_j e_j \in U$.
+\end{enumerate}
+\end{proof}
+
+\begin{definition}[Direct Sum, $\oplus$]
+We adopt the definition of direct sum as given by \cite[Definition 1.41]{Axler2024}.
+Suppose $V_1, \dots, V_m$ are subspaces of $\BF_2^n$.
+\begin{itemize}
+\item The sum $V_1 + \dots + V_m$ is called a \textbf{direct sum} if each element of $V_1 + \dots + V_m$
+can be written in only one way as a sum $v_1 + \dots + v_m$, where each $v_k \in V_k$.
+\item If $V_1 + \dots + V_m$ is a direct sum, then $V_1 \oplus \dots \oplus V_m$ denotes
+$V_1 + \dots + V_m$, with the $\oplus$ notation serving as an indication that this is a direct sum.
+\end{itemize}
+\end{definition}
+\begin{theorem}[Direct sum of two subspaces] Suppose $U$ and $W$ are subspaces of $\BF_2^n$. Then
+\begin{equation}
+U \oplus W \Leftrightarrow U \cap W = \{\0\}
+\end{equation}
+\label{thm:directsum}
+\end{theorem}
+Theorem \ref{thm:directsum} is given and proofed by Axler \cite[Theorem 1.46]{Axler2024} for every vector space.
+Here it is adopted to $\BF_2^n$.
+
 
 \subsubsection{Direct Sum of Subspaces}
+
+siehe auch Hulek LinAlg1.pdf Seite 71 \url{/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Skripte Hulek}
+
 
 Every subspace $U$ of $\BF_2^n$ is part of a direct sum equal to $V$ as described by \cite[Theorem 2.33]{Axler2024}.
 As per definition $\BF_2^n$ is a finite-dimensional vector space. Let $U$ be a subspace of $\BF_2^n$. Then there exists a
@@ -883,6 +982,11 @@ using equation (\ref{complement}) we get
 \end{equation}
 \end{remark}
 
+
+
+\TODO ab hier korrigieren
+
+During the preparation of this work, the authors used OpenAI’s 5.6 Sol to improve the readability and language of the manuscript. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
 
 %
 %Axler 2.33

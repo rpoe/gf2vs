@@ -615,6 +615,30 @@
       \verb https://link.springer.com/book/10.1007/978-3-642-55631-9
       \endverb
     \endentry
+    \entry{godev}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=fd8d286ba5df2d959dd78d365c991289}{%
+           family={{The Go Authors}},
+           familyi={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{fd8d286ba5df2d959dd78d365c991289}
+      \strng{fullhash}{fd8d286ba5df2d959dd78d365c991289}
+      \strng{fullhashraw}{fd8d286ba5df2d959dd78d365c991289}
+      \strng{bibnamehash}{fd8d286ba5df2d959dd78d365c991289}
+      \strng{authorbibnamehash}{fd8d286ba5df2d959dd78d365c991289}
+      \strng{authornamehash}{fd8d286ba5df2d959dd78d365c991289}
+      \strng{authorfullhash}{fd8d286ba5df2d959dd78d365c991289}
+      \strng{authorfullhashraw}{fd8d286ba5df2d959dd78d365c991289}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{labelnamesource}{author}
+      \verb{urlraw}
+      \verb https://go.dev/
+      \endverb
+      \verb{url}
+      \verb https://go.dev/
+      \endverb
+    \endentry
     \entry{Walser2014}{article}{}{}
       \name{author}{1}{}{%
         {{hash=8bb221eb0b5e47e0123a356cad8c72e5}{%
