@@ -953,6 +953,7 @@ spanned by the canonical basis of the subspace. Let $M = \{e_j, j = 1, \dots m\}
 get the diagonal vector $d = \rho(M)$ and its hamming weight is $w_H(d) = m$.
 \end{remark}
 
+\begin{definition}[Sum, $+$] \end{definition}
 
 \begin{definition}[Direct Sum, $\oplus$]
 We adopt the definition of direct sum as given by \cite[Definition 1.41]{Axler2024}.
@@ -970,30 +971,50 @@ U \oplus W \Leftrightarrow U \cap W = \{\0\}
 \end{equation}
 \label{thm:directsum}
 \end{theorem}
-Theorem \ref{thm:directsum} is given and proofed by Axler \cite[Theorem 1.46]{Axler2024}
-for the vector spaces $BR^n$ and $BC^ni$.
-Here it is adopted to $\BF_2^n$.
-\begin{proof}
-\begin{descrition}
-\item[$U \oplus W \implies U \cap W =\{ \0 \}$]
+\begin{proof} of
+theorem \ref{thm:directsum} is given by Axler \cite[Theorem 1.46]{Axler2024}
+for the vector spaces $\BR^n$ and $\BC^n$, here adopted to $\BF_2^n$.
+\begin{description}
+\item[$\implies$ :] $U \oplus W \implies U \cap W =\{ \0 \}$. \\
+Assume that the sum is direct ($U \oplus W$). We wish to show that the intersection contains only the zero vector.
 \begin{enumerate}
-\item Let $v \in U \cap W$ be a vector in the intersection.
-\item Since $v \in U$ and $v \in W$
-we can write $v$ in two ways for arbitrary $m, k$.
-\begin{enumerate}
-\item $
-\item $v = (v_1 e_1, \dots, v_i e_i, \dots, v_m e_m, 0 e_{m+1}, \dots, 0 e_k) \in U$
-with $i = 1, \dots, m$ and 
-\item $v = (0 e_1, \dots, 0 e_m, v_{m+1} e_{m+1}, \dots, v_j e_j, \dots, v_k e_k) \in W$
-with $j = m+1, \dots, k$.
+\item Let $v \in U \cap W$ be an arbitrary vector in the intersection.
+\item Since $v \in U$ and $v \in W$, we can express the vector $v$ as a sum of an
+element from $U$ and an element from $W$ in two different ways:
+\begin{itemize}
+\item Representation 1: $v = \underbrace{v_U}_{\in U} + \underbrace{0}_{\in W}$
+\item Representation 2: $v = \underbrace{0}_{\in U} + \underbrace{v_W}_{\in W}$
+\end{itemize}
+\item Because the sum is direct by assumption, the representation of any vector is unique.
+\item Comparing these two representations, it follows directly that:
+$v = 0$
+\item Since $v$ was chosen arbitrarily, it follows that $U \cap W = \{0\}$.
 \end{enumerate}
-\item Since the sum is direct by assumption, the representation of each vector is unique.
-Then $<e_i, ej> = 0$.
-. If $v \in U \cap W$,
-then $v \in U$ and $v \in W$. 
-$\0 = v + w$
-Since $x_i \cdot \neg x_i = 0$ for all $i \in \{1, \dots, n\}$. So $x \perp \neg x$.
-\item[$\impliedby $:] If $x \perp \neg x$, then $x_i \cdot \neg x_i = 0$ for each component.
+\item[$\impliedby $:] $U \cap W = \{0\} \implies U \oplus W$. \\
+Assume that $U \cap W = \{0\}$. We want to show that the representation of any vector in $U+W$ is unique.
+\begin{enumerate}
+\item Suppose a vector $x \in U+W$ has two representations:
+$x=u_{1}+w_{1}\quad \text{and}\quad x=u_{2}+w_{2}$
+where $u_1, u_2 \in U$ and $w_1, w_2 \in W$.
+\item Equate the two expressions:
+$u_{1}+w_{1}=u_{2}+w_{2}$
+\item Rearrange the equation so that all elements from $U$ are on one side and all elements from $W$ are on the other:
+$u_{1}-u_{2}=w_{2}-w_{1}$
+\item Since $U$ and $W$ are subspaces, it follows that:
+\begin{itemize}
+\item The left-hand side ($u_1 - u_2$) lies in $U$.
+\item The right-hand side ($w_2 - w_1$) lies in $W$.
+\end{itemize}
+\item Since both sides are equal, this vector must lie in both $U$ and $W$, and therefore in their intersection:
+$(u_{1}-u_{2})\in U\cap W$
+\item According to our assumption, $U \cap W = \{0\}$. This implies:
+\begin{eqnarray}
+u_{1}-u_{2}=0\implies u_{1}=u_{2}, \\
+w_{2}-w_{1}=0\implies w_{1}=w_{2}.
+\end{eqnarray}
+\item Thus, the representations are identical, which means the sum is direct ($U \oplus W$).
+\end{enumerate}
+\end{description}
 \end{proof}
 
 
