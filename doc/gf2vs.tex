@@ -756,6 +756,22 @@ And we have these two identities:
 The vector space $\BF_2^n$ is a set consisting of $2^n$ vectors. Here we take a closer look at subsets of the
 vector space.
 
+\subsection{Set operation}
+
+We define these operations on subsets $U, W$ of $\BF_2^n$.
+
+\begin{definition}[Union]
+\begin{equation}
+\cup : U \cup W = \{x : x \in U \vee x \in W \}.
+\end{equation}
+\end{definition}
+\begin{definition}[Intersection]
+\begin{equation}
+\cap : U \cap W = \{x : x \in U \wedge x \in W \}.
+\end{equation}
+\end{definition}
+
+
 \subsection{Linear Combinations and Span}
 
 \begin{definition}[Linear combination]
@@ -952,6 +968,8 @@ The dimension of a subspace equals the Hamming weight of the diagonal vector of 
 spanned by the canonical basis of the subspace. Let $M = \{e_j, j = 1, \dots m\}$ be a basis of a subspace. Then we
 get the diagonal vector $d = \rho(M)$ and its hamming weight is $w_H(d) = m$.
 \end{remark}
+We use this property for checking has the span of a set of bit vectors a size equal to the base
+of the containing subspace. The implementation is in the function \texttt{HasSubspaceWithDim}.
 
 \begin{definition}[Sum of Subspaces]
 Adopted from \cite[Definition 1.36]{Axler2024}.
@@ -1034,7 +1052,7 @@ for the proof, which applies analogously to $\BF_2^n$.
 
 \TODO ab hier korrigieren
 
-\cite{wikipedia_en_2025_OrthogonalComplement}, \cite{Halmos1993}, \cite{wikibook_en_2024_ComplementsVectorSpaces}
+%\cite{wikipedia_en_2025_OrthogonalComplement}, \cite{Halmos1993}, \cite{wikibook_en_2024_ComplementsVectorSpaces}
 
 Suppose we have two disjunctive sets of vectors $V, U, V \cap U = \emptyset$ of vector space $\BF_2^n$,
 each with corresponding bases $B_V, B_U$. The bases do not necessarily have to be disjoint.
