@@ -74,7 +74,7 @@
 \newtheorem*{remark}{Remark}
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
-
+\newtheorem{algorithm}{Algorithm}[section]
 
 \title{Vector space of bit vectors}
 \author{Ralf Poeppel \\ \url{mailto:ralf@poeppel-familie.de}}
@@ -337,6 +337,10 @@ D. E. Knuth \cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them.
 & \neg ( x \cdot y) = (\neg x) | (\neg y), \enspace \neg(x | y) = (\neg x) \cdot (\neg y): & \text{De Morgan}.
 \end{flalign}
 
+\begin{remark}
+Bit vectors of a vector space are of \texttt{type GF2Vector struct} in \texttt{gf2vs.go}.
+\end{remark}
+
 \subsection{Vector Space}
 
 \begin{theorem}
@@ -364,6 +368,10 @@ $\lambda (u + v) = \lambda u + \lambda v, \enspace \lambda \in \BF_2, \; u, v \i
 \item Distributivity of scalar multiplication with respect to field addition \ \\
 $(\lambda + \eta) v = \lambda v + \eta v, \enspace \lambda, \eta \in \BF_2, \; v \in \BF_2^n$.
 \end{enumerate}
+
+\begin{remark}
+A bit vector vector space of size $n$ is \texttt{type GF2VectorSpace struct} in \texttt{gf2vs.go}.
+\end{remark}
 
 \begin{definition}[Unit vectors] Unit vectors
 $e_i$ are vectors where the $i$th element is $1$ and other elements are $0$,
@@ -464,7 +472,7 @@ Internally integers are stored as bit vectors compatible with the hardware word 
 computer for the programming language. This limits on most hardware architectures the maximum vector size to a power of 2
 of the vectors used to represent integers.
 The Go package~\texttt{gf2vs} supports vector spaces of arbitrary length, up to $n = 64$.
-The operations on unsigned integer in programming languages are numerical operations $+, -, \cdot, \\$ as defined for $\BN$
+The operations on unsigned integer in programming languages are numerical operations $+, -, \cdot,$ as defined for $\BN$
 and bitvector operations. In \texttt{Go} these are NOT: $\verb|^|$, OR: $\|$, XOR: \verb|^|, AND: $\&$.
 
 \begin{definition}[Indicator function] The indicator function $\chi$ is used to determine if a given vector is a unit vector.
@@ -504,10 +512,14 @@ The algorithm is the fastest test to verify a vector is a unit vector of $\BF_2^
 	\iota : \BE \to \BI, \quad \iota(e_i) = i.
 \end{equation}
 \end{definition}
+\begin{remark}
 In the software package \texttt{gf2vs.go} we use the Go library function~\texttt{math/bits.Len(x uint)} for computing the
 index of a given unit vector $x$ if $\chi(x) = true$ see equation (\ref{indicator}).
 The function~\texttt{math/bits.Len(x)} computes the number of bits required to represent
-an unsigned integer. The library function utilizes a lookup table implementation.
+an unsigned integer. The library function utilizes a lookup table implementation. Please see the function \texttt{x.Index()}
+in \texttt{gf2vs.go}.
+\end{remark}
+
 
 \begin{definition}[Absolut value]
 We define the mapping $| \cdot |$ for formal mapping of a bit vector from $\BF_2^n$ to $\BN^n$,
@@ -544,7 +556,7 @@ w_H : \BF_2^n \rightarrow \BN, & w_H(x) = | \{i \in \{1, \dots, n\} : x_i = 1\}|
 \end{definition}
 In most programming languages a library function for computing the Hanming Weight is provided.
 In the language C the function is named popcount() and in the language Go it is the
-function  ~\texttt{OnesCount(x~uint)~uint} in package~\texttt{math/bits}.
+function ~\texttt{OnesCount(x~uint)~uint} in package~\texttt{math/bits} and \texttt{OnesCount(x *GF2Vector)} in \texttt{gf2vs.go}.
 \begin{definition}[Hamming distance]
 Associated to the Hamming weight is the Hamming distance $d_H$:
 \begin{equation}
@@ -629,7 +641,6 @@ hence these are the only vectors with norm $1$ in the vector space.
 \| e_i \| = 1 .
 \label{normunitvector}
 \end{equation}
-
 For the constant vectors we have
 \begin{equation}
 \| \0 \| = 0, \enspace \| \1 \| = n.
@@ -750,24 +761,44 @@ And we have these two identities:
 & \langle \1, \1 \rangle = n, \enspace \langle x, \neg x \rangle = 0;
 \end{flalign}
 \end{remark}
+\begin{remark}
+This is function \texttt{ScalarProduct(a, b *GF2Vector)} in \texttt{gf2vs.go}.
+\end{remark}
 
 \section{Sets of Bit Vectors}
 
 The vector space $\BF_2^n$ is a set consisting of $2^n$ vectors. Here we take a closer look at subsets of the
-vector space.
+vector space. Subsets are implemented as \texttt{type GF2VectorSet []*GF2Vector} in \texttt{gf22vs.go}.
 
-\subsection{Set operation}
+\subsection{Set Operations}
 
 We define these operations on subsets $U, W$ of $\BF_2^n$.
 
+\begin{definition}[Complement]
+\begin{equation}
+U^c = \{x : x \not\in U \}.
+\end{equation}
+\end{definition}
 \begin{definition}[Union]
 \begin{equation}
-\cup : U \cup W = \{x : x \in U \vee x \in W \}.
+U \cup W = \{x : x \in U \vee x \in W \}.
 \end{equation}
 \end{definition}
 \begin{definition}[Intersection]
 \begin{equation}
-\cap : U \cap W = \{x : x \in U \wedge x \in W \}.
+U \cap W = \{x : x \in U \wedge x \in W \}.
+\end{equation}
+\end{definition}
+\begin{definition}[Difference]
+\begin{equation}
+U \setminus W = \{x : x \in U \wedge x \not\in W \}.
+\end{equation}
+\end{definition}
+\begin{definition}[Symmetric Difference]
+\begin{equation}
+U \bigtriangleup W = \{x : x \in U \oplus x \in W \}
+%= (U \setminus W) \cup (W \setminus U) = (U \cup W) \setminus (U \cap W)
+.
 \end{equation}
 \end{definition}
 
@@ -909,7 +940,11 @@ and use this diagonal vector $d$ for determining the minimal canonical basis $\B
 \begin{equation}
 \BA_X = \rho^{-1}(d) = \{e_i : d_i = 1, i = 1, \dots n\}.
 \end{equation}
-
+\begin{remark}
+In \texttt{gf2vs.go} we use the diagonal vector for storing the basis of any vector space. The function
+\texttt{s.GF2Diagonal() *GF2Vector} returns the diagonal vector amd the function
+\texttt{s.GF2VectorSpaceBase() GF2VectorSet} returns the basis of any vector space.
+\end{remark}
 
 \subsection{Subspace}
 
@@ -969,7 +1004,7 @@ spanned by the canonical basis of the subspace. Let $M = \{e_j, j = 1, \dots m\}
 get the diagonal vector $d = \rho(M)$ and its hamming weight is $w_H(d) = m$.
 \end{remark}
 We use this property for checking has the span of a set of bit vectors a size equal to the base
-of the containing subspace. The implementation is in the function \texttt{HasSubspaceWithDim}.
+of the containing subspace. The implementation is in the function \texttt{HasSubspaceWithDim}i in \texttt{gf2vs.go}.
 
 \begin{definition}[Sum of Subspaces]
 Adopted from \cite[Definition 1.36]{Axler2024}.
@@ -1043,30 +1078,39 @@ w_{2}-w_{1}=0\implies w_{1}=w_{2}.
 \end{description}
 \end{proof}
 
-\begin{theorem}[Every subspace of $\BF_2^n$ is part of a direct sum equal to $\BF_2^n$]
-Suppose $\BF_2^n$ is finite-dimensional and $U$ is a subspace of $\BF_2^n$.
-Then there is a subspace $W$ of $\BF_2^n$ such that $V = U \oplus W$.
-\end{theorem}
-Please refer to \cite[Theorem 2.33]{Axler2024}
-for the proof, which applies analogously to $\BF_2^n$.
+\begin{definition}[Complement]
+Let $U$ be a subspace of $\BF_2^n$. Then a \em{complement} $W$ of $U$ in $\BF_2^n$ is defined as a
+subspace of $\BF_2^n$ such that $U\oplus W = \BF_2^n$ holds. This means $U + W = \BF_2^n$ holds,
+and this sum is an inner sum \footnote{adopted from \cite{wikibook_en_2024_ComplementsVectorSpaces}}.
+\end{definition}
+\begin{notation}
+We denote the coresponding canonical basis of $U$ with $\BE_U$ the diagonal $\rho(\BE_U) = d_U$ and for $W$ with $\BE_W$
+and $\rho(\BE_W) = d_W$.
+\end{notation}
+
+\begin{remark} For a direct sum of subspaces $U \oplus W = \BF_2^n$ the following equivalences hold.
+\begin{eqnarray}
+\dim U + \dim W & =  \dim \BE & =  n, \\
+d_U + d_W & =  d_{\BE} &  =  \1.
+\end{eqnarray}
+\end{remark}
+\begin{algorithm}
+Using the equivalences, we can provide an algorithm for computing the basis $\BE_W$ of the complement subspace $W$
+to a subspace $U$ with basis $\BE_U$.
+\begin{eqnarray}
+d_U = \rho(\BE_U), \\
+d_W = \1 + d_U, \\
+\BE_W = \rho^{-1}(d_W).
+\end{eqnarray}
+\end{algorithm}
 
 \TODO ab hier korrigieren
 
-%\cite{wikipedia_en_2025_OrthogonalComplement}, \cite{Halmos1993}, \cite{wikibook_en_2024_ComplementsVectorSpaces}
+\cite{wikipedia_en_2025_OrthogonalComplement}, \cite{Halmos1993},
 
-Suppose we have two disjunctive sets of vectors $V, U, V \cap U = \emptyset$ of vector space $\BF_2^n$,
-each with corresponding bases $B_V, B_U$. The bases do not necessarily have to be disjoint.
 
-If the $\operatorname{span}V = B_V$ of one
-subset~$V$, then $V$ is a subspace of $\BF_2^n$. In this situation we can create a subspace $W$ out of $U$ so that the direct sum
-$U + W = \BF_2^n$. This is an application of the Steinitz exchange lemma \cite{Fischer2020, wikipedia_en_2026_SteinitzExchangeLemma}.
+This is an application of the Steinitz exchange lemma \cite{Fischer2020, wikipedia_en_2026_SteinitzExchangeLemma}.
 
-Assume without loss of generality $B_V = \{e_1, ..., e_k\}$ and $U = \{u_1, ... u_l\}$.
-We compute the basis $B_W$ of $W$ with equation (\ref{baseComplement})
-\begin{equation}
-	B_W = \BE \setminus B_V
-	\label{baseComplement}
-\end{equation}
 With the basis $B_W$ we can restrict the set of vectors $U$ to a set of vectors $W = \{w_1, ..., w_l\}$
 making $W$ a subspace with basis $B_W$ simply by filtering the bit vectors of $U$ with a bit mask $m$
 \begin{equation}

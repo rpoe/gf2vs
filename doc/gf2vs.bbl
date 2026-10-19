@@ -177,6 +177,54 @@
       \verb https://www.tib.eu/de/suchen/id/TIBKAT%3A842657355
       \endverb
     \endentry
+    \entry{Halmos1993}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=339d796de4f99f759ec4a5fcf20bc388}{%
+           family={Halmos},
+           familyi={H\bibinitperiod},
+           given={P\bibnamedelima R},
+           giveni={P\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \list{location}{1}{%
+        {New York, NY}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{339d796de4f99f759ec4a5fcf20bc388}
+      \strng{fullhash}{339d796de4f99f759ec4a5fcf20bc388}
+      \strng{fullhashraw}{339d796de4f99f759ec4a5fcf20bc388}
+      \strng{bibnamehash}{339d796de4f99f759ec4a5fcf20bc388}
+      \strng{authorbibnamehash}{339d796de4f99f759ec4a5fcf20bc388}
+      \strng{authornamehash}{339d796de4f99f759ec4a5fcf20bc388}
+      \strng{authorfullhash}{339d796de4f99f759ec4a5fcf20bc388}
+      \strng{authorfullhashraw}{339d796de4f99f759ec4a5fcf20bc388}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{1}
+      \field{month}{8}
+      \field{series}{Undergraduate Texts in Mathematics}
+      \field{title}{{Finite-Dimensional} Vector Spaces}
+      \field{urlday}{18}
+      \field{urlmonth}{10}
+      \field{urlyear}{2026}
+      \field{year}{1993}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/Halmos1993_Finite_Vector_Spaces-Halmos_scan.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb https://rainbow.ldeo.columbia.edu/~alexeyk/ICOADS/Books/Finite_Vector_Spaces-Halmos_scan.pdf
+      \endverb
+      \verb{url}
+      \verb https://rainbow.ldeo.columbia.edu/~alexeyk/ICOADS/Books/Finite_Vector_Spaces-Halmos_scan.pdf
+      \endverb
+    \endentry
     \entry{Hamming1950}{article}{}{}
       \name{author}{1}{}{%
         {{hash=968cf20f5f546315b3e73b135d9fdc38}{%
@@ -706,6 +754,41 @@
       \field{year}{2025}
       \field{dateera}{ce}
     \endentry
+    \entry{wikibook_en_2024_ComplementsVectorSpaces}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=5886004bd42dfe6ea957dc7e00167fcc}{%
+           family={Wikibooks},
+           familyi={W\bibinitperiod}}}%
+      }
+      \strng{namehash}{5886004bd42dfe6ea957dc7e00167fcc}
+      \strng{fullhash}{5886004bd42dfe6ea957dc7e00167fcc}
+      \strng{fullhashraw}{5886004bd42dfe6ea957dc7e00167fcc}
+      \strng{bibnamehash}{5886004bd42dfe6ea957dc7e00167fcc}
+      \strng{authorbibnamehash}{5886004bd42dfe6ea957dc7e00167fcc}
+      \strng{authornamehash}{5886004bd42dfe6ea957dc7e00167fcc}
+      \strng{authorfullhash}{5886004bd42dfe6ea957dc7e00167fcc}
+      \strng{authorfullhashraw}{5886004bd42dfe6ea957dc7e00167fcc}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{[Online; abgerufen am 18. Oktober 2026]}
+      \field{title}{Serlo: EN: Complements of vector spaces --- Wikibooks{,} Die freie Bibliothek}
+      \field{urlday}{18}
+      \field{urlmonth}{10}
+      \field{urlyear}{2026}
+      \field{year}{2024}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/wikibook_en_2024_Complements_of_vector_spaces.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb \url{https://de.wikibooks.org/w/index.php?title=Serlo:_EN:_Complements_of_vector_spaces&oldid=1032320}
+      \endverb
+      \verb{url}
+      \verb %5Curl%7Bhttps://de.wikibooks.org/w/index.php?title=Serlo:_EN:_Complements_of_vector_spaces&oldid=1032320%7D
+      \endverb
+    \endentry
     \entry{wikipedia_de_2019_Nullvektorraum}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=9c677286866aad38f8e9b660f5411814}{%
@@ -962,7 +1045,7 @@
       \field{title}{Norm (mathematics) --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2025}
     \endentry
-    \entry{wikipedia_en_2026_SteinitzExchangeLemma}{misc}{}{}
+    \entry{wikipedia_en_2025_OrthogonalComplement}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
            family={{Wikipedia contributors}},
@@ -977,6 +1060,33 @@
       \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
       \field{extraname}{10}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://en.wikipedia.org/w/index.php?title=Orthogonal_complement&oldid=1320174088}}
+      \field{note}{[Online; accessed 18-October-2026]}
+      \field{title}{Orthogonal complement --- {Wikipedia}{,} The Free Encyclopedia}
+      \field{year}{2025}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/wikipedia_en_2025_Orthogonal_complement.pdf:PDF
+      \endverb
+    \endentry
+    \entry{wikipedia_en_2026_SteinitzExchangeLemma}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
+           family={{Wikipedia contributors}},
+           familyi={W\bibinitperiod}}}%
+      }
+      \strng{namehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{fullhash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{fullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{bibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorbibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
+      \field{extraname}{11}
       \field{sortinit}{W}
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}
@@ -1003,7 +1113,7 @@
       \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
-      \field{extraname}{11}
+      \field{extraname}{12}
       \field{sortinit}{W}
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}
@@ -1027,7 +1137,7 @@
       \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
-      \field{extraname}{12}
+      \field{extraname}{13}
       \field{sortinit}{W}
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}
