@@ -296,32 +296,32 @@ func TestGF2OnesDiagonal(t *testing.T) {
 	}
 }
 
-func TestGF2BaseVector(t *testing.T) {
+func TestGF2BasisVector(t *testing.T) {
 	cases := []struct {
 		dim   uint
 		index uint
 		want  string
 	}{
-		{1, 0, "GF2BaseVector(i): i = 0 out of range [1, 1]"},
-		{1, 2, "GF2BaseVector(i): i = 2 out of range [1, 1]"},
-		{2, 3, "GF2BaseVector(i): i = 3 out of range [1, 2]"},
+		{1, 0, "GF2BasisVector(i): i = 0 out of range [1, 1]"},
+		{1, 2, "GF2BasisVector(i): i = 2 out of range [1, 1]"},
+		{2, 3, "GF2BasisVector(i): i = 3 out of range [1, 2]"},
 	}
 	for _, c := range cases {
 		func(dim, index uint, want string) {
 			defer func(dim, index uint, want string) {
 				r := recover()
 				if r == nil {
-					t.Errorf("%v.GF2BaseVector(%v) did not panic with %v",
+					t.Errorf("%v.GF2BasisVector(%v) did not panic with %v",
 						dim, index, want)
 				} else {
 					if r != want {
-						t.Errorf("%v.GF2BaseVector(%v) == Panic(%v),"+
+						t.Errorf("%v.GF2BasisVector(%v) == Panic(%v),"+
 							" want Panic(%v)", dim, index, r, want)
 					}
 				}
 			}(dim, index, want)
 			sp := NewGF2VectorSpace(dim)
-			sp.GF2BaseVector(c.index)
+			sp.GF2BasisVector(c.index)
 		}(c.dim, c.index, c.want)
 	}
 
@@ -343,25 +343,25 @@ func TestGF2BaseVector(t *testing.T) {
 	}
 	for _, c := range cases {
 		sp := NewGF2VectorSpace(c.dim)
-		v := sp.GF2BaseVector(c.index)
+		v := sp.GF2BasisVector(c.index)
 		got := fmt.Sprint(v)
 		if got != c.want {
-			t.Errorf("%v.GF2BaseVector(%v) = %v, want %v", c.dim, c.index, got, c.want)
+			t.Errorf("%v.GF2BasisVector(%v) = %v, want %v", c.dim, c.index, got, c.want)
 		}
 		z := sp.GF2Zeros()
-		v = z.GF2BaseVector(c.index)
+		v = z.GF2BasisVector(c.index)
 		got = fmt.Sprint(v)
 		if got != c.want {
-			t.Errorf("%v.GF2BaseVector(%v) = %v, want %v", c.dim, c.index, got, c.want)
+			t.Errorf("%v.GF2BasisVector(%v) = %v, want %v", c.dim, c.index, got, c.want)
 		}
 	}
 }
 
-func TestGF2VectorSpaceBase(t *testing.T) {
+func TestGF2VectorSpaceBasis(t *testing.T) {
 	cases := []struct {
-		dim     uint
-		ones    uint
-		baseStr string
+		dim      uint
+		ones     uint
+		basisStr string
 	}{
 		{0, 0, "[]"},
 		{1, 1, "[1]"},
@@ -370,10 +370,10 @@ func TestGF2VectorSpaceBase(t *testing.T) {
 	}
 	for _, c := range cases {
 		sp := GF2VectorSpace{c.dim, c.ones}
-		base := sp.GF2VectorSpaceBase()
-		baseStr := fmt.Sprint(base)
-		if baseStr != c.baseStr {
-			t.Errorf("%v.GF2VectorSpaceBase() = \n%v, want\n%v", sp, baseStr, c.baseStr)
+		basis := sp.GF2VectorSpaceBasis()
+		basisStr := fmt.Sprint(basis)
+		if basisStr != c.basisStr {
+			t.Errorf("%v.GF2VectorSpaceBasis() = \n%v, want\n%v", sp, basisStr, c.basisStr)
 		}
 	}
 }
@@ -411,12 +411,12 @@ func TestGF2VectorSubpaceOnesDiagonal(t *testing.T) {
 	}
 }
 
-func TestGF2VectorSubspaceBase(t *testing.T) {
+func TestGF2VectorSubspaceBasis(t *testing.T) {
 	cases := []struct {
-		dim     uint
-		ones    uint
-		subones uint
-		baseStr string
+		dim      uint
+		ones     uint
+		subones  uint
+		basisStr string
 	}{
 		{0, 0, 0, "[]"},
 		{1, 1, 0, "[]"},
@@ -435,10 +435,10 @@ func TestGF2VectorSubspaceBase(t *testing.T) {
 	for _, c := range cases {
 		sp := GF2VectorSpace{c.dim, c.ones}
 		subsp := sp.NewGF2VectorSubspace(c.subones)
-		base := subsp.GF2VectorSpaceBase()
-		baseStr := fmt.Sprint(base)
-		if baseStr != c.baseStr {
-			t.Errorf("%v.GF2VectorSubspaceBase() = \n%v, want\n%v", sp, baseStr, c.baseStr)
+		basis := subsp.GF2VectorSpaceBasis()
+		basisStr := fmt.Sprint(basis)
+		if basisStr != c.basisStr {
+			t.Errorf("%v.GF2VectorSubspaceBasis() = \n%v, want\n%v", sp, basisStr, c.basisStr)
 		}
 	}
 }
@@ -617,12 +617,12 @@ func TestIsOnes(t *testing.T) {
 	}
 }
 
-func TestIndexIsBaseVector(t *testing.T) {
+func TestIndexIsBasisVector(t *testing.T) {
 	cases := []struct {
-		dim     uint
-		val     uint
-		wIndex  uint
-		wIsBase bool
+		dim      uint
+		val      uint
+		wIndex   uint
+		wIsBasis bool
 	}{
 		{1, 0, 0, false},
 		{1, 1, 1, true},
@@ -644,15 +644,15 @@ func TestIndexIsBaseVector(t *testing.T) {
 		v := sp.NewGF2Vector(c.val)
 		vs := fmt.Sprint(v)
 
-		gIndex, gIsBase := v.Index()
-		if gIndex != c.wIndex || gIsBase != c.wIsBase {
+		gIndex, gIsBasis := v.Index()
+		if gIndex != c.wIndex || gIsBasis != c.wIsBasis {
 			t.Errorf("%v.Index() = %v, %v, want %v, %v",
-				vs, gIndex, gIsBase, c.wIndex, c.wIsBase)
+				vs, gIndex, gIsBasis, c.wIndex, c.wIsBasis)
 		}
 
-		got := v.IsBaseVector()
-		if got != c.wIsBase {
-			t.Errorf("%v.IsBaseVector() = %v, want %v", vs, got, c.wIsBase)
+		got := v.IsBasisVector()
+		if got != c.wIsBasis {
+			t.Errorf("%v.IsBasisVector() = %v, want %v", vs, got, c.wIsBasis)
 		}
 	}
 }

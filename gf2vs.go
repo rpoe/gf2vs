@@ -8,8 +8,8 @@
 // In addition to math/bits it implements functions of the vector space of a given size.
 // Each vector is constraint to the vector space given at creation time.
 // The operation complement has only meaning for a vector space of a dedicated size.
-// The unit vectors are considered the base of the vector space.
-// There are functions for verifying is a vector a base vector.
+// The unit vectors are considered the basis of the vector space.
+// There are functions for verifying is a vector a basis vector.
 // The boolean operations and the vector operations are implemented.
 // The count of ones is considered the norm of the vectors. It is the l_1 norm, or
 // hamming weight of the vector. Some times this function is named popcount.
@@ -79,7 +79,7 @@ func (sp *GF2VectorSpace) String() string {
 	return fmt.Sprintf("GF2vs{%v: %v}", sp.dim, sp.ones)
 }
 
-// NewGF2VectorSubspace create a sub vector space of sp with base bits b as sub space
+// NewGF2VectorSubspace create a sub vector space of sp with basis bits b as sub space
 // Panic if b is not element of sp, b needs more bits in the space as dim.
 func (sp *GF2VectorSpace) NewGF2VectorSubspace(b uint) *GF2VectorSubspace {
 	zero := uint(0)
@@ -152,19 +152,19 @@ func (s *GF2VectorSpace) GF2Diagonal() *GF2Vector {
 	return &GF2Vector{s, s.ones}
 }
 
-// GF2BaseVector return a GF2Vector representing the base with index i.
+// GF2BasisVector return a GF2Vector representing the basis with index i.
 // Panic if i is out of range.
-func (s *GF2VectorSpace) GF2BaseVector(i uint) *GF2Vector {
+func (s *GF2VectorSpace) GF2BasisVector(i uint) *GF2Vector {
 	if i == 0 || s.dim < i {
-		panic(fmt.Sprintf("GF2BaseVector(i): i = %v out of range [1, %v]", i, s.dim))
+		panic(fmt.Sprintf("GF2BasisVector(i): i = %v out of range [1, %v]", i, s.dim))
 	}
 	v := uint(1) << (i - 1)
 	b := GF2Vector{s, v}
 	return &b
 }
 
-// GF2VectorSpaceBase return the set of base vectors of s.
-func (s *GF2VectorSpace) GF2VectorSpaceBase() GF2VectorSet {
+// GF2VectorSpaceBasis return the set of basis vectors of s.
+func (s *GF2VectorSpace) GF2VectorSpaceBasis() GF2VectorSet {
 	set := make(GF2VectorSet, 0, s.dim)
 	o := s.ones
 	for o != 0 {
@@ -202,15 +202,15 @@ func (s *GF2VectorSubspace) GF2Diagonal() *GF2Vector {
 	return &GF2Vector{s.GF2VectorSpace, s.subones}
 }
 
-// GF2BaseVector not implemented, panic if accidently called.
-// Base vectors are only indexed for a vector space not for a subspace.
-func (sp *GF2VectorSubspace) GF2BaseVector(i uint) *GF2Vector {
+// GF2BasisVector not implemented, panic if accidently called.
+// Basis vectors are only indexed for a vector space not for a subspace.
+func (sp *GF2VectorSubspace) GF2BasisVector(i uint) *GF2Vector {
 	panic("not implemented")
 	return nil
 }
 
-// GF2VectorSpaceBase return the set of base vectors of s.
-func (sb *GF2VectorSubspace) GF2VectorSpaceBase() GF2VectorSet {
+// GF2VectorSpaceBasis return the set of basis vectors of s.
+func (sb *GF2VectorSubspace) GF2VectorSpaceBasis() GF2VectorSet {
 	set := make(GF2VectorSet, 0, sb.subdim)
 	o := sb.subones
 	for o != 0 {
@@ -278,15 +278,15 @@ func (v *GF2Vector) IsOnes() bool {
 	return v.val == v.sp.ones
 }
 
-// BaseVector return the base vector representing the base with index i in the same vector space.
-func (v *GF2Vector) GF2BaseVector(i uint) *GF2Vector {
-	return v.sp.GF2BaseVector(i)
+// BasisVector return the basis vector representing the basis with index i in the same vector space.
+func (v *GF2Vector) GF2BasisVector(i uint) *GF2Vector {
+	return v.sp.GF2BasisVector(i)
 }
 
-// Index return the index of the coordinate of a base vector.
+// Index return the index of the coordinate of a basis vector.
 // Use https://graphics.stanford.edu/~seander/bithacks.html#DetermineIfPowerOf2
-// Index is zero and isBase is false if v is no base vector.
-func (v *GF2Vector) Index() (index uint, isBase bool) {
+// Index is zero and isBasis is false if v is no basis vector.
+func (v *GF2Vector) Index() (index uint, isBasis bool) {
 	c := v.val
 	if (c > 0) && (c&(c-1)) == 0 {
 		return uint(bits.Len(c)), true
@@ -294,9 +294,9 @@ func (v *GF2Vector) Index() (index uint, isBase bool) {
 	return
 }
 
-// IsBaseVector return true if v is a base vector.
+// IsBasisVector return true if v is a basis vector.
 // Use https://graphics.stanford.edu/~seander/bithacks.html#DetermineIfPowerOf2
-func (v *GF2Vector) IsBaseVector() bool {
+func (v *GF2Vector) IsBasisVector() bool {
 	c := v.val
 	return (c > 0) && (c&(c-1)) == 0
 }

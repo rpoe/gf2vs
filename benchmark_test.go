@@ -81,13 +81,13 @@ func BenchmarkVectorSpaceVectorIndex(b *testing.B) {
 	}
 }
 
-func BenchmarkVectorSpaceVectorIsBaseVector(b *testing.B) {
+func BenchmarkVectorSpaceVectorIsBasisVector(b *testing.B) {
 	var j uint
 	for b.Loop() {
 		for j = 1; j < N; j <<= 1 {
 			vs := V[j]
 			for _, v := range vs {
-				v.IsBaseVector()
+				v.IsBasisVector()
 			}
 		}
 	}
