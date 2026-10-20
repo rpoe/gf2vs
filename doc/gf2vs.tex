@@ -21,14 +21,6 @@
 
 % TODO Add lit Heferon
 
-%intro
-%field
-%vector
-%vector set
-%vdctor space
-%sub vector space
-%abbildungen LGS
-
 %--- line break penalties
 \setcounter{biburllcpenalty}{7000}
 \setcounter{biburlucpenalty}{8000}
@@ -66,15 +58,25 @@
 % plain boldface title, italicized body. Commonly used in theorems, lemmas, corollaries, propositions and conjectures.
 % remark italicized title, Roman body. Commonly used in remarks, notes, annotations, claims, cases, acknowledgments and conclusions.
 
+% Styles usage in this document
+% Declarative elements: These introduce new terms or frameworks.
 \theoremstyle{definition}
-\newtheorem{definition}{Definition}[section]
+\newtheorem{definition}{Definition}[section] % Establishes the precise meaning of a new mathematical term.
 \newtheorem{notation}[definition]{Notation}
 
-\theoremstyle{remark}
-\newtheorem*{remark}{Remark}
+% Assertive elements (theorems): These contain mathematical truths that either require proof or have already been proven.
 \theoremstyle{plain}
-\newtheorem{theorem}{Theorem}[section]
-\newtheorem{algorithm}{Algorithm}[section]
+\newtheorem{theorem}{Theorem}[section] % A central mathematical finding of significant importance.
+\newtheorem{lemma}[theorem]{Lemma} % A smaller statement that serves primarily as an intermediate step toward proving a larger theorem.
+\newtheorem{corollary}[theorem]{Corollary} % An immediate logical consequence that follows directly from a theorem that has just been proven.
+\newtheorem{proposition}[theorem]{Proposition} % A standalone mathematical statement that is of less significance than a theorem.
+
+% Procedural elements: These describe instructions for action or provide illustrations.
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark} % Serves to illustrate a point or provide additional explanation, but does not form part of the formal core of a proof.
+\newtheorem*{example}{Example}
+\newtheorem{algorithm}{Algorithm}[section] % A precise, step-by-step set of instructions for solving a computational problem.
+\newtheorem*{implementation}{Implementation} % The linkage to the name in the source code.
 
 \title{Vector space of bit vectors}
 \author{Ralf Poeppel \\ \url{mailto:ralf@poeppel-familie.de}}
@@ -337,9 +339,9 @@ D. E. Knuth \cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them.
 & \neg ( x \cdot y) = (\neg x) | (\neg y), \enspace \neg(x | y) = (\neg x) \cdot (\neg y): & \text{De Morgan}.
 \end{flalign}
 
-\begin{remark}
+\begin{implementation}
 Bit vectors of a vector space are of \texttt{type GF2Vector struct} in \texttt{gf2vs.go}.
-\end{remark}
+\end{implementation}
 
 \subsection{Vector Space}
 
@@ -496,10 +498,10 @@ In the programming language \texttt{Go}, the value \texttt{v} of the indicator f
 \end{equation}
 found for \texttt{C} at \cite[PowerOfTwo]{Anderson2011}, \cite{Warren2013}.
 \end{definition}
-\begin{remark}
-The equation (\ref{powerOf2}) is used in the function~\texttt{x.IsBaseVector()} of \texttt{gf2vs.go}.
+\begin{implementation}
+The equation (\ref{powerOf2}) is used in the function~\texttt{x.IsBasisVector() bool} of \texttt{gf2vs.go}.
 The algorithm is the fastest test to verify a vector is a unit vector of $\BF_2^n$ for arbitrary $n$.
-\end{remark}
+\end{implementation}
 
 \begin{definition}[Index Set] The subset of $\BN$ with size $n$ of the numbers from $1$ to $n$ is the index set $\BI$.
 \begin{equation}
@@ -512,13 +514,13 @@ The algorithm is the fastest test to verify a vector is a unit vector of $\BF_2^
 	\iota : \BE \to \BI, \quad \iota(e_i) = i.
 \end{equation}
 \end{definition}
-\begin{remark}
-In the software package \texttt{gf2vs.go} we use the Go library function~\texttt{math/bits.Len(x uint)} for computing the
-index of a given unit vector $x$ if $\chi(x) = true$ see equation (\ref{indicator}).
+\begin{implementation} The function \texttt{x.Index() (index uint, isBasis bool)} in \texttt{gf2vs.go} implements $\iota$.
+First we test is the given vector $x$ a unit vector with $\chi(x) = true$ see equation (\ref{indicator}).
+Then we use the Go library function~\texttt{math/bits.Len(x uint)} for computing the
+index of a given unit vector.
 The function~\texttt{math/bits.Len(x)} computes the number of bits required to represent
-an unsigned integer. The library function utilizes a lookup table implementation. Please see the function \texttt{x.Index()}
-in \texttt{gf2vs.go}.
-\end{remark}
+an unsigned integer. This library function utilizes binary search and a lookup table.
+\end{implementation}
 
 
 \begin{definition}[Absolut value]
@@ -554,9 +556,11 @@ w_H : \BF_2^n \rightarrow \BN, & w_H(x) = | \{i \in \{1, \dots, n\} : x_i = 1\}|
 \end{array}
 \end{equation}
 \end{definition}
+\begin{implementation}
 In most programming languages a library function for computing the Hanming Weight is provided.
 In the language C the function is named popcount() and in the language Go it is the
-function ~\texttt{OnesCount(x~uint)~uint} in package~\texttt{math/bits} and \texttt{OnesCount(x *GF2Vector)} in \texttt{gf2vs.go}.
+function ~\texttt{OnesCount(x~uint)~int} in package~\texttt{math/bits} and \texttt{OnesCount(x *GF2Vector)~int} in \texttt{gf2vs.go}.
+\end{implementation}
 \begin{definition}[Hamming distance]
 Associated to the Hamming weight is the Hamming distance $d_H$:
 \begin{equation}
@@ -586,8 +590,9 @@ We use the Hamming weight and define it to be the norm $\| x\| $ of a bit vector
 \label{def:norm}
 \end{equation}
 \end{definition}
-The value of the norm of a vector in $\BF_2^n$ is an element of the set $\{0, 1, \dots, n\} \subset \BN \subset \BZ \subset \BR$.
+The value of the norm of a vector in $\BF_2^n$ is an element of the set $\{0, 1, \dots, n\} = \BN \subset \BZ \subset \BR$.
 
+\begin{theorem} The bit vector norm is a norm. \end{theorem}
 \begin{proof}
 To prove that equation (\ref{def:norm}) defines a norm, it must satisfy the three norm axioms: positive definiteness,
 absolute homogeneity, and the triangle inequality.
@@ -636,7 +641,7 @@ Since the bit vector norm satisfies all three axioms, it is a valid norm from a 
 \begin{remark}
 As per definition (\ref{def:unitvector})
 the unit vectors are the only vectors with $1$ bit set,
-hence these are the only vectors with norm $1$ in the vector space.
+hence these are the only vectors with norm and length $1$ in the vector space.
 \begin{equation}
 \| e_i \| = 1 .
 \label{normunitvector}
@@ -662,6 +667,7 @@ The obtained value equals the standard scalar product of $x, y \in \{0, 1\}^n \s
 \end{array}
 \end{equation}
 
+\begin{theorem} The bit vector scalar product is a scalar product. \end{theorem}
 \begin{proof}
 By computation we can easily proof the properties of the scalar product, for $x, y \in \BF_2^n$ and $\lambda \in \BF_2$:
 \begin{enumerate}
@@ -761,14 +767,17 @@ And we have these two identities:
 & \langle \1, \1 \rangle = n, \enspace \langle x, \neg x \rangle = 0;
 \end{flalign}
 \end{remark}
-\begin{remark}
-This is function \texttt{ScalarProduct(a, b *GF2Vector)} in \texttt{gf2vs.go}.
-\end{remark}
+\begin{implementation}
+This is function \texttt{ScalarProduct(a, b *GF2Vector)~int} in \texttt{gf2vs.go}.
+\end{implementation}
 
 \section{Sets of Bit Vectors}
 
 The vector space $\BF_2^n$ is a set consisting of $2^n$ vectors. Here we take a closer look at subsets of the
-vector space. Subsets are implemented as \texttt{type GF2VectorSet []*GF2Vector} in \texttt{gf22vs.go}.
+vector space.
+\begin{implementation}
+Subsets are implemented as \texttt{type GF2VectorSet []*GF2Vector} in \texttt{gf22vs.go}.
+\end{implementation}
 
 \subsection{Set Operations}
 
@@ -858,11 +867,11 @@ the operations addition and multiplication with the $1$ as identity element.
 \begin{theorem} The vectors $e_i$ are linear independent. \end{theorem}
 
 \begin{proof} For every finite subset $\{e_1, \dots, e_m\} \subseteq \BE, m \le n$, if the sum $\sum_{j = 1}^m a_j e_j = 0$
-for some arbitrary $a_j \in \BF_2$, then $a_1 = \dots = a_m = 0$. \end{proof}
+for some arbitrary $a_j \in \BF_2$, then $a_1 = \dots = a_m = 0$.
 
 Thus the subset $\BE$ spans $\BF_2^n$. In this vector space it is one spanning set,
 and the decomposition of a vector $v$ into a linear combination
-of unit vectors $e_i$ is unique.
+of unit vectors $e_i$ is unique. \end{proof}
 
 \subsection{Basis}
 \begin{theorem}
@@ -931,6 +940,7 @@ For the hypercube of all unit vectors, $H = \BE$ the diagonal is $\1$ the ones v
 We can apply the diagonal function evenly to subsets of $\BE$ and the inverse function
 on any bit vector $x$ for computing the minimal required canonical base.
 \end{remark}
+\begin{algorithm}
 For every set $X = \{x_1, \dots, x_m \}$ of bit vectors we can compute
 the diagonal vector $d$ with
 \begin{equation}
@@ -940,11 +950,12 @@ and use this diagonal vector $d$ for determining the minimal canonical basis $\B
 \begin{equation}
 \BA_X = \rho^{-1}(d) = \{e_i : d_i = 1, i = 1, \dots n\}.
 \end{equation}
-\begin{remark}
+\end{algorithm}
+\begin{implementation}
 In \texttt{gf2vs.go} we use the diagonal vector for storing the basis of any vector space. The function
 \texttt{s.GF2Diagonal() *GF2Vector} returns the diagonal vector amd the function
 \texttt{s.GF2VectorSpaceBase() GF2VectorSet} returns the basis of any vector space.
-\end{remark}
+\end{implementation}
 
 \subsection{Subspace}
 
@@ -958,7 +969,11 @@ $U$ satisfies the three conditions \cite[Theorem 1.34]{Axler2024}.
 \item closed under scalar multiplication $\lambda \in \BF, u \in U \Rightarrow \lambda u \in U$.
 \end{enumerate}
 \end{definition}
-
+\begin{implementation}
+Subspaces are implemented as \texttt{type GF2VectorSubspace struct} in \texttt{gf22vs.go}. We consider subspaces a type of its own and not a subtype of
+vector space. A subspace {\em has a} parent vector space, but {\em is not a} vector space.
+A vector subspace is implementing polymorphic the same functions as a vector space.
+\end{implementation}
 \begin{theorem} Every subset of $\BE \subset \BF_2^n$ spans a subspace.
 \end{theorem}
 \begin{proof}
@@ -1003,8 +1018,10 @@ The dimension of a subspace equals the Hamming weight of the diagonal vector of 
 spanned by the canonical basis of the subspace. Let $M = \{e_j, j = 1, \dots m\}$ be a basis of a subspace. Then we
 get the diagonal vector $d = \rho(M)$ and its hamming weight is $w_H(d) = m$.
 \end{remark}
-We use this property for checking has the span of a set of bit vectors a size equal to the base
-of the containing subspace. The implementation is in the function \texttt{HasSubspaceWithDim}i in \texttt{gf2vs.go}.
+\begin{implementation}
+We use this property for checking equals the size of the span of a set of bit vectors the size of the base
+of the containing subspace. The implementation is in the function \texttt{HasSubspaceWithDim} in \texttt{gf2vs.go}.
+\end{implementation}
 
 \begin{definition}[Sum of Subspaces]
 Adopted from \cite[Definition 1.36]{Axler2024}.
@@ -1079,21 +1096,21 @@ w_{2}-w_{1}=0\implies w_{1}=w_{2}.
 \end{proof}
 
 \begin{definition}[Complement]
-Let $U$ be a subspace of $\BF_2^n$. Then a \em{complement} $W$ of $U$ in $\BF_2^n$ is defined as a
+Let $U$ be a subspace of $\BF_2^n$. Then a {\em complement} $W$ of $U$ in $\BF_2^n$ is defined as a
 subspace of $\BF_2^n$ such that $U\oplus W = \BF_2^n$ holds. This means $U + W = \BF_2^n$ holds,
 and this sum is an inner sum \footnote{adopted from \cite{wikibook_en_2024_ComplementsVectorSpaces}}.
 \end{definition}
-\begin{notation}
+\begin{corollary}
+Let $U$ be a subspace of $\BF_2^n$ and $W$ the complement subspace.
 We denote the coresponding canonical basis of $U$ with $\BE_U$ the diagonal $\rho(\BE_U) = d_U$ and for $W$ with $\BE_W$
 and $\rho(\BE_W) = d_W$.
-\end{notation}
-
-\begin{remark} For a direct sum of subspaces $U \oplus W = \BF_2^n$ the following equivalences hold.
-\begin{eqnarray}
-\dim U + \dim W & =  \dim \BE & =  n, \\
+Then the following equivalences hold.
+\begin{alignat}{2}
+U \oplus W & = \BF_2^n, \\
+\dim U + \dim W & =  \dim \BE \ & =  n, \\
 d_U + d_W & =  d_{\BE} &  =  \1.
-\end{eqnarray}
-\end{remark}
+\end{alignat}
+\end{corollary}
 \begin{algorithm}
 Using the equivalences, we can provide an algorithm for computing the basis $\BE_W$ of the complement subspace $W$
 to a subspace $U$ with basis $\BE_U$.
