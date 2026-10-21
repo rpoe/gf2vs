@@ -16,7 +16,8 @@
 // It is the result of the scalar product. It deliveres the count of common bits of 2 vectors.
 // Sub vector spaces are supported. Each set of vectors spans a sub vector space.
 // If the size of the set equals the dimension of the subspace. The set is
-// confined to a subspace. The func Project is projecting a set of vectors to a supspace.
+// confined to a subspace. The func ProjectToOrthogonalComplement is projecting a seti
+// of vectors to the orthogonal complement of a supspace.
 //
 // There is no func Equal, as you can use reflect.DeepEqual
 package gf2vs
@@ -234,14 +235,6 @@ func (sb *GF2VectorSubspace) GF2VectorSpaceComplement() *GF2VectorSubspace {
 	return sp.NewGF2VectorSubspace(sbco.val)
 }
 
-// Project projects the given vectors orthogonal on the subspace.
-func (sp *GF2VectorSubspace) Project(vs ...*GF2Vector) {
-	o := sp.subones
-	for i := range vs {
-		vs[i].val &= o
-	}
-}
-
 /////////////////////////////////////// GF2Vector /////////////////////////////
 
 // String returns a string representing
@@ -365,6 +358,14 @@ func (set GF2VectorSet) HasSubspaceWithDim(dim int) (sp *GF2VectorSubspace, foun
 	}
 
 	return
+}
+
+// ProjectToOrthogonalComplement projects the given set orthogonal to the subspace.
+func (set GF2VectorSet) ProjectToOrthogonalComplement(sp *GF2VectorSubspace) {
+	o := sp.subones
+	for i := range set {
+		set[i].val &= o
+	}
 }
 
 // ContainsBitOfVector return true if any element of the set has a bit of value set
