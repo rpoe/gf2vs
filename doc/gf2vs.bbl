@@ -100,6 +100,35 @@
       \verb https://linear.axler.net/LADR4e.pdf
       \endverb
     \endentry
+    \entry{ubuntu26}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=aacfea8cb27c1b8d0dd136a1aca2f0a4}{%
+           family={{Canonical Ltd.}},
+           familyi={C\bibinitperiod}}}%
+      }
+      \strng{namehash}{aacfea8cb27c1b8d0dd136a1aca2f0a4}
+      \strng{fullhash}{aacfea8cb27c1b8d0dd136a1aca2f0a4}
+      \strng{fullhashraw}{aacfea8cb27c1b8d0dd136a1aca2f0a4}
+      \strng{bibnamehash}{aacfea8cb27c1b8d0dd136a1aca2f0a4}
+      \strng{authorbibnamehash}{aacfea8cb27c1b8d0dd136a1aca2f0a4}
+      \strng{authornamehash}{aacfea8cb27c1b8d0dd136a1aca2f0a4}
+      \strng{authorfullhash}{aacfea8cb27c1b8d0dd136a1aca2f0a4}
+      \strng{authorfullhashraw}{aacfea8cb27c1b8d0dd136a1aca2f0a4}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{urlday}{21}
+      \field{urlmonth}{10}
+      \field{urlyear}{2026}
+      \field{version}{26.04.01 LTS}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://ubuntu.com/download/desktop
+      \endverb
+      \verb{url}
+      \verb https://ubuntu.com/download/desktop
+      \endverb
+    \endentry
     \entry{Fischer2020}{book}{}{}
       \name{author}{2}{}{%
         {{hash=fad316c1ade2382d28e85754c3839cdc}{%
@@ -175,54 +204,6 @@
       \endverb
       \verb{url}
       \verb https://www.tib.eu/de/suchen/id/TIBKAT%3A842657355
-      \endverb
-    \endentry
-    \entry{Halmos1993}{book}{}{}
-      \name{author}{1}{}{%
-        {{hash=339d796de4f99f759ec4a5fcf20bc388}{%
-           family={Halmos},
-           familyi={H\bibinitperiod},
-           given={P\bibnamedelima R},
-           giveni={P\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
-      }
-      \list{language}{1}{%
-        {en}%
-      }
-      \list{location}{1}{%
-        {New York, NY}%
-      }
-      \list{publisher}{1}{%
-        {Springer}%
-      }
-      \strng{namehash}{339d796de4f99f759ec4a5fcf20bc388}
-      \strng{fullhash}{339d796de4f99f759ec4a5fcf20bc388}
-      \strng{fullhashraw}{339d796de4f99f759ec4a5fcf20bc388}
-      \strng{bibnamehash}{339d796de4f99f759ec4a5fcf20bc388}
-      \strng{authorbibnamehash}{339d796de4f99f759ec4a5fcf20bc388}
-      \strng{authornamehash}{339d796de4f99f759ec4a5fcf20bc388}
-      \strng{authorfullhash}{339d796de4f99f759ec4a5fcf20bc388}
-      \strng{authorfullhashraw}{339d796de4f99f759ec4a5fcf20bc388}
-      \field{sortinit}{H}
-      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{edition}{1}
-      \field{month}{8}
-      \field{series}{Undergraduate Texts in Mathematics}
-      \field{title}{{Finite-Dimensional} Vector Spaces}
-      \field{urlday}{18}
-      \field{urlmonth}{10}
-      \field{urlyear}{2026}
-      \field{year}{1993}
-      \field{urldateera}{ce}
-      \verb{file}
-      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/Halmos1993_Finite_Vector_Spaces-Halmos_scan.pdf:PDF
-      \endverb
-      \verb{urlraw}
-      \verb https://rainbow.ldeo.columbia.edu/~alexeyk/ICOADS/Books/Finite_Vector_Spaces-Halmos_scan.pdf
-      \endverb
-      \verb{url}
-      \verb https://rainbow.ldeo.columbia.edu/~alexeyk/ICOADS/Books/Finite_Vector_Spaces-Halmos_scan.pdf
       \endverb
     \endentry
     \entry{Hamming1950}{article}{}{}
@@ -611,6 +592,49 @@
       \field{year}{2026}
       \field{dateera}{ce}
     \endentry
+    \entry{Portegies2026}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=b8314cbd108b3262fbceb8afdac51644}{%
+           family={Portegies},
+           familyi={P\bibinitperiod},
+           given={Jim},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{b8314cbd108b3262fbceb8afdac51644}
+      \strng{fullhash}{b8314cbd108b3262fbceb8afdac51644}
+      \strng{fullhashraw}{b8314cbd108b3262fbceb8afdac51644}
+      \strng{bibnamehash}{b8314cbd108b3262fbceb8afdac51644}
+      \strng{authorbibnamehash}{b8314cbd108b3262fbceb8afdac51644}
+      \strng{authornamehash}{b8314cbd108b3262fbceb8afdac51644}
+      \strng{authorfullhash}{b8314cbd108b3262fbceb8afdac51644}
+      \strng{authorfullhashraw}{b8314cbd108b3262fbceb8afdac51644}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Technological developments have repeatedly transformed the practice of mathematics. Recent artificial intelligence technologies, including symbolic and neural methods for the generation and formalization of mathematics, may already have initiated a significant chapter in this long history. Among researchers, artificial intelligence has produced a wide range of reactions: enthusiasm for its potential to yield new discoveries; intimidation by the pace of developments; indifference to these rapid changes; and concern for the implications, both for mathematics and in wider society. Mathematicians have a choice about whether and how to adopt artificial intelligence in the conduct of their research. They also have a responsibility to ensure the continued flourishing of the discipline. This Declaration calls upon mathematicians to exercise this responsibility, and provides recommendations for individuals, institutions, government, and industry. Although we adopt the perspective of mathematical research, much of what we write applies equally to other aspects of mathematics. This includes work in the broader mathematical sciences, education, mentoring, publishing, funding, science policy, and use of mathematics in the wider world. The Declaration is conceived in solidarity with other research endeavors and creative professions facing similar challenges, both within and beyond academia. It complements other calls for action such as the Uppsala Code of Ethics for Scientists, the San Francisco Declaration on Research Assessment, the UNESCO Recommendation on Open Science, and the UK Universal Ethical Code for Scientists. The International Mathematical Union Committee on Publishing, the Society for Industrial and Applied Mathematics, and the American Mathematical Society have also produced related material.}
+      \field{day}{2}
+      \field{month}{6}
+      \field{title}{Leiden Declaration on Artificial Intelligence and Mathematics}
+      \field{urlday}{29}
+      \field{urlmonth}{7}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \verb{doi}
+      \verb 10.5281/zenodo.20302944
+      \endverb
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Qualitaet/Portegies2026_Leiden_Declaration_on_Artificial_Intelligence_and_Mathematics.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb https://leidendeclaration.ai/
+      \endverb
+      \verb{url}
+      \verb https://leidendeclaration.ai/
+      \endverb
+    \endentry
     \entry{Strang2003}{book}{}{}
       \name{author}{1}{}{%
         {{hash=93733dfde0c47db226efad798ab3b662}{%
@@ -680,6 +704,7 @@
       \field{sortinit}{T}
       \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
       \field{labelnamesource}{author}
+      \field{version}{go1.27.2 linux/amd64}
       \verb{urlraw}
       \verb https://go.dev/
       \endverb
@@ -1045,60 +1070,6 @@
       \field{title}{Norm (mathematics) --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2025}
     \endentry
-    \entry{wikipedia_en_2025_OrthogonalComplement}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
-           family={{Wikipedia contributors}},
-           familyi={W\bibinitperiod}}}%
-      }
-      \strng{namehash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{fullhash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{fullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{bibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{authorbibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
-      \field{extraname}{10}
-      \field{sortinit}{W}
-      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://en.wikipedia.org/w/index.php?title=Orthogonal_complement&oldid=1320174088}}
-      \field{note}{[Online; accessed 18-October-2026]}
-      \field{title}{Orthogonal complement --- {Wikipedia}{,} The Free Encyclopedia}
-      \field{year}{2025}
-      \verb{file}
-      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/wikipedia_en_2025_Orthogonal_complement.pdf:PDF
-      \endverb
-    \endentry
-    \entry{wikipedia_en_2026_SteinitzExchangeLemma}{misc}{}{}
-      \name{author}{1}{}{%
-        {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
-           family={{Wikipedia contributors}},
-           familyi={W\bibinitperiod}}}%
-      }
-      \strng{namehash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{fullhash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{fullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{bibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{authorbibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
-      \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
-      \field{extraname}{11}
-      \field{sortinit}{W}
-      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
-      \field{labelnamesource}{author}
-      \field{labeltitlesource}{title}
-      \field{howpublished}{\url{https://en.wikipedia.org/w/index.php?title=Steinitz_exchange_lemma&oldid=1336271854}}
-      \field{note}{[Online; accessed 21-April-2026]}
-      \field{title}{Steinitz exchange lemma --- {Wikipedia}{,} The Free Encyclopedia}
-      \field{year}{2026}
-      \verb{file}
-      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/wikipedia_en_2026_SteinitzExchangeLemma.pdf:PDF
-      \endverb
-    \endentry
     \entry{wikipedia_en_2025_VectorSpace}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
@@ -1113,7 +1084,7 @@
       \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
-      \field{extraname}{12}
+      \field{extraname}{10}
       \field{sortinit}{W}
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}
@@ -1137,7 +1108,7 @@
       \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
-      \field{extraname}{13}
+      \field{extraname}{11}
       \field{sortinit}{W}
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}

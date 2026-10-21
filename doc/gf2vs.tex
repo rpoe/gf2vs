@@ -19,8 +19,6 @@
     urldate=long,
 ]{biblatex}
 
-% TODO Add lit Heferon
-
 %--- line break penalties
 \setcounter{biburllcpenalty}{7000}
 \setcounter{biburlucpenalty}{8000}
@@ -80,7 +78,7 @@
 
 \title{Vector space of bit vectors}
 \author{Ralf Poeppel \\ \url{mailto:ralf@poeppel-familie.de}}
-\date{2026-10-10}
+\date{2026-10-21}
 
 \begin{document}
 
@@ -953,8 +951,8 @@ and use this diagonal vector $d$ for determining the minimal canonical basis $\B
 \end{algorithm}
 \begin{implementation}
 In \texttt{gf2vs.go} we use the diagonal vector for storing the basis of any vector space. The function
-\texttt{s.GF2Diagonal() *GF2Vector} returns the diagonal vector amd the function
-\texttt{s.GF2VectorSpaceBase() GF2VectorSet} returns the basis of any vector space.
+\texttt{set.GF2Diagonal() *GF2Vector} returns the diagonal vector amd the function
+\texttt{set.GF2VectorSpaceBase() GF2VectorSet} returns the basis of any vector space.
 \end{implementation}
 
 \subsection{Subspace}
@@ -1020,7 +1018,7 @@ get the diagonal vector $d = \rho(M)$ and its hamming weight is $w_H(d) = m$.
 \end{remark}
 \begin{implementation}
 We use this property for checking equals the size of the span of a set of bit vectors the size of the base
-of the containing subspace. The implementation is in the function \texttt{HasSubspaceWithDim} in \texttt{gf2vs.go}.
+of the containing subspace. The implementation is in the function \texttt{set.HasSubspaceWithDim(int)} in \texttt{gf2vs.go}.
 \end{implementation}
 
 \begin{definition}[Sum of Subspaces]
@@ -1043,6 +1041,20 @@ can be written in only one way as a sum $v_1 + \dots + v_m$, where each $v_k \in
 $V_1 + \dots + V_m$, with the $\oplus$ notation serving as an indication that this is a direct sum.
 \end{itemize}
 \end{definition}
+\begin{definition}[Complement]
+Let $U$ be a subspace of $\BF_2^n$. Then a {\em complement} $W$ of $U$ in $\BF_2^n$ is defined as a
+subspace of $\BF_2^n$ such that $U\oplus W = \BF_2^n$ holds. This means $U + W = \BF_2^n$ holds,
+and this sum is an inner sum \footnote{adopted from \cite{wikibook_en_2024_ComplementsVectorSpaces}}.
+\end{definition}
+\begin{definition}[Orthogonal Complement, $U^\perp$]
+If $U$ is a subset of $\BF_2^n$, then the orthogonal complement of $U$, denoted by $U^\perp$,
+is the set of all vectors in $\BF_2^n$ that are orthogonal to every vector in $U$
+\footnote{adopted from \cite[Definition 6.46]{Axler2024}}:
+\begin{equation}
+U^\perp = \{v \in \BF_2^n : \langle u, v \rangle = 0, \forall u \in U\}
+\end{equation}
+\end{definition}
+
 \begin{theorem}[Direct sum of two subspaces] Suppose $U$ and $W$ are subspaces of $\BF_2^n$. Then
 \begin{equation}
 U \oplus W \Leftrightarrow U \cap W = \{\0\}
@@ -1095,11 +1107,6 @@ w_{2}-w_{1}=0\implies w_{1}=w_{2}.
 \end{description}
 \end{proof}
 
-\begin{definition}[Complement]
-Let $U$ be a subspace of $\BF_2^n$. Then a {\em complement} $W$ of $U$ in $\BF_2^n$ is defined as a
-subspace of $\BF_2^n$ such that $U\oplus W = \BF_2^n$ holds. This means $U + W = \BF_2^n$ holds,
-and this sum is an inner sum \footnote{adopted from \cite{wikibook_en_2024_ComplementsVectorSpaces}}.
-\end{definition}
 \begin{corollary}
 Let $U$ be a subspace of $\BF_2^n$ and $W$ the complement subspace.
 We denote the coresponding canonical basis of $U$ with $\BE_U$ the diagonal $\rho(\BE_U) = d_U$ and for $W$ with $\BE_W$
@@ -1108,56 +1115,123 @@ Then the following equivalences hold.
 \begin{alignat}{2}
 U \oplus W & = \BF_2^n, \\
 \dim U + \dim W & =  \dim \BE \ & =  n, \\
-d_U + d_W & =  d_{\BE} &  =  \1.
+d_U + d_W & =  d_{\BE} &  =  \1, \\
+<d_U, d_W> & = 0, \\
+W = U^\perp.
 \end{alignat}
+\label{cor:complement}
 \end{corollary}
 \begin{algorithm}
-Using the equivalences, we can provide an algorithm for computing the basis $\BE_W$ of the complement subspace $W$
+Using the equivalences of corollary \ref{cor:complement},
+we can provide an algorithm for computing the basis $\BE_W$ of the complement subspace $W$
 to a subspace $U$ with basis $\BE_U$.
 \begin{eqnarray}
 d_U = \rho(\BE_U), \\
 d_W = \1 + d_U, \\
 \BE_W = \rho^{-1}(d_W).
 \end{eqnarray}
+\label{alg:complement}
 \end{algorithm}
+\begin{algorithm}
+And we can use the equivalences of corollary \ref{cor:complement} for computing the orthogonal projection $P(v)$ of a vector
+$v$ in a subset $W$ of $\BF_2^n$ to a subspace $U \in \BF_2^n$.
+\begin{eqnarray}
+P(v) = v \cdot d_U.
+\end{eqnarray}
+Applying this operation to all vectors of a set $W$ we are restricting the set to the orthogonal complement $U^\perp$.
+\label{alg:projection}
+\end{algorithm}
+\begin{implementation}
+The function \texttt{set.ProjectToOrthogonalComplement(sp *GF2VectorSubspace)} is the implementation of algorithm 
+\ref{alg:projection} in \texttt{gf2vs.go}.
+\end{implementation}
 
-\TODO ab hier korrigieren
+\section{System of Linear Equations of Vectors}
 
-\cite{wikipedia_en_2025_OrthogonalComplement}, \cite{Halmos1993},
-
-
-This is an application of the Steinitz exchange lemma \cite{Fischer2020, wikipedia_en_2026_SteinitzExchangeLemma}.
-
-With the basis $B_W$ we can restrict the set of vectors $U$ to a set of vectors $W = \{w_1, ..., w_l\}$
-making $W$ a subspace with basis $B_W$ simply by filtering the bit vectors of $U$ with a bit mask $m$
+\begin{definition}[Linear Equation]
+A linear equation of a list of vectors $(v_1, \dots, v_m)$ in $\BF_2^n$ is a linear combination to yield a vector $w$.
 \begin{equation}
-	m = \sum_{i=1}^l e_i, \quad e_i \in B_w,
+a_1 v_1 + a_2 v_2 + \cdots + a_m v_m = w,
 \end{equation}
-using equation (\ref{complement}) we get
+where $a_1, a_2, \dots, a_m \in \BF_2$ and $v_1, v_2, \dots, v_m, w \in \BF_2^n$.
+\end{definition}
+
+\begin{definition}[System of Linear Equations]
+A system of linear equations are $l$ linear equations.
 \begin{equation}
-	w_i = u_i \cdot m, \quad \forall u_i \in U.
-	\label{complement}
+\begin{array}{c}
+a_{1,1} v_1 + a_{1,2} v_2 + \cdots + a_{1,m} v_m = w_1, \\
+a_{2,1} v_1 + a_{2,2} v_2 + \cdots + a_{2,m} v_m = w_2, \\
+\vdots \\
+a_{i,1} v_1 + a_{i,2} v_2 + \cdots + a_{i,m} v_m = w_i, \\
+\vdots \\
+a_{l,1} v_1 + a_{l,2} v_2 + \cdots + a_{l,m} v_m = w_l,
+\end{array}
+\label{eq:systemequations}
 \end{equation}
+where $a_{i,1}, a_{i,2}, \dots, a_{i,m} \in \BF_2$ and $v_1, v_2, \dots, v_m, w_i \in \BF_2^n$.
+\end{definition}
+\begin{definition}[Collumn Vector of Bit Vectors]
+A collumn vector $v$ of bit vectors is a list of vector $(v_1, \dots, v_m), v_j \in \BF_2^n$ vertically arranged
+\begin{equation}
+v =
+\begin{pmatrix}
+v_1 \\
+v_2 \\
+\vdots \\
+v_m
+\end{pmatrix}
+\end{equation}
+We can identify in the system of lineare equations (\ref{eq:systemequations}) two collumn vectors
+$v = (v_j), w = (w_i)$ where $v_j, w_i \in \BF_2^n$.
+\end{definition}
+\begin{definition}[Coefficient Matrix]
+A coefficient matrix $A$ of a system of linear equations is an rectangular array
+of elements of $\BF_2$ with $l$ rows and $m$ collumns.
+\begin{equation}
+A = (a_{i,j}) = \begin{pmatrix}
+a_{1,1} & a_{1,2} & \cdots & a_{1,m} \\
+a_{2,1} & a_{2,2} & \cdots & a_{2,m} \\
+\vdots  & \vdots & & \vdots \\
+a_{i,1} & a_{i,2} & \cdots & a_{i,m} \\
+\vdots  & \vdots & & \vdots \\
+a_{l,1} & a_{l,2} & \cdots & a_{l,m} 
+\end{pmatrix},
+\text{ where } a_{i,j} \in \BF_2.
+\end{equation}
+\end{definition}
+\begin{definition}[Matrix Notation of System of Linear Equations]
+With the previous definitions and the usual matrix vector multiplication
+we can write a system of linear equations as matrix equation
+\begin{equation}
+A v = w.
+\end{equation}
+\end{definition}
+\begin{implementation}
+The elements $a_{i,j}$ of a matrix $A$ are bits. The maximum bit vector size currently 
+supported by the language \texttt{Go} wiith unsigned integers \texttt{uint} is 64 bit.
+This limits the size of a system of equations to 64 variables.
+In order to support systems of equations of more than 64 variables, we need variables supporting bigger integer values.
+This is provided by the type \texttt{Int} of the \texttt{Go package math/big}. We represent a matrix $A$ by an
+array of \texttt{big.Int}.
+The \texttt{type BitMatrix []*big.Int} and all its associated functions are located in the source file \texttt{bigmatrix.go}.
+\end{implementation}
 
 
 
-During the preparation of this work, the authors used OpenAI’s 5.6 Sol to improve the readability and language of the manuscript. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+\section*{Tool and computational resource disclosure}
 
-%
-%Axler 2.33
-%Finite-Dimensional Vector Spaces
-%every subspace of 𝑉 is part of a direct sum equal to 𝑉
-%
-%dimension of a subspace
-%If 𝑉 is finite-dimensional and 𝑈 is a subspace of 𝑉, then dim 𝑈 ≤ dim 𝑉.
-%
-%Tabelle Seite 48
-%
-% Basisergänzungssatz
-%
+This section is inspired by the Leiden Declaration on Artificial Intelligence and Mathematics \cite{Portegies2026}.
+
+The referenced software is developed on a of the shelf laptop using Ubuntu \cite{ubuntu26} using and the Go compiler \cite{godev}.
+
+During the preparation of this work, the author used Google search with integrated AI support for searching concepts and references. 
+
+\TODO used OpenAI’s 5.6 Sol to improve the readability and language of the manuscript. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+
 \section*{Acknowledgements}
 
-A sincere thank‑you goes to my prior fellow student Laura Rubin for the content review and helpful comments, as well as to my wife for her tireless support.
+A sincere thank‑you goes to my prior fellow student Laura Rubin for the early partial content review and helpful comments, as well as to my wife for her tireless support.
 
 % \newpage
 
