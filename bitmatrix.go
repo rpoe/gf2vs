@@ -82,47 +82,47 @@ func (z *BitMatrix) Set(x *BitMatrix) *BitMatrix {
 func (bm *BitMatrix) RowReducedEcholonForm(mr int) (rank int, ok bool) {
 	bmat := *bm
 	ok = true
-	for r := range bmat {
+	for row := range bmat {
 		// search pivot row
-		pr := r
-		nr := r + 1
-		for i, rs := range bmat[nr:] {
-			if rs.Cmp(bmat[pr]) == 1 {
-				pr = i + nr
+		candidaterow := row
+		nextrow := row + 1
+		for i, rs := range bmat[nextrow:] {
+			if rs.Cmp(bmat[candidaterow]) == 1 {
+				candidaterow = i + nextrow
 			}
 		}
-		// swap rows if pivot row is larger as current row
-		if r < pr {
-			bmat[r], bmat[pr] = bmat[pr], bmat[r]
+		// swap rows if pivot row is larger as current row, so it becomes pivot row
+		if row < candidaterow {
+			bmat[row], bmat[candidaterow] = bmat[candidaterow], bmat[row]
 		}
 		// pivot row
-		rp := bmat[r]
+		pivotrow := bmat[row]
 		// position of pivot bit in Int
-		lpr := rp.BitLen() - 1
+		pivotcolumn := pivotrow.BitLen() - 1
 
 		// test on iteration end
-		if lpr < 0 {
+		if pivotcolumn < 0 {
 			// remaining rows are zero rows, we are done
-			*bm = (*bm)[:r]
-			return r, ok
+			*bm = (*bm)[:row]
+			return row, ok
 		}
-		if lpr < mr {
+		if pivotcolumn < mr {
 			// left side is 0, right > 0, contradiction
 			ok = false
 		}
 
 		// add pivot row to all remaining rows with pivot bit set
-		for i := r + 1; i < len(*bm); i++ {
-			rw := (*bm)[i]
-			if rw.Bit(lpr) != 0 {
-				rw.Xor(rw, rp)
+		for i := row + 1; i < len(*bm); i++ {
+			remainingrow := (*bm)[i]
+			if remainingrow.Bit(pivotcolumn) != 0 {
+				remainingrow.Xor(remainingrow, pivotrow)
 			}
 		}
 		// add pivot row to all previous rows with pivot bit set
-		for i := 0; i < r; i++ {
-			rw := (*bm)[i]
-			if rw.Bit(lpr) != 0 {
-				rw.Xor(rw, rp)
+		for i := 0; i < row; i++ {
+			previousrow := (*bm)[i]
+			if previousrow.Bit(pivotcolumn) != 0 {
+				previousrow.Xor(previousrow, pivotrow)
 			}
 		}
 	}
