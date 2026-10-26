@@ -1167,13 +1167,16 @@ A system of linear equations are $l$ linear equations.
 a_{1,1} v_1 + a_{1,2} v_2 + \cdots + a_{1,m} v_m = w_1, \\
 a_{2,1} v_1 + a_{2,2} v_2 + \cdots + a_{2,m} v_m = w_2, \\
 \vdots \\
-a_{i,1} v_1 + a_{i,2} v_2 + \cdots + a_{i,m} v_m = w_i, \\
+a_{k,1} v_1 + a_{k,2} v_2 + \cdots + a_{k,m} v_m = w_k, \\
 \vdots \\
 a_{l,1} v_1 + a_{l,2} v_2 + \cdots + a_{l,m} v_m = w_l,
 \end{array}
 \label{eq:systemequations}
 \end{equation}
-where $a_{i,1}, a_{i,2}, \dots, a_{i,m} \in \BF_2$ and $v_1, v_2, \dots, v_m, w_i \in \BF_2^n$.
+where $a_{k,1}, a_{k,2}, \dots, a_{k,m} \in \BF_2$ and $v_1, v_2, \dots, v_m, w_k \in \BF_2^n$.
+A system of linear equations with variables and right side $v_j, w_k \in\BF_2$ is named XOR-SAT
+\cite{wikipedia-en-2026-XOR-SAT}. We use the name XOR-SAT for equation (\ref{eq:systemequations})
+too.
 \end{definition}
 \begin{definition}[Collumn Vector of Bit Vectors]
 A collumn vector $v$ of bit vectors is a list of vector $(v_1, \dots, v_m), v_j \in \BF_2^n$ vertically arranged
@@ -1193,15 +1196,15 @@ $v = (v_j), w = (w_i)$ where $v_j, w_i \in \BF_2^n$.
 A coefficient matrix $A$ of a system of linear equations is an rectangular array
 of elements of $\BF_2$ with $l$ rows and $m$ collumns.
 \begin{equation}
-A = (a_{i,j}) = \begin{pmatrix}
+A = (a_{k,j}) = \begin{pmatrix}
 a_{1,1} & a_{1,2} & \cdots & a_{1,m} \\
 a_{2,1} & a_{2,2} & \cdots & a_{2,m} \\
 \vdots  & \vdots & & \vdots \\
-a_{i,1} & a_{i,2} & \cdots & a_{i,m} \\
+a_{k,1} & a_{k,2} & \cdots & a_{k,m} \\
 \vdots  & \vdots & & \vdots \\
 a_{l,1} & a_{l,2} & \cdots & a_{l,m} 
 \end{pmatrix},
-\text{ where } a_{i,j} \in \BF_2.
+\text{ where } a_{k,j} \in \BF_2.
 \end{equation}
 \end{definition}
 \begin{definition}[Matrix Notation of System of Linear Equations]
@@ -1212,7 +1215,7 @@ A v = w.
 \end{equation}
 \end{definition}
 \begin{implementation}
-The elements $a_{i,j}$ of a matrix $A$ are bits. The maximum bit vector size currently 
+The elements $a_{k,j}$ of a matrix $A$ are bits. The maximum bit vector size currently 
 supported by the language \texttt{Go} wiith unsigned integers \texttt{uint} is 64 bit.
 This limits the size of a system of equations to 64 variables.
 In order to support systems of equations of more than 64 variables, we need variables supporting bigger integer values.
@@ -1220,7 +1223,64 @@ This is provided by the type \texttt{Int} of the \texttt{Go package math/big}. W
 array of \texttt{big.Int}.
 The \texttt{type BitMatrix []*big.Int} and all its associated functions are located in the source file \texttt{bigmatrix.go}.
 \end{implementation}
-
+\begin{definition}[Right Hand Matrix]
+Each element $w_k$ of $w$ can be written as linear combination of unit vectors and the elements
+$w_{k,i} = w_{k,n} e_n + \cdots + w_{k, 1} e_1$.
+The right hand matrix $w$ is the matrix of the coeffizients, where the columns are arranged in
+reverse order
+\begin{equation}
+w = \begin{pmatrix}
+w_1 \\
+w_2 \\
+\vdots \\
+w_k \\
+\vdots \\
+w_m
+\end{pmatrix}
+= \begin{pmatrix}
+w_{1,n} & \cdots & w_{1,1} \\
+w_{2,n} & \cdots & w_{2,1} \\
+\vdots & & \vdots \\
+w_{k,n} & \cdots & w_{k,1} \\
+\vdots & & \vdots \\
+w_{m,n} & \cdots & w_{m,1} \\
+\end{pmatrix}, 
+\text{ where } w_{k,i} \in \BF_2.
+\end{equation}
+\end{definition}
+\begin{definition}[Extended Coefficient Matrix]
+We can combine the matrix $A$ and the matrix $w$ to get the extended coefficient matrix $B$.
+\begin{equation}
+B = (A w) = \begin{pmatrix}
+a_{1,1} & a_{1,2} & \cdots & a_{1,m} & w_{1,n} & \cdots & w_{1,1} \\
+a_{2,1} & a_{2,2} & \cdots & a_{2,m} & w_{2,n} & \cdots & w_{2,1} \\
+\vdots  & \vdots & & \vdots & \vdots & & \vdots \\
+a_{k,1} & a_{k,2} & \cdots & a_{k,m} & w_{k,n} & \cdots & w_{k,1} \\
+\vdots  & \vdots & & \vdots & \vdots & & \vdots \\
+a_{l,1} & a_{l,2} & \cdots & a_{l,m} & w_{m,n} & \cdots & w_{m,1} \\
+\end{pmatrix},
+\text{ where } a_{k,j}, w_{k,i} \in \BF_2.
+\end{equation}
+\end{definition}
+\begin{definition}[Upper-triangular Matrix]
+A square matrix is called upper triangular if all entries below the diagonal are 0
+\cite[Definition 5.38]{Axler2024}.
+This matrix is known as row reduced echolon form \cite{echolon form}.
+\end{definition}
+\begin{theorem}[Gauss’s Method]
+If a linear system of equations is changed to another by one of these operations
+\begin{enumerate}
+\item an equation is swapped with another
+\item an equation has both sides multiplied by a nonzero constant
+\item an equation is replaced by the sum of itself and a multiple of another
+\end{enumerate}
+then the two systems have the same set of solutions.\cite[Theorem 1.5]{Hefferon}
+\end{theorem}
+\begin{remark}
+The extended coefficient matrix $B$ has only elements of $\BF_2$. The only one nonzero
+constant in $\BF_2$is $1$. So multiplying a row with $1$ has no effect. Hence we
+do not use multiplication with a constant.
+\end{remark}
 
 
 \section*{Tool and computational resource disclosure}
