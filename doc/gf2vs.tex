@@ -1150,32 +1150,41 @@ The function \texttt{set.ProjectToOrthogonalComplement(sp *GF2VectorSubspace)} i
 \ref{alg:projection} in \texttt{gf2vs.go}.
 \end{implementation}
 
+
 \section{System of Linear Equations of Vectors}
 
-\begin{definition}[Linear Equation]
-A linear equation of a list of vectors $(v_1, \dots, v_m)$ in $\BF_2^n$ is a linear combination to yield a vector $w$.
-\begin{equation}
-a_1 v_1 + a_2 v_2 + \cdots + a_m v_m = w,
-\end{equation}
-where $a_1, a_2, \dots, a_m \in \BF_2$ and $v_1, v_2, \dots, v_m, w \in \BF_2^n$.
-\end{definition}
+\subsection{Gauss's Method}
 
-\begin{definition}[System of Linear Equations]
-A system of linear equations are $l$ linear equations.
+\begin{definition}[System of Linear Equations of bit vectors]
+A {\em linear combination} of $v_1, \dots, v_m \in \BF_2^n$ has the form
 \begin{equation}
-\begin{array}{c}
-a_{1,1} v_1 + a_{1,2} v_2 + \cdots + a_{1,m} v_m = w_1, \\
-a_{2,1} v_1 + a_{2,2} v_2 + \cdots + a_{2,m} v_m = w_2, \\
-\vdots \\
-a_{k,1} v_1 + a_{k,2} v_2 + \cdots + a_{k,m} v_m = w_k, \\
-\vdots \\
-a_{l,1} v_1 + a_{l,2} v_2 + \cdots + a_{l,m} v_m = w_l,
+v_1 + a_2 v_2 + a_3 v_3 + \dots + a_m v_m
+\end{equation}
+the numbers $a_1, \dots, a_m \in \BF_2$ are the combination's coefficients.
+A {\em linear equation} in the variables $v_1, \dots, v_m \in \BF_2^n$
+has the form $a_1 v_1 + a_2 v_2 + a_3 v_3 + \dots + a_m v_m = d$
+where $d \in \BF_2^n$ is the {\em constant}.
+
+An $m$-tuple $(s_1, s_2, \dots, s_m) \in \BF_2^n$ is a {\em solution} of, or {\em satisfies}, that equation
+if substituting the numbers $s_1, \dots, s_m$ for the variables gives a true statement:
+$a_1 s_1 + a_2 s_2 + \dots + a_m s_m = d$.
+
+A {\em system of linear equations}
+\begin{equation}
+\begin{array}{rcl}
+a_{1,1} v_1 + a_{1,2} v_2 + \dots + a_{1,m} v_m &=& d_1 \\
+a_{2,1} v_1 + a_{2,2} v_2 + \dots + a_{2,m} v_m &=& d_2 \\
+&\vdots \\
+a_{k,1} v_1 + a_{k,2} v_2 + \dots + a_{k,m} v_m &=& d_k \\
+&\vdots \\
+a_{l,1} v_1 + a_{l,2} v_2 + \dots + a_{l,m} v_m &=& d_l
 \end{array}
 \label{eq:systemequations}
 \end{equation}
-where $a_{k,1}, a_{k,2}, \dots, a_{k,m} \in \BF_2$ and $v_1, v_2, \dots, v_m, w_k \in \BF_2^n$.
-A system of linear equations with variables and right side $v_j, w_k \in\BF_2$ is named XOR-SAT
-\cite{wikipedia-en-2026-XOR-SAT}. We use the name XOR-SAT for equation (\ref{eq:systemequations})
+has the solution $(s_1, s_2, \dots, s_m)$ if that $m$-tuple is a solution of all of the equations
+\cite[2]{hefferon2020linear}.
+A system of linear equations with variables and right side $v_j, d_k \in\BF_2$ is named XOR-SAT
+\cite{wikipedia_en_2026_XOR-SAT}. We use the name XOR-SAT for equation (\ref{eq:systemequations})
 too.
 \end{definition}
 \begin{definition}[Collumn Vector of Bit Vectors]
@@ -1190,7 +1199,7 @@ v_m
 \end{pmatrix}
 \end{equation}
 We can identify in the system of lineare equations (\ref{eq:systemequations}) two collumn vectors
-$v = (v_j), w = (w_i)$ where $v_j, w_i \in \BF_2^n$.
+$v = (v_j), d = (d_i)$ where $v_j, d_i \in \BF_2^n$.
 \end{definition}
 \begin{definition}[Coefficient Matrix]
 A coefficient matrix $A$ of a system of linear equations is an rectangular array
@@ -1211,7 +1220,7 @@ a_{l,1} & a_{l,2} & \cdots & a_{l,m}
 With the previous definitions and the usual matrix vector multiplication
 we can write a system of linear equations as matrix equation
 \begin{equation}
-A v = w.
+A v = d.
 \end{equation}
 \end{definition}
 \begin{implementation}
@@ -1224,48 +1233,67 @@ array of \texttt{big.Int}.
 The \texttt{type BitMatrix []*big.Int} and all its associated functions are located in the source file \texttt{bigmatrix.go}.
 \end{implementation}
 \begin{definition}[Right Hand Matrix]
-Each element $w_k$ of $w$ can be written as linear combination of unit vectors and the elements
-$w_{k,i} = w_{k,n} e_n + \cdots + w_{k, 1} e_1$.
-The right hand matrix $w$ is the matrix of the coeffizients, where the columns are arranged in
+Each element $d_k$ of $d$ can be written as linear combination of unit vectors and the elements
+$d_{k,i} = d_{k,n} e_n + \cdots + d_{k, 1} e_1$.
+The right hand matrix $d$ is the matrix of the coeffizients, where the columns are arranged in
 reverse order
 \begin{equation}
-w = \begin{pmatrix}
-w_1 \\
-w_2 \\
+d = \begin{pmatrix}
+d_1 \\
+d_2 \\
 \vdots \\
-w_k \\
+d_k \\
 \vdots \\
-w_m
+d_m
 \end{pmatrix}
 = \begin{pmatrix}
-w_{1,n} & \cdots & w_{1,1} \\
-w_{2,n} & \cdots & w_{2,1} \\
+d_{1,n} & \cdots & d_{1,1} \\
+d_{2,n} & \cdots & d_{2,1} \\
 \vdots & & \vdots \\
-w_{k,n} & \cdots & w_{k,1} \\
+d_{k,n} & \cdots & d_{k,1} \\
 \vdots & & \vdots \\
-w_{m,n} & \cdots & w_{m,1} \\
+d_{m,n} & \cdots & d_{m,1} \\
 \end{pmatrix}, 
-\text{ where } w_{k,i} \in \BF_2.
+\text{ where } d_{k,i} \in \BF_2.
 \end{equation}
 \end{definition}
-\begin{definition}[Extended Coefficient Matrix]
-We can combine the matrix $A$ and the matrix $w$ to get the extended coefficient matrix $B$.
+\begin{definition}[Augmented Matrix]
+We can combine the matrix $A$ and the matrix $d$ to get the augmented matrix~$B$ \cite[16]{hefferon2020linear}.
 \begin{equation}
-B = (A w) = \begin{pmatrix}
-a_{1,1} & a_{1,2} & \cdots & a_{1,m} & w_{1,n} & \cdots & w_{1,1} \\
-a_{2,1} & a_{2,2} & \cdots & a_{2,m} & w_{2,n} & \cdots & w_{2,1} \\
-\vdots  & \vdots & & \vdots & \vdots & & \vdots \\
-a_{k,1} & a_{k,2} & \cdots & a_{k,m} & w_{k,n} & \cdots & w_{k,1} \\
-\vdots  & \vdots & & \vdots & \vdots & & \vdots \\
-a_{l,1} & a_{l,2} & \cdots & a_{l,m} & w_{m,n} & \cdots & w_{m,1} \\
-\end{pmatrix},
-\text{ where } a_{k,j}, w_{k,i} \in \BF_2.
+B = (A d) = \left(
+\begin{array}{cccc}
+a_{1,1} & a_{1,2} & \cdots & a_{1,m} \\
+a_{2,1} & a_{2,2} & \cdots & a_{2,m} \\
+\vdots  & \vdots & & \vdots \\
+a_{k,1} & a_{k,2} & \cdots & a_{k,m} \\
+\vdots  & \vdots & & \vdots \\
+a_{l,1} & a_{l,2} & \cdots & a_{l,m} 
+\end{array}
+\right.
+\left|
+\begin{array}{ccc}
+d_{1,n} & \cdots & d_{1,1} \\
+d_{2,n} & \cdots & d_{2,1} \\
+\vdots & & \vdots \\
+d_{k,n} & \cdots & d_{k,1} \\
+\vdots & & \vdots \\
+d_{m,n} & \cdots & d_{m,1} \\
+\end{array}
+\right)
+\text{ where } a_{k,j}, d_{k,i} \in \BF_2.
 \end{equation}
 \end{definition}
-\begin{definition}[Upper-triangular Matrix]
-A square matrix is called upper triangular if all entries below the diagonal are 0
-\cite[Definition 5.38]{Axler2024}.
-This matrix is known as row reduced echolon form \cite{echolon form}.
+\begin{definition}[Echelon Form]
+In each row of a system, the first variable with a nonzero coefficient
+is the row’s leading variable. A system is in echelon form if each leading
+variable is to the right of the leading variable in the row above it, except for the
+leading variable in the first row, and any rows with all-zero coefficients are at
+the bottom \cite[6]{hefferon2020linear}.
+\end{definition}
+\begin{definition}[Row Reduced Echelon Form]
+A matrix or linear system is in row reduced echelon form if, in addition
+to being in echelon form, each leading entry is a 1 and is the only nonzero entry
+in its column \cite[51]{hefferon2020linear}.
 \end{definition}
 \begin{theorem}[Gauss’s Method]
 If a linear system of equations is changed to another by one of these operations
@@ -1274,13 +1302,58 @@ If a linear system of equations is changed to another by one of these operations
 \item an equation has both sides multiplied by a nonzero constant
 \item an equation is replaced by the sum of itself and a multiple of another
 \end{enumerate}
-then the two systems have the same set of solutions.\cite[Theorem 1.5]{Hefferon}
+then the two systems have the same set of solutions.\cite[4]{hefferon2020linear}
 \end{theorem}
-\begin{remark}
-The extended coefficient matrix $B$ has only elements of $\BF_2$. The only one nonzero
-constant in $\BF_2$is $1$. So multiplying a row with $1$ has no effect. Hence we
-do not use multiplication with a constant.
-\end{remark}
+\begin{proof}
+Please see \cite{hefferon2020linear} for the proof.
+\end{proof}
+\begin{algorithm}[Gauss-Jordan Reduction]
+In a first step we reduce Gauss's method an augmented matrix $B$ to echolon form. As the elements of out matrix are in $\BF_2$
+all row leading entries are $1$. In a second step we eliminate all other non zero entries in each column by combining 
+upwards. \cite[50]{hefferon2020linear}.
+\end{algorithm}
+\begin{implementation}
+The function~\texttt{bm.RowReducedEcholonForm(mr int) (rank int, ok bool)} of \texttt{bitmatrix.go} computes the
+row reduced echolon form of bitmatrix \texttt{bm} having a right-hand side matrix $d$ with \texttt{mr}~collumns.
+It returns the rank of the matrix and \texttt{ok = true} if there is no contradictory equation detected.
+\end{implementation}
+
+\subsection{Solution Set}
+
+The solution set can be computed from the linear equations equivalent to the matrix in row reduced echolon form.
+There are three cases of linear equations to consider when computing the solution set.
+\begin{enumerate}
+\item No solution \\
+The linear system of equations contains a contradictory equation. This has the form:
+\begin{equation}
+0 = d_k
+\end{equation}
+\item One solution \\
+The Gauss-Jordan reduction has converted the system of equations to equations of the form
+\begin{equation}
+0 \cdot v_1 + \cdots + 0 \cdot v_{k, j-1} + 1 \cdot v_{k,j} + 0 \cdot v_{k, j+1} + \cdots + 0 \cdot v_{k,m} = d_k
+\end{equation}
+So there is only one coefficient with value $1$ on the left-hand side.
+Here we get a solution value for $s_{k,j} = d_k$
+\item Multiple solutions \\
+There is at least one equation with more then 1 coefficient $1$ on the left hand side.
+\begin{equation}
+0 \cdot v_1 + \cdots + 0 \cdot v_{k, j-1} + 1 \cdot v_{k,j} + 0 \cdot v_{k, j+1} + aaaaa + \cdots + 0 \cdot v_{k,m} = d_k
+\end{equation}
+One solution of this type of equati
+\end{enumerate}
+
+
+A linear system with a unique solution has a solution set with one element.
+A linear system with no solution has a solution set that is empty. In these cases
+the solution set is easy to describe. Solution sets are a challenge to describe only
+when they contain many elements.
+
+
+\begin{algorithm}[XOR-SAT Solution Set]
+A matrix $bm$ in row reduced echolon form with known count $mr$ of columns of the right-hand side, can be used to determine the
+solution of a linear system of equations.
+\end{algorithm}
 
 
 \section*{Tool and computational resource disclosure}

@@ -129,8 +129,8 @@ func (bm *BitMatrix) RowReducedEcholonForm(mr int) (rank int, ok bool) {
 	return len(*bm), ok
 }
 
-// LeftRightSplitter a closure which splits a big.Int x in left and right
-// right has the size of mr bits
+// LeftRightSplitter a closure which splits a big.Int x in left and right,
+// and right has the size of mr bits.
 func LeftRightSplitter(mr int) func(x *big.Int) (*big.Int, *big.Int) {
 	if mr == 0 {
 		return func(x *big.Int) (*big.Int, *big.Int) {
@@ -156,7 +156,7 @@ func (e *XorSatSolveError) Error() string {
 	return fmt.Sprint(e.What)
 }
 
-// SolutionFromRref determine the solution of an extended coefficient BitMatrix
+// SolutionFromRref determine the solution of an augmented coefficient BitMatrix
 // which is in row reduced echolon form with mr right sides, result vector holds
 // for each variable a value between -1 and 2**mr-1.
 // The value may be 0.
@@ -207,8 +207,8 @@ func (bm *BitMatrix) SolutionFromRref(mr int) ([]int, error) {
 		// (r > 0) && ((r & (r - 1)) == 0)
 		if left.Cmp(zero) > 0 {
 			leftm1 := (big.NewInt(0)).Sub(left, one)
-			leftmam1 := (big.NewInt(0)).And(left, leftm1)
-			if leftmam1.Cmp(zero) == 0 {
+			leftam1 := (big.NewInt(0)).And(left, leftm1)
+			if leftam1.Cmp(zero) == 0 {
 				i := rowlen - r.BitLen()
 				sol[i] = int(right.Int64()) // no overflow as mr is limited
 				countSol++
@@ -222,7 +222,7 @@ func (bm *BitMatrix) SolutionFromRref(mr int) ([]int, error) {
 	return sol, err
 }
 
-// XorSatSolve return solution of a xor-sat problem given as bm, for m symbols
+// XorSatSolve return solution of a xor-sat problem given as bm, for mr symbols
 // on right side. Solution vector values are between -1 and 1<<(mr-1).
 // The error Partial solution returned is returned if any variable cannot
 // computed, value is -1. The rank is returned too.

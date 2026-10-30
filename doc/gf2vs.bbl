@@ -248,6 +248,47 @@
       \verb https://dn710109.ca.archive.org/0/items/bstj29-2-147/bstj29-2-147.pdf
       \endverb
     \endentry
+    \entry{hefferon2020linear}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=3cd51a2d67ae8156be919188521703a6}{%
+           family={Hefferon},
+           familyi={H\bibinitperiod},
+           given={Jim},
+           giveni={J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Orthogonal Publishing L3C}%
+      }
+      \strng{namehash}{3cd51a2d67ae8156be919188521703a6}
+      \strng{fullhash}{3cd51a2d67ae8156be919188521703a6}
+      \strng{fullhashraw}{3cd51a2d67ae8156be919188521703a6}
+      \strng{bibnamehash}{3cd51a2d67ae8156be919188521703a6}
+      \strng{authorbibnamehash}{3cd51a2d67ae8156be919188521703a6}
+      \strng{authornamehash}{3cd51a2d67ae8156be919188521703a6}
+      \strng{authorfullhash}{3cd51a2d67ae8156be919188521703a6}
+      \strng{authorfullhashraw}{3cd51a2d67ae8156be919188521703a6}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{4th}
+      \field{isbn}{978-1-944325-11-4}
+      \field{title}{Linear Algebra}
+      \field{urlday}{26}
+      \field{urlmonth}{6}
+      \field{urlyear}{2026}
+      \field{year}{2020}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/Hefferon2020_Linear_Algebra.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb https://hefferon.net/linearalgebra/
+      \endverb
+      \verb{url}
+      \verb https://hefferon.net/linearalgebra/
+      \endverb
+    \endentry
     \entry{Warren2013}{book}{}{}
       \name{author}{1}{}{%
         {{hash=68324829a64311e66a046b373fe082e2}{%
@@ -1094,7 +1135,7 @@
       \field{title}{Vector space --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2025}
     \endentry
-    \entry{wikipedia_en_2026_Zero_Object}{misc}{}{}
+    \entry{wikipedia_en_2026_XOR-SAT}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
            family={{Wikipedia contributors}},
@@ -1109,6 +1150,33 @@
       \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
       \field{extraname}{11}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://en.wikipedia.org/w/index.php?title=XOR-SAT&oldid=1374589715}}
+      \field{note}{[Online; accessed 26-October-2026]}
+      \field{title}{XOR-SAT --- {Wikipedia}{,} The Free Encyclopedia}
+      \field{year}{2026}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Latin_Square/wikipedia_en_2026_XOR-SAT.pdf:PDF
+      \endverb
+    \endentry
+    \entry{wikipedia_en_2026_Zero_Object}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
+           family={{Wikipedia contributors}},
+           familyi={W\bibinitperiod}}}%
+      }
+      \strng{namehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{fullhash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{fullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{bibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorbibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
+      \field{extraname}{12}
       \field{sortinit}{W}
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}

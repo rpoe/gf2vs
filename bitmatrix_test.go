@@ -480,6 +480,16 @@ func TestSolutionFromRref(t *testing.T) {
 			}, 1,
 			[]int{}, "Contradiction of equations of echolon form",
 		},
+		// multiple solutions
+		{
+			BitMatrix{
+				big.NewInt(0b10010),
+				big.NewInt(0b01000),
+				big.NewInt(0b00111),
+			}, 1,
+			[]int{-1, 0, -1, -1},
+			"Partial Solution returned",
+		},
 	}
 
 	RunTestSolutionFromRref(t, cases)
