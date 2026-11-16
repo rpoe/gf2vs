@@ -3,7 +3,7 @@
 package gf2vs
 
 import (
-	 "fmt"
+	"fmt"
 	_ "math/big"
 	"testing"
 )
@@ -257,63 +257,6 @@ func TestRowReducedEcholonForm(t *testing.T) {
 	RunTestRowReducedEcholonForm(t, cases[0:])
 }
 
-/*
-func TestLeftRightSplitter(t *testing.T) {
-	type Case struct {
-		bg     *big.Int
-		wleft  *big.Int
-		wright *big.Int
-	}
-	splits := []struct {
-		mr    int // number of bits on right side
-		cases []Case
-	}{
-		{
-			0,
-			[]Case{
-				{big.NewInt(0b0), big.NewInt(0b0), big.NewInt(0b0)},
-				{big.NewInt(0b1), big.NewInt(0b1), big.NewInt(0b0)},
-			},
-		},
-		{
-			1,
-			[]Case{
-				{big.NewInt(0b0), big.NewInt(0b0), big.NewInt(0b0)},
-				{big.NewInt(0b1), big.NewInt(0b0), big.NewInt(0b1)},
-				{big.NewInt(0b10), big.NewInt(0b10), big.NewInt(0b0)},
-				{big.NewInt(0b11), big.NewInt(0b10), big.NewInt(0b1)},
-				{big.NewInt(0b110), big.NewInt(0b110), big.NewInt(0b0)},
-				{big.NewInt(0b111), big.NewInt(0b110), big.NewInt(0b1)},
-			},
-		},
-		{
-			2,
-			[]Case{
-				{big.NewInt(0b110), big.NewInt(0b100), big.NewInt(0b10)},
-				{big.NewInt(0b111), big.NewInt(0b100), big.NewInt(0b11)},
-				{big.NewInt(0b1110), big.NewInt(0b1100), big.NewInt(0b10)},
-				{big.NewInt(0b1111), big.NewInt(0b1100), big.NewInt(0b11)},
-			},
-		},
-	}
-	for _, s := range splits {
-		lrSplitter := LeftRightSplitter(s.mr)
-		for _, c := range s.cases {
-			left, right := lrSplitter(c.bg)
-			if left.Cmp(c.wleft) != 0 || right.Cmp(c.wright) != 0 {
-				cbgs := c.bg.Text(2)
-				lefts := left.Text(2)
-				rights := right.Text(2)
-				clefts := c.wleft.Text(2)
-				crights := c.wright.Text(2)
-				t.Errorf("LeftRightSplitter(%v) lrSplitter(0b%v) = \n0b%v, 0b%v, want \n0b%v, 0b%v",
-					s.mr, cbgs, lefts, rights, clefts, crights)
-			}
-		}
-	}
-}
-*/
-
 type SolutionTestCase struct {
 	in   BitMatrix
 	mr   int
@@ -326,9 +269,10 @@ func RunTestSolutionFromRref(t *testing.T, cases []SolutionTestCase) {
 		cinstr := c.in.String()
 		got, err := c.in.SolutionFromRref(c.mr)
 		if fmt.Sprint(got) != fmt.Sprint(c.want) ||
-			(len(c.werr) == 0) != (err == nil) {
+			(len(c.werr) == 0 && err != nil) ||
+			(len(c.werr) != 0 && err.Error() != c.werr) {
 			t.Errorf("\n%v.SolutionFromRref(%v) == \n"+
-				"%v\n%v\nwant \n%v\n%v",
+				"%v\n|%v|\nwant \n%v\n|%v|",
 				cinstr, c.mr, got, err, c.want, c.werr)
 		}
 	}
@@ -360,99 +304,100 @@ func TestSolutionFromRref(t *testing.T) {
 			{0, 1, 0, 0, 1},
 			{0, 0, 1, 0, 0},
 			{0, 0, 0, 1, 1},
-		},
-			1,
+		}, 1,
 			[]int{0, 1, 0, 1}, ""},
-			/*
 		// example Gauss3Bits.txt
-		{BitMatrix{big.NewInt(0x82), big.NewInt(0x44), big.NewInt(0x24),
-			big.NewInt(0x12), big.NewInt(9)}, 3,
+		{BitMatrix{
+			{1, 0, 0, 0, 0, 0, 1, 0},
+			{0, 1, 0, 0, 0, 1, 0, 0},
+			{0, 0, 1, 0, 0, 1, 0, 0},
+			{0, 0, 0, 1, 0, 0, 1, 0},
+			{0, 0, 0, 0, 1, 0, 0, 1},
+		}, 3,
 			[]int{2, 4, 4, 2, 1}, ""},
 		// simple test
-		{BitMatrix{
-			big.NewInt(0b1_1),
-		}, 1,
+		{BitMatrix{{1, 1}}, 1,
 			[]int{1}, "",
 		},
 		// a row is not there
 		{BitMatrix{
-			big.NewInt(0b100_1),
-			big.NewInt(0b001_1),
+			{1, 0, 0, 1},
+			{0, 0, 1, 1},
 		}, 1,
-			[]int{1, -1, 1}, "Partial Solution returned",
+			[]int{1, -1, 1}, "Incomplete solution returned",
 		},
 		// 2 rows missing
 		{BitMatrix{
-			big.NewInt(0b10000_100),
-			big.NewInt(0b00100_010),
-			big.NewInt(0b00010_001),
+			{1, 0, 0, 0, 0, 1, 0, 0},
+			{0, 0, 1, 0, 0, 0, 1, 0},
+			{0, 0, 0, 1, 0, 0, 0, 1},
 		}, 3,
-			[]int{4, -1, 2, 1, -1}, "Partial Solution returned",
+			[]int{4, -1, 2, 1, -1}, "Incomplete solution returned",
 		},
 		{BitMatrix{
-			big.NewInt(0b100000_100),
-			big.NewInt(0b010000_000),
-			big.NewInt(0b000100_010),
-			big.NewInt(0b000010_001),
+			{1, 0, 0, 0, 0, 0, 1, 0, 0},
+			{0, 1, 0, 0, 0, 0, 0, 0, 0},
+			{0, 0, 0, 1, 0, 0, 0, 1, 0},
+			{0, 0, 0, 0, 1, 0, 0, 0, 1},
 		}, 3,
-			[]int{4, 0, -1, 2, 1, -1}, "Partial Solution returned",
+			[]int{4, 0, -1, 2, 1, -1}, "Incomplete solution returned",
 		},
 		{BitMatrix{
-			big.NewInt(0b100000_100),
-			big.NewInt(0b010000_001),
-			big.NewInt(0b000100_010),
-			big.NewInt(0b000001_000),
+			{1, 0, 0, 0, 0, 0, 1, 0, 0},
+			{0, 1, 0, 0, 0, 0, 0, 0, 1},
+			{0, 0, 0, 1, 0, 0, 0, 1, 0},
+			{0, 0, 0, 0, 0, 1, 0, 0, 0},
 		}, 3,
-			[]int{4, 1, -1, 2, -1, 0}, "Partial Solution returned",
+			[]int{4, 1, -1, 2, -1, 0}, "Incomplete solution returned",
 		},
 		{BitMatrix{
-			big.NewInt(0b100000000000000_1000),
-			big.NewInt(0b010000000000000_0100),
-			big.NewInt(0b001000000000000_0010),
-			big.NewInt(0b000100000000000_0100),
-			big.NewInt(0b000000010000000_1000),
-			big.NewInt(0b000000000001000_0010),
-			big.NewInt(0b000000000000100_0001),
-			big.NewInt(0b000000000000010_1000),
+			{1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0},
+			{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0},
+			{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0},
+			{0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0},
+			{0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0},
+			{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0},
+			{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1},
+			{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0},
 		}, 4,
 			[]int{8, 4, 2, 4, -1, -1, -1, 8, -1, -1, -1, 2, 1, 8, -1},
-			"Partial Solution returned",
+			"Incomplete solution returned",
 		},
 		// 2026-03-25 https://en.wikipedia.org/w/index.php?title=XOR-SAT&oldid=1322926005
 		// solvable version
 		{
 			BitMatrix{
-				big.NewInt(0b1001),
-				big.NewInt(0b0100),
-				big.NewInt(0b0011),
+				{1, 0, 0, 1},
+				{0, 1, 0, 0},
+				{0, 0, 1, 1},
 			}, 1,
 			[]int{1, 0, 1}, "",
 		},
 		// original version
 		{
 			BitMatrix{
-				big.NewInt(0b10010),
-				big.NewInt(0b01000),
-				big.NewInt(0b00110),
-				big.NewInt(0b00001),
+				{1, 0, 0, 1, 0},
+				{0, 1, 0, 0, 0},
+				{0, 0, 1, 1, 0},
+				{0, 0, 0, 0, 1},
 			}, 1,
 			[]int{}, "Contradiction of equations of echolon form",
 		},
 		// multiple solutions
 		{
 			BitMatrix{
-				big.NewInt(0b10010),
-				big.NewInt(0b01000),
-				big.NewInt(0b00111),
+				{1, 0, 0, 1, 0},
+				{0, 1, 0, 0, 0},
+				{0, 0, 1, 1, 1},
 			}, 1,
 			[]int{-1, 0, -1, -1},
-			"Partial Solution returned",
+			"Incomplete solution returned",
 		},
-		*/
 	}
 
 	RunTestSolutionFromRref(t, cases)
 }
+
 /*
 type GeneralSolutionTestCase struct {
 	rref       BitMatrix
