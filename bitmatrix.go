@@ -10,27 +10,9 @@ import (
 	"slices"
 )
 
-// BitVector a array of bits
-// We use an array of uint8 as we only have values 0 an 1.
-type BitVector []uint8
-
 // BitMatrix the type of a bit matrix.
 // We use a 2-dimensional array of uint8 as we only have values 0 an 1.
 type BitMatrix [][]uint8
-
-// Uint64 returns the uint64 representation of x.
-// If x cannot be represented in a uint64 an exception is raised.
-// bv[0] is the most signigficant bit.
-// Signature is same as math/big/Uint64.
-func (bv *BitVector) Uint64() (val uint64) {
-	for _, b := range *bv {
-		val <<= 1
-		if b == 1 {
-			val += 1
-		}
-	}
-	return val
-}
 
 // String returns string representation of the matrix.
 func (bm *BitMatrix) String() (str string) {
@@ -125,26 +107,6 @@ func (bm *BitMatrix) RowReducedEcholonForm(mr int) (rank int, ok bool) {
 	return pivotRow + 1, true
 }
 
-/*
-
-// LeftRightSplitter a closure which splits a big.Int x in left and right,
-// and right has the size of mr bits.
-func LeftRightSplitter(mr int) func(x *big.Int) (*big.Int, *big.Int) {
-	if mr == 0 {
-		return func(x *big.Int) (*big.Int, *big.Int) {
-			return x, big.NewInt(0)
-		}
-	}
-	maxR := 2<<(mr-1) - 1
-	mask := big.NewInt(int64(maxR))
-	return func(x *big.Int) (*big.Int, *big.Int) {
-		right := big.NewInt(0).And(x, mask)
-		left := big.NewInt(0).AndNot(x, mask)
-		return left, right
-	}
-}
-*/
-
 // XorSatSolveError holds the error messages of XorSatSolver.
 type XorSatSolveError struct {
 	What string
@@ -172,7 +134,7 @@ func (bm *BitMatrix) SolutionFromRref(mr int) (sol []int, err error) {
 		return nil, &XorSatSolveError{msg}
 	}
 
-	ln := len(*bm)
+	ln := len(*bm) // TODO rename to lines
 	if ln == 0 {
 		return nil, &XorSatSolveError{"Given BitMatrix has no elements"}
 	}
@@ -185,6 +147,9 @@ func (bm *BitMatrix) SolutionFromRref(mr int) (sol []int, err error) {
 		return nil, &XorSatSolveError{msg}
 	}
 
+	// size of square system matrix
+	matSize := columnCount - mr
+
 	// preset solution to unknown
 	countSol := 0
 	sol = make([]int, columnCount-mr)
@@ -192,11 +157,10 @@ func (bm *BitMatrix) SolutionFromRref(mr int) (sol []int, err error) {
 		sol[i] = -1
 	}
 
-	columnsLeft := columnCount - mr
-	leftZero := make([]uint8, columnsLeft)
+	leftZero := make([]uint8, matSize)
 	for _, r := range *bm {
-		left := r[:columnsLeft]
-		right := r[columnsLeft:]
+		left := r[:matSize]
+		right := r[matSize:]
 		// test on contradiction
 		if slices.Equal(left, leftZero) {
 			return nil, &XorSatSolveError{"Contradiction of equations of echolon form"}
@@ -224,65 +188,59 @@ func (bm *BitMatrix) SolutionFromRref(mr int) (sol []int, err error) {
 	return sol, err
 }
 
-/*
 // GeneralSolutionFromRref determine a general solution of a linear system of equations.
 // given as an augmented coefficient BitMatrix which is in row reduced echolon form
-// with mr right sides.
+// with rightHandColumns right sides.
 // The general solution of a linear mapping consists of a partial solution and
 // a homogenous solution, see https://mml-book.github.io/book/mml-book.pdf p.27
 // The result is a vetor of the particular solution and an array of the vectors
 // of the homogenous solution. This is the base of the null space of the linear
 // mapping. The vector of the particular solution for each variable a value between
-// -1 and 2**mr-1. The value may be 0.
+// 0 and 2**rightHandColumns-1. In the vector of the particular solution
 // -1 is returned for each variable of the mapping used as free variable of the
 // homogenous solution.
-// Maximum value of mr supported is bits.UintSize - 1
+// Maximum value of rightHandColumns supported is bits.UintSize - 1
 // The error is set on invalid input.
-func (bm *BitMatrix) GeneralSolutionFromRref(mr int) (particular []int, nullSpace [][]int, err error) {
-	if mr < 0 {
+func (bm *BitMatrix) GeneralSolutionFromRref(rightHandColumns int) (particular []int, nullSpace [][]uint8, err error) {
+	if rightHandColumns < 0 {
 		return particular, nullSpace, &XorSatSolveError{"Negative count of values on right side"}
 	}
-	if mr > bits.UintSize-1 { // bit len of int
-		msg := fmt.Sprintf("#right:mr=%v to big for int on this processor", mr)
+	if rightHandColumns > bits.UintSize-1 { // bit len of int
+		msg := fmt.Sprintf("Right hand columns = %v to big for int on this processor", rightHandColumns)
 		return particular, nullSpace, &XorSatSolveError{msg}
 	}
 
 	rref := *bm
-	ln := len(rref)
-	if ln == 0 {
+	lines := len(rref)
+	if lines == 0 {
 		return particular, nullSpace, &XorSatSolveError{"Given BitMatrix has no elements"}
 	}
 	// check row length, need to be bigger as count of rows + bits on right side
-	rowlen := rref[0].BitLen()
-	if rowlen < mr+ln {
-		msg := fmt.Sprintf("Row length=%v to short, "+
-			"#rows:ln=%v, #right:mr=%v", rowlen, ln, mr)
+	columnCount := len(rref[0])
+	if columnCount < rightHandColumns+lines {
+		msg := fmt.Sprintf("Row length = %v to short for matrix with "+
+			"%v lines and %v right hand columns", columnCount, lines, rightHandColumns)
 		return particular, nullSpace, &XorSatSolveError{msg}
 	}
 
 	// size of square system matrix
-	matSize := rowlen - mr
-	// preset particular solution to unknown
-	particular = make([]int, matSize)
-	for i := range particular {
-		particular[i] = -1
-	}
-
+	matSize := columnCount - rightHandColumns
 
 	// Tracking pivot positions
 	isPivot := make([]bool, matSize)
-	pivotToRow := make(map[int]int)
+	pivotToRow := make(map[int]int, lines)
+	pivotRow := make([]int, 0, lines)
 
-
-	// 1. Identify pivot columns
+	// Identify pivot columns
 	currentRow := 0
 	countSol := 0
+	fmt.Println("lines", lines, "columnCount", columnCount, "rightHandColumns", rightHandColumns, "rref", rref)
 	for c := 0; c < matSize; c++ {
-		if currentRow < ln && rref[currentRow].Bit(rowlen -c - 1) == 1 {
+		if currentRow < lines && rref[currentRow][c] == 1 {
 			isFirst := true
 			// verify all other collumns are zero
 			for i := 0; i < c; i++ {
-				if rref[currentRow].Bit(rowlen-i -1) != 0 {
+				if rref[currentRow][i] != 0 {
 					isFirst = false
 					break // no pivot line
 				}
@@ -290,41 +248,40 @@ func (bm *BitMatrix) GeneralSolutionFromRref(mr int) (particular []int, nullSpac
 			if isFirst {
 				isPivot[c] = true
 				pivotToRow[c] = currentRow
-				currentRow++
+				//pivotRow[currentRow] = c
+				pivotRow = append(pivotRow, c)
 				countSol++
 			}
+			currentRow++
 		}
 	}
 
+	if lines != len(pivotToRow) {
+		msg := fmt.Sprintf("Contradiction of equations of echolon form")
+		return particular, nullSpace, &XorSatSolveError{msg}
+	}
 
-//	// Bit vector with value 0 for comparisons
-//	zero := big.NewInt(0)
-//	one := big.NewInt(1)
-//	countSol := 0
-//	lrSplitter := LeftRightSplitter(mr)
-//	for i, r := range *bm {
-//		left, right := lrSplitter(r)
-//		compare := left.Cmp(zero)
-//		// test on contradiction
-//		if compare == 0 {
-//			return []int{}, nullSpace, &XorSatSolveError{"Contradiction of equations of echolon form"}
-//		}
-//		// TODO we only need to check the pivot bit is set and need to ignore the other bits
-//		// test pivot bit set, see
-//		// https://graphics.stanford.edu/~seander/bithacks.html#DetermineIfPowerOf2
-//		// (r > 0) && ((r & (r - 1)) == 0)
-//		if left.Cmp(zero) > 0 {
-//			leftm1 := (big.NewInt(0)).Sub(left, one)
-//			leftam1 := (big.NewInt(0)).And(left, leftm1)
-//			if leftam1.Cmp(zero) == 0 {
-//				pivotCol := rowlen - r.BitLen()
-//				particular[pivotCol] = int(right.Int64()) // no overflow as mr is limited
-//				countSol++
-//				isPivot[pivotCol] = true
-//				pivotToRow[pivotCol] = i
-//			}
-//		}
-//	}
+	// Compute particular solution
+	if rightHandColumns != 0 {
+		// we can compute a particular solution
+		// Preset solution to unknown
+		particular = make([]int, matSize)
+		for i := range particular {
+			particular[i] = -1
+		}
+		fmt.Println("pivot is", isPivot, "toRow", pivotToRow, "row", pivotRow)
+		for i, row := range rref {
+			right := row[matSize:]
+			val := 0
+			for j := range rightHandColumns {
+				val <<= 1
+				if right[j] == 1 {
+					val += 1
+				}
+			}
+			particular[pivotRow[i]] = val
+		}
+	}
 
 	// Create array of collumns of free variables
 	var freeCols []int
@@ -337,18 +294,18 @@ func (bm *BitMatrix) GeneralSolutionFromRref(mr int) (particular []int, nullSpac
 	nullSpaceSize := matSize - countSol
 	if nullSpaceSize == 0 {
 		// trivial kernel (zero vector only), trivial vector space
-		nullSpace = make([][]int, 0, 1)
-		nullSpace = append(nullSpace, make([]int, matSize))
+		nullSpace = make([][]uint8, 0, 1)
+		nullSpace = append(nullSpace, make([]uint8, matSize))
 	} else {
 		// we need to compute the nullSpace
-		nullSpace = make([][]int, 0, nullSpaceSize)
+		nullSpace = make([][]uint8, 0, nullSpaceSize)
 		for _, freeCol := range freeCols {
-			vector := make([]int, matSize)
+			vector := make([]uint8, matSize)
 			vector[freeCol] = 1 // Identity matrix component I_{n-r}
 			for i := range matSize {
 				if isPivot[i] {
 					r := pivotToRow[i]
-					vector[i] = int(rref[r].Bit(rowlen - freeCol - 1))
+					vector[i] = rref[r][freeCol]
 				}
 			}
 			nullSpace = append(nullSpace, vector)
@@ -358,6 +315,7 @@ func (bm *BitMatrix) GeneralSolutionFromRref(mr int) (particular []int, nullSpac
 	return particular, nullSpace, err
 }
 
+/*
 // XorSatSolve return solution of a xor-sat problem given as bm, for mr symbols
 // on right side. Solution vector values are between -1 and 1<<(mr-1).
 // The error Partial solution returned is returned if any variable cannot

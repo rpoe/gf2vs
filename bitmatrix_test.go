@@ -28,6 +28,41 @@ func TestString(t *testing.T) {
 	}
 }
 
+// Common test case for functions used to compute the solution set of a linear system of bit equations
+type LinearSystemTestCase struct {
+	system                BitMatrix
+	rightHandColumns      int
+	rowReducedEcholonForm BitMatrix
+	rank                  int
+	noContradiction       bool
+	solution              []int
+	nullSpace             [][]uint8
+	err                   string
+}
+
+func TestRowReducedEcholonForm(t *testing.T) {
+	for _, c := range linearSystemCases {
+		cinstr := c.system.String()
+		rank, ok := c.system.RowReducedEcholonForm(c.rightHandColumns)
+		sgot := c.system.String()
+		swant := c.rowReducedEcholonForm.String()
+		if sgot != swant || rank != c.rank || ok != c.noContradiction {
+			t.Errorf("\n%v.RowReducedEcholonForm(%v) == %v, %v\n%v\nwant %v, %v\n%v",
+				cinstr, c.rightHandColumns, rank, ok, sgot, c.rank, c.noContradiction, swant)
+		}
+	}
+}
+
+var linearSystemCases = []LinearSystemTestCase{
+	/*
+		{BitMatrix{}, -1, BitMatrix{}, 0, false, []int{}, [][]uint8{},
+			"Negative count of values on right side"},
+			{BitMatrix{}, 0, BitMatrix{}, 0, true},
+			{BitMatrix{}, 0, []int{},
+				"No values on right side"},
+	*/
+}
+
 type RrefTestCase struct {
 	in   BitMatrix
 	mr   int
@@ -49,7 +84,7 @@ func RunTestRowReducedEcholonForm(t *testing.T, cases []RrefTestCase) {
 	}
 }
 
-func TestRowReducedEcholonForm(t *testing.T) {
+func TestRowReducedEcholonFormi_old(t *testing.T) {
 	cases := []RrefTestCase{
 		{BitMatrix{}, 0, BitMatrix{}, 0, true},
 		{BitMatrix{{1}}, 0, BitMatrix{{1}}, 1, true},
@@ -315,10 +350,6 @@ func TestSolutionFromRref(t *testing.T) {
 			{0, 0, 0, 0, 1, 0, 0, 1},
 		}, 3,
 			[]int{2, 4, 4, 2, 1}, ""},
-		// simple test
-		{BitMatrix{{1, 1}}, 1,
-			[]int{1}, "",
-		},
 		// a row is not there
 		{BitMatrix{
 			{1, 0, 0, 1},
@@ -393,31 +424,39 @@ func TestSolutionFromRref(t *testing.T) {
 			[]int{-1, 0, -1, -1},
 			"Incomplete solution returned",
 		},
+		// solution not a power of two
+		{
+			BitMatrix{
+				{1, 0, 0, 1, 0},
+				{0, 1, 0, 0, 0},
+				{0, 0, 1, 1, 1},
+			}, 2,
+			[]int{2, 0, 3},
+			"",
+		},
 	}
 
 	RunTestSolutionFromRref(t, cases)
 }
 
-/*
 type GeneralSolutionTestCase struct {
 	rref       BitMatrix
 	mr         int
 	particular []int
-	nullSpace  [][]int
+	nullSpace  [][]uint8
 	werr       string // expected error
 }
 
 func RunTestGeneralSolutionFromRref(t *testing.T, cases []GeneralSolutionTestCase) {
 	for _, c := range cases {
-		cRrefStr := fmt.Sprintf("%b", c.rref)
+		cRrefStr := c.rref.String()
 		gotParticular, gotNullSpace, err := c.rref.GeneralSolutionFromRref(c.mr)
 		/*
 			fmt.Printf("\n%v.GeneralSolutionFromRref(%v) == \n"+
 				"%v\n%v\n%v\nwant \n%v\n%v\n%v",
 				cRrefStr, c.mr, gotParticular, gotNullSpace, err,
 				c.particular, c.nullSpace, c.werr)
-*/
-/*
+		*/
 		if (len(c.werr) == 0) != (err == nil) ||
 			len(c.werr) != 0 && c.werr != err.Error() ||
 			fmt.Sprint(gotParticular) != fmt.Sprint(c.particular) ||
@@ -432,18 +471,20 @@ func RunTestGeneralSolutionFromRref(t *testing.T, cases []GeneralSolutionTestCas
 
 func TestGeneralSolutionFromRref(t *testing.T) {
 	cases := []GeneralSolutionTestCase{
-		{BitMatrix{}, -1, []int{}, [][]int{},
+		{BitMatrix{}, -1, []int{}, [][]uint8{},
 			"Negative count of values on right side"},
-		{BitMatrix{}, 0, []int{}, [][]int{},
+		{BitMatrix{}, 0, []int{}, [][]uint8{},
 			"Given BitMatrix has no elements"},
-		{BitMatrix{big.NewInt(1)}, 0, []int{0}, [][]int{{0}}, ""},
-		{BitMatrix{big.NewInt(1)}, 1, []int{}, [][]int{},
-			"Row length=1 to short, #rows:ln=1, #right:mr=1"},
-		{BitMatrix{big.NewInt(1)}, 2, []int{}, [][]int{},
-			"Row length=1 to short, #rows:ln=1, #right:mr=2"},
-		{BitMatrix{big.NewInt(3)}, 1, []int{1}, [][]int{{0}}, ""},
+		{BitMatrix{{1}}, 1, []int{}, [][]uint8{},
+			"Row length = 1 to short for matrix with 1 lines and 1 right hand columns"},
+		{BitMatrix{{1}}, 2, []int{}, [][]uint8{},
+			"Row length = 1 to short for matrix with 1 lines and 2 right hand columns"},
+		// no particular solution
+		{BitMatrix{{1}}, 0, []int{}, [][]uint8{{0}}, ""},
+		// no special solution
+		{BitMatrix{{1, 1}}, 1, []int{1}, [][]uint8{{0}}, ""},
 		// example on 2024-06-01 from
-		// https://en.wikipedia.org/w/index.php?title=Boolean_satisfiability_problem&oldid=1219369085
+		// https://en.wikipedia.org/w/index.php?title=Booleansatisfiability_problem&oldid=1219369085
 		// Associated coefficient matrix rref
 		//
 		// a  b  c  d     line
@@ -453,70 +494,74 @@ func TestGeneralSolutionFromRref(t *testing.T) {
 		// 0  0  1  0  0  C
 		// 0  0  0  1  1  D
 		{BitMatrix{
-			big.NewInt(0b1000_0),
-			big.NewInt(0b0100_1),
-			big.NewInt(0b0010_0),
-			big.NewInt(0b0001_1),
+			{1, 0, 0, 0, 0},
+			{0, 1, 0, 0, 1},
+			{0, 0, 1, 0, 0},
+			{0, 0, 0, 1, 1},
 		},
 			1,
-			[]int{0, 1, 0, 1}, [][]int{{0, 0, 0, 0}}, ""},
+			[]int{0, 1, 0, 1},
+			[][]uint8{{0, 0, 0, 0}}, ""},
 		// example Gauss3Bits.txt
-		{BitMatrix{big.NewInt(0x82), big.NewInt(0x44), big.NewInt(0x24),
-			big.NewInt(0x12), big.NewInt(9)}, 3,
-			[]int{2, 4, 4, 2, 1}, [][]int{{0, 0, 0, 0, 0}}, ""},
-		// simple test
 		{BitMatrix{
-			big.NewInt(0b1_1),
-		}, 1,
-			[]int{1}, [][]int{{0}}, "",
-		},
+			{1, 0, 0, 0, 0, 0, 1, 0},
+			{0, 1, 0, 0, 0, 1, 0, 0},
+			{0, 0, 1, 0, 0, 1, 0, 0},
+			{0, 0, 0, 1, 0, 0, 1, 0},
+			{0, 0, 0, 0, 1, 0, 0, 1}},
+			3,
+			[]int{2, 4, 4, 2, 1},
+			[][]uint8{{0, 0, 0, 0, 0}}, ""},
 		// a row is not there
 		{BitMatrix{
-			big.NewInt(0b100_1),
-			big.NewInt(0b001_1),
+			{1, 0, 0, 1},
+			{0, 0, 1, 1},
 		}, 1,
 			[]int{1, -1, 1},
-			[][]int{{0, 1, 0}}, "",
+			[][]uint8{{0, 1, 0}}, "",
 		},
 		// 2 rows missing
 		{BitMatrix{
-			big.NewInt(0b10000_100),
-			big.NewInt(0b00100_010),
-			big.NewInt(0b00010_001),
+			{1, 0, 0, 0, 0, 1, 0, 0},
+			{0, 0, 1, 0, 0, 0, 1, 0},
+			{0, 0, 0, 1, 0, 0, 0, 1},
 		}, 3,
 			[]int{4, -1, 2, 1, -1},
-			[][]int{{0, 1, 0, 0, 0}, {0, 0, 0, 0, 1}}, "",
+			[][]uint8{{0, 1, 0, 0, 0},
+				{0, 0, 0, 0, 1}}, "",
 		},
 		{BitMatrix{
-			big.NewInt(0b100000_100),
-			big.NewInt(0b010000_000),
-			big.NewInt(0b000100_010),
-			big.NewInt(0b000010_001),
+			{1, 0, 0, 0, 0, 0, 1, 0, 0},
+			{0, 1, 0, 0, 0, 0, 0, 0, 0},
+			{0, 0, 0, 1, 0, 0, 0, 1, 0},
+			{0, 0, 0, 0, 1, 0, 0, 0, 1},
 		}, 3,
 			[]int{4, 0, -1, 2, 1, -1},
-			[][]int{{0, 0, 1, 0, 0, 0}, {0, 0, 0, 0, 0, 1}}, "",
+			[][]uint8{{0, 0, 1, 0, 0, 0},
+				{0, 0, 0, 0, 0, 1}}, "",
 		},
 		{BitMatrix{
-			big.NewInt(0b100000_100),
-			big.NewInt(0b010000_001),
-			big.NewInt(0b000100_010),
-			big.NewInt(0b000001_000),
+			{1, 0, 0, 0, 0, 0, 1, 0, 0},
+			{0, 1, 0, 0, 0, 0, 0, 0, 1},
+			{0, 0, 0, 1, 0, 0, 0, 1, 0},
+			{0, 0, 0, 0, 0, 1, 0, 0, 0},
 		}, 3,
 			[]int{4, 1, -1, 2, -1, 0},
-			[][]int{{0, 0, 1, 0, 0, 0}, {0, 0, 0, 0, 1, 0}}, "",
+			[][]uint8{{0, 0, 1, 0, 0, 0},
+				{0, 0, 0, 0, 1, 0}}, "",
 		},
 		{BitMatrix{
-			big.NewInt(0b100000000000000_1000),
-			big.NewInt(0b010000000000000_0100),
-			big.NewInt(0b001000000000000_0010),
-			big.NewInt(0b000100000000000_0100),
-			big.NewInt(0b000000010000000_1000),
-			big.NewInt(0b000000000001000_0010),
-			big.NewInt(0b000000000000100_0001),
-			big.NewInt(0b000000000000010_1000),
+			{1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0},
+			{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0},
+			{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0},
+			{0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0},
+			{0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0},
+			{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0},
+			{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1},
+			{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0},
 		}, 4,
 			[]int{8, 4, 2, 4, -1, -1, -1, 8, -1, -1, -1, 2, 1, 8, -1},
-			[][]int{{0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+			[][]uint8{{0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 				{0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 				{0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0},
 				{0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0},
@@ -528,38 +573,50 @@ func TestGeneralSolutionFromRref(t *testing.T) {
 		// solvable version
 		{
 			BitMatrix{
-				big.NewInt(0b1001),
-				big.NewInt(0b0100),
-				big.NewInt(0b0011),
+				{1, 0, 0, 1},
+				{0, 1, 0, 0},
+				{0, 0, 1, 1},
 			}, 1,
-			[]int{1, 0, 1}, [][]int{{0, 0, 0}}, "",
+			[]int{1, 0, 1}, [][]uint8{{0, 0, 0}}, "",
 		},
 		// original version
 		{
 			BitMatrix{
-				big.NewInt(0b10010),
-				big.NewInt(0b01000),
-				big.NewInt(0b00110),
-				big.NewInt(0b00001),
+				{1, 0, 0, 1, 0},
+				{0, 1, 0, 0, 0},
+				{0, 0, 1, 1, 0},
+				{0, 0, 0, 0, 1},
 			}, 1,
-			[]int{}, [][]int{}, "Contradiction of equations of echolon form",
+			[]int{}, [][]uint8{}, "Contradiction of equations of echolon form",
 		},
-			// multiple solutions
-			{
-				BitMatrix{
-					big.NewInt(0b10010),
-					big.NewInt(0b01000),
-					big.NewInt(0b00111),
-				}, 1,
-				[]int{-1, 0, -1, -1},
-				[][]int{},
-				"",
-			},
+		// multiple solutions
+		{
+			BitMatrix{
+				{1, 0, 0, 1, 0},
+				{0, 1, 0, 0, 0},
+				{0, 0, 1, 1, 1},
+			}, 1,
+			[]int{0, 0, 1, -1},
+			[][]uint8{{1, 0, 1, 1}},
+			"",
+		},
+		// solution not a power of two
+		{
+			BitMatrix{
+				{1, 0, 0, 1, 0},
+				{0, 1, 0, 0, 0},
+				{0, 0, 1, 1, 1},
+			}, 2,
+			[]int{2, 0, 3},
+			[][]uint8{{0, 0, 0}},
+			"",
+		},
 	}
 
 	RunTestGeneralSolutionFromRref(t, cases)
 }
 
+/*
 func RunTestXorSatSolve(t *testing.T, cases []SolutionTestCase) {
 	for _, c := range cases {
 		cinstr := c.in.String()
