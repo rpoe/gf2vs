@@ -1,4 +1,6 @@
-// Ralf Poeppel, 2026
+// Copyright 2024, 2026 Ralf Poeppel. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
 
 package gf2vs
 
@@ -7,7 +9,59 @@ import (
 	"testing"
 )
 
-func TestString(t *testing.T) {
+// bitVectorTestCases common testcase for multiple tests.
+var bitVectorTestCases = []struct {
+	bv  BitVector
+	str string
+	val uint
+	sp  uint
+	vec string
+}{
+	{BitVector{1, 0}, "[1 0]", 2, 4, "0010"},
+	{BitVector{1, 0, 0, 1}, "[1 0 0 1]", 9, 5, "01001"},
+	{BitVector{1, 0, 1, 0, 1, 1}, "[1 0 1 0 1 1]", 43, 6, "101011"},
+}
+
+func TestBitVectorNew(t *testing.T) {
+	for _, c := range bitVectorTestCases {
+		bv := NewBitVector(c.val)
+		str := bv.String()
+		if str != c.str {
+			t.Errorf("NewBitVector(%v) =\n%v, want\n%v", c.val, bv, c.str)
+		}
+	}
+}
+
+func TestBitVectorString(t *testing.T) {
+	for _, c := range bitVectorTestCases {
+		got := c.bv.String()
+		if got != c.str {
+			t.Errorf("%v.String() =\n%v, want\n%v", c.bv, got, c.str)
+		}
+	}
+}
+
+func TestBitVectorVal(t *testing.T) {
+	for _, c := range bitVectorTestCases {
+		got := c.bv.Val()
+		if got != c.val {
+			t.Errorf("%v.Uint() =\n%v, want\n%v", c.bv, got, c.str)
+		}
+	}
+}
+
+func TestBitVectorGF2Vector(t *testing.T) {
+	for _, c := range bitVectorTestCases {
+		sp := NewGF2VectorSpace(c.sp)
+		v := sp.NewGF2Vector(c.val)
+		got := fmt.Sprint(v)
+		if got != c.vec {
+			t.Errorf("%v.GF2Vector(%v) = %v, want %v", c.sp, c.val, got, c.vec)
+		}
+	}
+}
+
+func TestBitMatrixString(t *testing.T) {
 	cases := []struct {
 		bm   BitMatrix
 		want string
@@ -40,62 +94,6 @@ type LinearSystemTestCase struct {
 	werr             string
 }
 
-func TestRowReducedEcholonForm(t *testing.T) {
-	for _, c := range linearSystemCases {
-		cinstr := c.system.String()
-		rank, ok, err := c.system.RowReducedEcholonForm(c.rightHandColumns)
-		sgot := c.system.String()
-		swant := c.rref.String()
-		werr := c.werr
-		if !c.rrefErr {
-			// No error from RowReducedEcholonForm, but from the other functions
-			werr = ""
-		}
-		if (len(werr) == 0) != (err == nil) ||
-			len(werr) != 0 && c.werr != err.Error() ||
-			sgot != swant || rank != c.rank || ok != c.noContradiction {
-			//if sgot != swant || rank != c.rank || ok != c.noContradiction {
-			t.Errorf("\n%v.RowReducedEcholonForm(%v) == %v, %v\n%v\n%v\nwant %v, %v\n%v\n%v",
-				cinstr, c.rightHandColumns, rank, ok, sgot, err,
-				c.rank, c.noContradiction, swant, c.werr)
-		}
-	}
-}
-
-func TestGeneralSolutionFromRref(t *testing.T) {
-	for _, c := range linearSystemCases {
-		cRrefStr := c.rref.String()
-		gotParticular, gotNullSpace, err := c.rref.GeneralSolutionFromRref(c.rightHandColumns)
-		if (len(c.werr) == 0) != (err == nil) ||
-			len(c.werr) != 0 && c.werr != err.Error() ||
-			fmt.Sprint(gotParticular) != fmt.Sprint(c.particular) ||
-			fmt.Sprint(gotNullSpace) != fmt.Sprint(c.nullSpace) {
-			t.Errorf("\n%v.GeneralSolutionFromRref(%v) == \n"+
-				"%v\n%v\n%v\nwant \n%v\n%v\n%v",
-				cRrefStr, c.rightHandColumns, gotParticular, gotNullSpace, err,
-				c.particular, c.nullSpace, c.werr)
-		}
-	}
-}
-
-func TestXorSatSolve(t *testing.T) {
-	for _, c := range linearSystemCases {
-		cinstr := c.system.String()
-		rank, gotParticular, gotNullSpace, err := c.system.XorSatSolve(c.rightHandColumns)
-		if (len(c.werr) == 0) != (err == nil) ||
-			len(c.werr) != 0 && c.werr != err.Error() ||
-			rank != c.rank ||
-			fmt.Sprint(gotParticular) != fmt.Sprint(c.particular) ||
-			fmt.Sprint(gotNullSpace) != fmt.Sprint(c.nullSpace) {
-			t.Errorf("\n%v.XorSatSolve(%v) == %v\n"+
-				"%v\n%v\n%v\nwant %v\n%v\n%v\n%v",
-				cinstr, c.rightHandColumns, rank, gotParticular, gotNullSpace, err,
-				c.rank, c.particular, c.nullSpace, c.werr)
-		}
-	}
-}
-
-// linearSystemCases the test cases for previous tests.
 var linearSystemCases = []LinearSystemTestCase{
 	{BitMatrix{}, -1, BitMatrix{}, 0, false, true, []int{}, [][]uint8{},
 		"given BitMatrix has no elements"},
@@ -453,4 +451,59 @@ var linearSystemCases = []LinearSystemTestCase{
 			{1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}},
 		"incomplete solution returned",
 	},
+}
+
+func TestRowReducedEcholonForm(t *testing.T) {
+	for _, c := range linearSystemCases {
+		cinstr := c.system.String()
+		rank, ok, err := c.system.RowReducedEcholonForm(c.rightHandColumns)
+		sgot := c.system.String()
+		swant := c.rref.String()
+		werr := c.werr
+		if !c.rrefErr {
+			// No error from RowReducedEcholonForm, but from the other functions
+			werr = ""
+		}
+		if (len(werr) == 0) != (err == nil) ||
+			len(werr) != 0 && c.werr != err.Error() ||
+			sgot != swant || rank != c.rank || ok != c.noContradiction {
+			//if sgot != swant || rank != c.rank || ok != c.noContradiction {
+			t.Errorf("\n%v.RowReducedEcholonForm(%v) == %v, %v\n%v\n%v\nwant %v, %v\n%v\n%v",
+				cinstr, c.rightHandColumns, rank, ok, sgot, err,
+				c.rank, c.noContradiction, swant, c.werr)
+		}
+	}
+}
+
+func TestGeneralSolutionFromRref(t *testing.T) {
+	for _, c := range linearSystemCases {
+		cRrefStr := c.rref.String()
+		gotParticular, gotNullSpace, err := c.rref.GeneralSolutionFromRref(c.rightHandColumns)
+		if (len(c.werr) == 0) != (err == nil) ||
+			len(c.werr) != 0 && c.werr != err.Error() ||
+			fmt.Sprint(gotParticular) != fmt.Sprint(c.particular) ||
+			fmt.Sprint(gotNullSpace) != fmt.Sprint(c.nullSpace) {
+			t.Errorf("\n%v.GeneralSolutionFromRref(%v) == \n"+
+				"%v\n%v\n%v\nwant \n%v\n%v\n%v",
+				cRrefStr, c.rightHandColumns, gotParticular, gotNullSpace, err,
+				c.particular, c.nullSpace, c.werr)
+		}
+	}
+}
+
+func TestXorSatSolve(t *testing.T) {
+	for _, c := range linearSystemCases {
+		cinstr := c.system.String()
+		rank, gotParticular, gotNullSpace, err := c.system.XorSatSolve(c.rightHandColumns)
+		if (len(c.werr) == 0) != (err == nil) ||
+			len(c.werr) != 0 && c.werr != err.Error() ||
+			rank != c.rank ||
+			fmt.Sprint(gotParticular) != fmt.Sprint(c.particular) ||
+			fmt.Sprint(gotNullSpace) != fmt.Sprint(c.nullSpace) {
+			t.Errorf("\n%v.XorSatSolve(%v) == %v\n"+
+				"%v\n%v\n%v\nwant %v\n%v\n%v\n%v",
+				cinstr, c.rightHandColumns, rank, gotParticular, gotNullSpace, err,
+				c.rank, c.particular, c.nullSpace, c.werr)
+		}
+	}
 }

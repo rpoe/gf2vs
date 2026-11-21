@@ -261,6 +261,17 @@ func (v *GF2Vector) Val() uint {
 	return v.val
 }
 
+// BitVector returns a bit vector representation
+func (v *GF2Vector) BitVector() (bv *BitVector) {
+	bvs := make(BitVector, v.sp.dim)
+	val := v.val
+	for i := range v.sp.dim {
+		bvs[i] = uint8(val % 2)
+		val >>= 1
+	}
+	return &bvs
+}
+
 // IsZeros return true if all bits are unset.
 func (v *GF2Vector) IsZeros() bool {
 	return v.val == 0
@@ -539,17 +550,18 @@ func binominalCoefficient(n, k uint) uint {
 func combinations[T any](elements []T, k int) [][]T {
 	// prevent reallocations of result and comb, by using final length
 	est := binominalCoefficient(uint(len(elements)), uint(k))
-	result := make([][]T, 0, est)
+	combSet := make([][]T, 0, est)
 	comb := make([]T, 0, k)
 
-	// recursive closure using result and comb
+	// recursive closure using combSet and comb
 	var recursiveCombination func(start int)
 	recursiveCombination = func(start int) {
+		// check for recursion end
 		if len(comb) == k {
-			// append copy of comb to result, comb is modified for each run
+			// append copy of current comb to combSet, comb is valid only for one recursion
 			temp := make([]T, len(comb))
 			copy(temp, comb)
-			result = append(result, temp)
+			combSet = append(combSet, temp)
 			return
 		}
 
@@ -561,5 +573,5 @@ func combinations[T any](elements []T, k int) [][]T {
 	}
 
 	recursiveCombination(0)
-	return result
+	return combSet
 }

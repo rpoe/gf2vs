@@ -1,7 +1,8 @@
-// Ralf Poeppel, 2026
-//
-// This file implements matrices of bits of arbitrary size.
-// TODO BitVector einführen
+// Copyright 2024, 2026 Ralf Poeppel. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+// This file implements vectors and matrices of bits of arbitrary size.
 
 package gf2vs
 
@@ -11,8 +12,58 @@ import (
 	"slices"
 )
 
+// BitVector the type of a bit vector.
+// We use an one-dimensional array of uint8, as we only have values 0 and 1.
+type BitVector []uint8
+
+// NewBitVector return the representation of val as a bit vector.
+func NewBitVector(val uint) *BitVector {
+	bvs := make(BitVector, 0, bits.UintSize)
+	i := 0
+	for val > 0 {
+		bvs = append(bvs, uint8(val%2))
+		val >>= 1
+		i++
+	}
+	bvs = bvs[0:i]
+	slices.Reverse(bvs)
+	return &bvs
+}
+
+// String returns string representation of the vector.
+func (bv *BitVector) String() (str string) {
+	symbols := []string{"0", "1"} // map value tor string, we suppot only values 0 and 1
+	str += "["
+	for i, b := range *bv {
+		if i != 0 {
+			str += " "
+		}
+		str += symbols[b]
+	}
+	str += "]"
+	return
+}
+
+// Val returns the uint representation of bv.
+// If bv cannot be represented in a uint, the function will panic.
+func (bv *BitVector) Val() (val uint) {
+	if len(*bv) > bits.UintSize {
+		panic(fmt.Sprintf("%v cannot be represented in a uint", bv))
+	}
+	for _, b := range *bv {
+		val <<= 1
+		val += uint(b)
+	}
+	return val
+}
+
+// GF2Vector return the representation of a bit vector as vector of the vector space with dim n
+func (bv *BitVector) GF2Vector(s *GF2VectorSpace) *GF2Vector {
+	return s.NewGF2Vector(bv.Val())
+}
+
 // BitMatrix the type of a bit matrix.
-// We use a 2-dimensional array of uint8 as we only have values 0 an 1.
+// We use a 2-dimensional array of uint8, as we only have values 0 an 1.
 type BitMatrix [][]uint8
 
 // String returns string representation of the matrix.
@@ -32,7 +83,7 @@ func (bm *BitMatrix) String() (str string) {
 	return
 }
 
-// LinearSystemError holds the error messages of if the system has no solution.
+// LinearSystemError holds the error messages if the system has no solution.
 type LinearSystemError struct {
 	What string
 }
@@ -62,12 +113,12 @@ func (bm *BitMatrix) systemValuesForRref(rightHandColumns int) (lines, columnCou
 	return
 }
 
-// RowReducedEcholonForm convert a binary Matrix to row reduced echolon form,
+// RowReducedEcholonForm convert a binary matrix to row reduced echolon form,
 // and return the rank of the matrix, for rightHandColumns bits on right side.
-// Zero lines at the end are trimmed not from the matrix.
+// Zero lines at the end are not trimmed from the matrix.
 // If last line has only values on right side we have a contradiction,
 // the corresponding linear system of equations has no solution, ok will be false,
-// rank is last valid line and matrix is not trimmed.
+// rank is last valid line of matrix.
 func (bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int) (rank int, ok bool, err error) {
 	lines, columnCount, err := bm.systemValuesForRref(rightHandColumns)
 	if err != nil {
@@ -141,6 +192,7 @@ func (bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int) (rank int, ok b
 
 // systemValuesforSolution verify we can compute a solution and return the system values or an error.
 func (bm *BitMatrix) systemValuesforSolution(rightHandColumns int) (lines, matSize int, err error) {
+	// the same errors as for row reduced echolon form can occur
 	lines, columnCount, err := bm.systemValuesForRref(rightHandColumns)
 	if err != nil {
 		return
@@ -158,7 +210,7 @@ func (bm *BitMatrix) systemValuesforSolution(rightHandColumns int) (lines, matSi
 	// size of square system matrix
 	matSize = columnCount - rightHandColumns
 
-	// check matrix size, with too many lines the system is overdetermined.
+	// check matrix size
 	if matSize < rightHandColumns {
 		msg := fmt.Sprintf("system has %v variables, not sufficient for %v right hand values",
 			matSize, rightHandColumns)
@@ -180,13 +232,13 @@ func (bm *BitMatrix) systemValuesforSolution(rightHandColumns int) (lines, matSi
 // The result is a vetor of the particular solution and an array of the vectors
 // of the homogenous solution. This is the base of the null space of the linear
 // mapping. The vector of the particular solution has a value between
-// -1 and 2**rightHandColumns-1 for each variable. The value is -1 is returned
+// -1 and 2**rightHandColumns-1 for each variable. The value of -1 is returned
 // for unknown variables. These are the free variables of the homogenous solution.
-// In this case the error "incomplete solution" is returned.
+// In this case the error "incomplete solution" is returned too.
 // If a line has only on the right hand side values other than zero, the
 // error is set to "contradiction of equations of echolon form".
 // Maximum value of rightHandColumns supported is bits.UintSize - 1
-// Other errors are set on invalid input.
+// Other errors are set on invalid input, see func systemValuesForSolution.
 func (bm *BitMatrix) GeneralSolutionFromRref(rightHandColumns int) (particular []int, nullSpace [][]uint8, err error) {
 	lines, matSize, err := bm.systemValuesforSolution(rightHandColumns)
 	if err != nil {
@@ -232,6 +284,7 @@ func (bm *BitMatrix) GeneralSolutionFromRref(rightHandColumns int) (particular [
 	for i := range particular {
 		particular[i] = -1
 	}
+	// for a particular solution we need rightHandColumns
 	if rightHandColumns != 0 {
 		for i, row := range *bm {
 			right := row[matSize:]
@@ -273,19 +326,20 @@ func (bm *BitMatrix) GeneralSolutionFromRref(rightHandColumns int) (particular [
 		}
 	}
 
+	// error if not a solution of all variables
 	if countSol != matSize {
 		err = &LinearSystemError{"incomplete solution returned"}
 	}
 	return particular, nullSpace, err
 }
 
-// XorSatSolve return solution of a linear system of equations, a xor-sat problem given as bm,
-// with rightHandColumns symbols on right side.
+// XorSatSolve return solution of a linear system of equations, a xor-sat problem given
+// as a bit matrix with rightHandColumns symbols on right side.
 // Solution vector values are between -1 and 1<<(rightHandColumns-1).
-// The error Partial solution returned is returned if any variable cannot
-// computed, value is -1. The rank is returned too.
-// If there are contradicting equations, error is set to "Contradiction of equations of BitMatrix".
+// The error Partial solution returned is returned if any variable is not
+// computed. Its value is -1. The rank is returned too.
 // If not all variables are determined, error is set to "Incomplete solution returned".
+// If there are contradicting equations, error is set to "Contradiction of equations of BitMatrix".
 func (bm *BitMatrix) XorSatSolve(rightHandColumns int) (int, []int, [][]uint8, error) {
 	rank, _, err := bm.RowReducedEcholonForm(rightHandColumns)
 	if err != nil {
