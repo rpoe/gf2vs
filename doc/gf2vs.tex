@@ -78,7 +78,7 @@
 
 \title{Vector space of bit vectors}
 \author{Ralf Poeppel \\ \url{mailto:ralf@poeppel-familie.de}}
-\date{2026-10-21}
+\date{2026-11-22}
 
 \begin{document}
 
@@ -338,7 +338,19 @@ D. E. Knuth \cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them.
 \end{flalign}
 
 \begin{implementation}
-Bit vectors of a vector space are of \texttt{type GF2Vector struct} in \texttt{gf2vs.go}.
+Bit vectors of a vector space are of \texttt{type GF2Vector struct} in \texttt{gf2vs.go}. An array representation is the
+\texttt{type BitVector []uint8} in \texttt{bitmatrix.go}. In addition the representation of a bit vector as a uint is used.
+The three versions differ in the size of the supported bit vectors .
+The result of operations involving bit vectors depends on the size $dim$ of the vector space.
+For a given processor, the possible values depend on the size of the machine word $\mathsf{w}$.
+In \texttt{Go} this value is available at runtime in the
+variable $\mathsf{w} = \texttt{math.UintSize}$. This is mostly $32$ or $64$. The sources uses this value for range checking.
+\begin{description}
+\item[\texttt{GF2Vector}] 
+Supported values are $0 < dim < \mathsf{w}$.
+\item[\texttt{uint}] Fixed size vector. Dimension of the vector space is $dim = \mathsf{w}$.
+\item[\texttt{BitVector}] Arbitrary vector space with $0 < dim < 2^{\mathsf{w}}$.
+\end{description}
 \end{implementation}
 
 \subsection{Vector Space}
@@ -466,16 +478,20 @@ gives the powers of 2.
 \varphi^{-1}(e_i) \in \{1, 2, 4, \dots\}.
 \end{equation}
 \end{remark}
+\begin{implementation}
 In the programming language Go, as in most programming languages these mapping is
 used when parsing integer strings and formatting integers.
-Internally integers are stored as bit vectors compatible with the hardware word size of the target
+Internally integers are stored as bit vectors compatible with the hardware word size $\mathsf{w}$ of the target
 computer for the programming language. This limits on most hardware architectures the maximum vector size to a power of 2
 of the vectors used to represent integers.
-The Go package~\texttt{gf2vs} supports vector spaces of arbitrary length, up to $n = 64$.
+The Go package~\texttt{gf2vs} supports vector spaces of arbitrary length, up to $n = 2^{\mathsf{w}}$.
+Conversion from the integral type \texttt{uint} is by the functions \texttt{NewGF2Vector} and \texttt{NewBitVector}.
+The reverse connversion is by the polymorphic function \texttt{Val}.
 The operations on unsigned integer in programming languages are numerical operations $+, -, \cdot,$ as defined for $\BN$
 and bitvector operations. In \texttt{Go} these are NOT: $\verb|^|$, OR: $\|$, XOR: \verb|^|, AND: $\&$.
+\end{implementation}
 
-\begin{definition}[Indicator function] The indicator function $\chi$ is used to determine if a given vector is a unit vector.
+\begin{definition}[Indicator function] With the indicator function $\chi$ we determine if a given vector $x$ is a unit vector.
 \begin{equation}
 	\begin{array}{l}
 	\chi : \BF_2^n \to \BB, \\
@@ -489,7 +505,7 @@ and bitvector operations. In \texttt{Go} these are NOT: $\verb|^|$, OR: $\|$, XO
 	\label{indicator}
 \end{equation}
 In the programming language \texttt{Go}, the value \texttt{v} of the indicator function for a variable
-\texttt{u} of type \texttt{uint} can be elegantly calculated using the equation
+\texttt{c} of type \texttt{uint} can be elegantly calculated using the equation
 \begin{equation}
 	\verb|(c > 0) && (c&(c-1)) == 0|
 	\label{powerOf2}
@@ -774,7 +790,7 @@ This is function \texttt{ScalarProduct(a, b *GF2Vector)~int} in \texttt{gf2vs.go
 The vector space $\BF_2^n$ is a set consisting of $2^n$ vectors. Here we take a closer look at subsets of the
 vector space.
 \begin{implementation}
-Subsets are implemented as \texttt{type GF2VectorSet []*GF2Vector} in \texttt{gf22vs.go}.
+Subsets are implemented as \texttt{type GF2VectorSet []*GF2Vector} in \texttt{gf2vs.go}.
 \end{implementation}
 
 \subsection{Set Operations}
@@ -864,10 +880,10 @@ the operations addition and multiplication with the $1$ as identity element.
 
 \begin{theorem} The vectors $e_i$ are linear independent. \end{theorem}
 
-\begin{proof} For every finite subset $\{e_1, \dots, e_m\} \subseteq \BE, m \le n$, if the sum $\sum_{j = 1}^m a_j e_j = 0$
+\begin{proof} For every finite subset $S = \{e_1, \dots, e_m\} \subseteq \BE, m \le n$, if the sum $\sum_{j = 1}^m a_j e_j = 0$
 for some arbitrary $a_j \in \BF_2$, then $a_1 = \dots = a_m = 0$.
 
-Thus the subset $\BE$ spans $\BF_2^n$. In this vector space it is one spanning set,
+Thus the subset $S$ spans $\BF_2^n$. In this vector space it is one spanning set,
 and the decomposition of a vector $v$ into a linear combination
 of unit vectors $e_i$ is unique. \end{proof}
 
@@ -901,8 +917,8 @@ As per equation (\ref{orthognality}) the $e_i$ are pair-wise orthogonal and as p
 
 \begin{definition}[Dimension]
 The dimension of a finite-dimensional vector space is the length of any basis of the vector space.
-The dimension of a finite-dimensional vector space $\BF_2^n$ is denoted by $\dim \BF_2^n$ see \cite[Definition 2.35]{Axler2024}.
-Here we have $\dim \BF_2^n = n$.
+The dimension of a finite-dimensional vector space $\BF_2^n$ is denoted by $dim \BF_2^n$ see \cite[Definition 2.35]{Axler2024}.
+Here we have $dim \BF_2^n = n$.
 \end{definition}
 
 \begin{definition}[Unit Hypercube] The unit hypercube $H$ \cite{Walser2014} is the hypercube with edges of length $1$
@@ -951,7 +967,7 @@ and use this diagonal vector $d$ for determining the minimal canonical basis $\B
 \end{algorithm}
 \begin{implementation}
 In \texttt{gf2vs.go} we use the diagonal vector for storing the basis of any vector space. The function
-\texttt{set.GF2Diagonal() *GF2Vector} returns the diagonal vector amd the function
+\texttt{set.GF2Diagonal() *GF2Vector} returns the diagonal vector and the function
 \texttt{set.GF2VectorSpaceBase() GF2VectorSet} returns the basis of any vector space.
 \end{implementation}
 
@@ -968,11 +984,11 @@ $U$ satisfies the three conditions \cite[Theorem 1.34]{Axler2024}.
 \end{enumerate}
 \end{definition}
 \begin{implementation}
-Subspaces are implemented as \texttt{type GF2VectorSubspace struct} in \texttt{gf22vs.go}. We consider subspaces a type of its own and not a subtype of
-vector space. A subspace {\em has a} parent vector space, but {\em is not a} vector space.
+Subspaces are implemented as \texttt{type GF2VectorSubspace struct} in \texttt{gf2vs.go}. We consider subspaces a type of its own and not a subtype of
+vector space. A subspace {\em has a} parent vector space, but {\em is not a sub class} vector space.
 A vector subspace is implementing polymorphic the same functions as a vector space.
 \end{implementation}
-\begin{theorem} Every subset of $\BE \subset \BF_2^n$ spans a subspace.
+\begin{theorem} Every subset $M \subseteq \BE \subset \BF_2^n$ spans a subspace.
 \end{theorem}
 \begin{proof}
 We proof the three conditions of a subspace:
@@ -1001,7 +1017,7 @@ v & := & u + w \\
 \end{eqnarray}
 The value $c_j := (a_j + b_j)$ is in $\BF_2$ see equation (\ref{def:opaddition}), hence we have $v = \sum_{j=1}^m c_j e_j \in U$.
 \item closed under scalar multiplication $\lambda \in \BF, u \in U \Rightarrow \lambda u \in U$. \\
-Let $u \in U$ be a vector of the subspace and $\lambda \in \BF_2$ be a value amd $v = \lambda u$. We have:
+Let $u \in U$ be a vector of the subspace and $\lambda \in \BF_2$ be a value and $v = \lambda u$. We have:
 \begin{eqnarray}
 v & = & \lambda u \\
  & = & \lambda \sum_{j=1}^m a_j e_j \\
@@ -1114,7 +1130,7 @@ and $\rho(\BE_W) = d_W$.
 Then the following equivalences hold.
 \begin{alignat}{2}
 U \oplus W & = \BF_2^n, \\
-\dim U + \dim W & =  \dim \BE \ & =  n, \\
+dim U + dim W & =  dim \BE \ & =  n, \\
 d_U + d_W & =  d_{\BE} &  =  \1, \\
 <d_U, d_W> & = 0, \\
 W = U^\perp.
@@ -1187,8 +1203,8 @@ A system of linear equations with variables and right side $v_j, d_k \in\BF_2$ i
 \cite{wikipedia_en_2026_XOR-SAT}. We use the name XOR-SAT for equation (\ref{eq:systemequations})
 too.
 \end{definition}
-\begin{definition}[Collumn Vector of Bit Vectors]
-A collumn vector $v$ of bit vectors is a list of vector $(v_1, \dots, v_m), v_j \in \BF_2^n$ vertically arranged
+\begin{definition}[Column Vector of Bit Vectors]
+A column vector $v$ of bit vectors is a list of vector $(v_1, \dots, v_m), v_j \in \BF_2^n$ vertically arranged
 \begin{equation}
 v =
 \begin{pmatrix}
@@ -1198,12 +1214,12 @@ v_2 \\
 v_m
 \end{pmatrix}
 \end{equation}
-We can identify in the system of lineare equations (\ref{eq:systemequations}) two collumn vectors
+We can identify in the system of lineare equations (\ref{eq:systemequations}) two column vectors
 $v = (v_j), d = (d_i)$ where $v_j, d_i \in \BF_2^n$.
 \end{definition}
 \begin{definition}[Coefficient Matrix]
 A coefficient matrix $A$ of a system of linear equations is an rectangular array
-of elements of $\BF_2$ with $l$ rows and $m$ collumns.
+of elements of $\BF_2$ with $l$ rows and $m$ columns.
 \begin{equation}
 A = (a_{k,j}) = \begin{pmatrix}
 a_{1,1} & a_{1,2} & \cdots & a_{1,m} \\
@@ -1235,7 +1251,7 @@ The \texttt{type BitMatrix []*big.Int} and all its associated functions are loca
 \begin{definition}[Right Hand Matrix]
 Each element $d_k$ of $d$ can be written as linear combination of unit vectors and the elements
 $d_{k,i} = d_{k,n} e_n + \cdots + d_{k, 1} e_1$.
-The right hand matrix $d$ is the matrix of the coeffizients, where the columns are arranged in
+The right hand matrix $d$ is the matrix of the coefficients, where the columns are arranged in
 reverse order
 \begin{equation}
 d = \begin{pmatrix}
@@ -1314,7 +1330,7 @@ upwards. \cite[50]{hefferon2020linear}.
 \end{algorithm}
 \begin{implementation}
 The function~\texttt{bm.RowReducedEcholonForm(mr int) (rank int, ok bool)} of \texttt{bitmatrix.go} computes the
-row reduced echolon form of bitmatrix \texttt{bm} having a right-hand side matrix $d$ with \texttt{mr}~collumns.
+row reduced echolon form of bitmatrix \texttt{bm} having a right-hand side matrix $d$ with \texttt{mr}~columns.
 It returns the rank of the matrix and \texttt{ok = true} if there is no contradictory equation detected.
 \end{implementation}
 
