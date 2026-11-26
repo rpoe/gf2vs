@@ -129,7 +129,7 @@ func (bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int) (rank int, ok b
 	pivotRow := 0
 	pivotColumn := 0
 	for row := range lines {
-		// search pivot row
+		// search pivot row, next row with a 1 on the left, start with current row
 		pivotRow = row
 		pivotFound := false
 		for j := pivotColumn; j < columnCount; j++ {
@@ -154,7 +154,7 @@ func (bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int) (rank int, ok b
 
 		// was a pivot found
 		if !pivotFound {
-			// no pivot pivotFound, remaining rows are zero rows
+			// no pivot found, remaining rows are zero rows
 			// rank equals pivotRow, we are done
 			(*bm) = (*bm)[:pivotRow]
 			return pivotRow, true, nil
