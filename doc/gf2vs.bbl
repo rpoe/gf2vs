@@ -560,6 +560,60 @@
       \verb https://broman.dev/download/Linear%20Algebra%20and%20its%20Applications%205th%20Edition.pdf
       \endverb
     \endentry
+    \entry{Leon2020}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=ed8f5bdb2eccf7f63b7a1dddf9799e5f}{%
+           family={Leon},
+           familyi={L\bibinitperiod},
+           given={Steven\bibnamedelima J},
+           giveni={S\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=315409f35ed658ddd4548a514a3c62cc}{%
+           family={Pillis},
+           familyi={P\bibinitperiod},
+           given={Lisette},
+           giveni={L\bibinitperiod},
+           prefix={de},
+           prefixi={d\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {en}%
+      }
+      \list{location}{1}{%
+        {London, England}%
+      }
+      \list{publisher}{1}{%
+        {Pearson Education}%
+      }
+      \strng{namehash}{2c4bc1fea92e1dedb3e83a947858c93c}
+      \strng{fullhash}{2c4bc1fea92e1dedb3e83a947858c93c}
+      \strng{fullhashraw}{2c4bc1fea92e1dedb3e83a947858c93c}
+      \strng{bibnamehash}{2c4bc1fea92e1dedb3e83a947858c93c}
+      \strng{authorbibnamehash}{2c4bc1fea92e1dedb3e83a947858c93c}
+      \strng{authornamehash}{2c4bc1fea92e1dedb3e83a947858c93c}
+      \strng{authorfullhash}{2c4bc1fea92e1dedb3e83a947858c93c}
+      \strng{authorfullhashraw}{2c4bc1fea92e1dedb3e83a947858c93c}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{10}
+      \field{month}{11}
+      \field{title}{Linear algebra with applications, global edition}
+      \field{urlday}{20}
+      \field{urlmonth}{10}
+      \field{urlyear}{2025}
+      \field{year}{2020}
+      \field{urldateera}{ce}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/Leon_Linear Algebra with Applications Tenth Edition.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb https://ia600803.us.archive.org/25/items/linear-algebra-book-collection/Linear Algebra with Applications Tenth Edition.pdf
+      \endverb
+      \verb{url}
+      \verb https://ia600803.us.archive.org/25/items/linear-algebra-book-collection/Linear%20Algebra%20with%20Applications%20Tenth%20Edition.pdf
+      \endverb
+    \endentry
     \entry{Lidl2000}{book}{}{}
       \name{author}{2}{}{%
         {{hash=e03a7c46e80c4176a35e401e9724d09c}{%

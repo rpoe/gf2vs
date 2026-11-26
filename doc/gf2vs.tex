@@ -1308,6 +1308,9 @@ A matrix or linear system is in row reduced echelon form if, in addition
 to being in echelon form, each leading entry is a 1 and is the only nonzero entry
 in its column \cite[51]{hefferon2020linear}.
 \end{definition}
+\begin{definition}[Pivot]
+We name the leading variable of a row of a system of linear equations pivot or pivot element \cite{Leon2020}.
+\end{definition}
 \begin{theorem}[Gauss’s Method]
 If a linear system of equations is changed to another by one of these operations
 \begin{enumerate}
@@ -1338,40 +1341,48 @@ not any error of the input values is detected.
 
 \subsection{Solution Set}
 
-We can comoute the solution set from the linear equations equivalent to the matrix in row reduced echolon form.
+\begin{definition}[Null Space] Let A be a $m \times n$ matrix. Let $L$ denote the set of all solutions to the homogeneous
+system $A x = \0 $ \cite[p. I37]{Leon2020}. Thus, $N = \{ x \in \BF_2^n | A x = \0 \}$. The set of all solutions of
+the homogenous system $A x = \0$ forms a subspace of $\BF_2^n$. This subspace $N$ is called the null space of $A$.
+Written as set $N = \{n_1, \dots n_l\}$ where $l$ is the dimension of the null space.
+\end{definition}
+
+We can compute the solution set $S$ from the linear equations equivalent to the matrix $A$ in row reduced echolon form.
 There are four cases of linear equations to consider when computing the solution set.
 \begin{description}
 \item[Overdetermined]
-There are more equations than variables. No solution.
+There are more equations than variables. No solution $S = \{ \}$.
 \item[Contradiction]
-The linear system of equations contains a contradictory equation of form: $0 = d_k$. No solution.
+The linear system of equations contains a contradictory equation of form: $0 = d_k$. No solution $S = \{ \}$. 
 \item[One unique solution]
 The Gauss-Jordan reduction has converted the system of equations to row reduced echolon form, and
 the matrix on the left hand is in diagonal form. Each line has the form
 \begin{equation}
 0 \cdot v_1 + \cdots + 0 \cdot v_{k, j-1} + 1 \cdot v_{k,j} + 0 \cdot v_{k, j+1} + \cdots + 0 \cdot v_{k,m} = d_k,
 \end{equation}
-So there is only one coefficient $a_{k,j}$ with value $1$ on the left-hand side.
-Here we get a solution value for $v_{k,j} = d_k$ and the solution set has only one element.
+So there is only one coefficient $a_{k,j}$, the pivot, with value $1$ on the left-hand side.
+Here we get a solution value for $v_{j} = d_k$ and the solution set has only one element.
 The rank of the matrix $A$ equals its size $n$. The solution is named partial solution
-\cite{Deisenroth2020_mml}.
+\cite{Deisenroth2020_mml} 
+\begin{equation}
+S = \{(v_j) | A v = d \}.
+\end{equation}
 \item[Multiple solutions]
 There is at least one equation with more then one coefficient $a_{i,j} = 1$ on the left hand side.
 \begin{equation}
 0 \cdot v_1 + \cdots + 0 \cdot v_{k, j-1} + 1 \cdot v_{k,j} + \cdots +
 1 \cdot v_{k, j+1} + \cdots + 0 \cdot v_{k,m} = d_k.
 \end{equation}
-We name the left most element of the equation pivot.
 The rank of the matrix is smaller as the matrix size.
-The solution set consists of the particular solution and the homogenuos solution..
+The solution set consists of the particular solution and the homogenuos solution.
+Every solution $s$ has the form $s = v + w$, with $w \in \spn( N )$. With parameters $\lambda_i \in \BF_2$ the
+solution set is:
+\begin{equation}
+S = \{v + \sum_{i=1}^l \lambda_i n_i\}, \quad i = 1, \dots, dim(N), \quad \lambda_i \in \BF_2, \quad n_i \in N \subset \BF_2^n.
+\end{equation}
 \end{description}
 
-A linear system with no solution has a solution set that is empty.
-A linear system with a unique solution has a solution set with one element.
-A linear system with multiple solutions has a solution set with multiple elements.
-The elements are the particular solution, one vector and the homogenous solution, multiple
-vectors with a factor. The factors are free parameters of the solution.
-The vectors of the homogenous solution span a subspace, called nullspace.
+\TODO
 
 \begin{algorithm}[XOR-SAT Solution Set]
 A matrix $bm$ in row reduced echolon form with known count $mr$ of
