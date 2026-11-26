@@ -1341,41 +1341,55 @@ not any error of the input values is detected.
 We can comoute the solution set from the linear equations equivalent to the matrix in row reduced echolon form.
 There are four cases of linear equations to consider when computing the solution set.
 \begin{description}
-\item[No solution] \ \\
-\begin{description}
 \item[Overdetermined]
-There are more equations than variables.
+There are more equations than variables. No solution.
 \item[Contradiction]
-The linear system of equations contains a contradictory equation of form: $0 = d_k$.
-\end{description}
-\item[One solution]
-The Gauss-Jordan reduction has converted the system of equations to equations of the form
+The linear system of equations contains a contradictory equation of form: $0 = d_k$. No solution.
+\item[One unique solution]
+The Gauss-Jordan reduction has converted the system of equations to row reduced echolon form, and
+the matrix on the left hand is in diagonal form. Each line has the form
 \begin{equation}
 0 \cdot v_1 + \cdots + 0 \cdot v_{k, j-1} + 1 \cdot v_{k,j} + 0 \cdot v_{k, j+1} + \cdots + 0 \cdot v_{k,m} = d_k,
 \end{equation}
 So there is only one coefficient $a_{k,j}$ with value $1$ on the left-hand side.
 Here we get a solution value for $v_{k,j} = d_k$ and the solution set has only one element.
-The rank of the matrix $A$ equals its size $n$. The solution is name partial solution \cite{Deisenroth2020_mml}.
+The rank of the matrix $A$ equals its size $n$. The solution is named partial solution
+\cite{Deisenroth2020_mml}.
 \item[Multiple solutions]
 There is at least one equation with more then one coefficient $a_{i,j} = 1$ on the left hand side.
 \begin{equation}
 0 \cdot v_1 + \cdots + 0 \cdot v_{k, j-1} + 1 \cdot v_{k,j} + \cdots +
 1 \cdot v_{k, j+1} + \cdots + 0 \cdot v_{k,m} = d_k.
 \end{equation}
+We name the left most element of the equation pivot.
 The rank of the matrix is smaller as the matrix size.
 The solution set consists of the particular solution and the homogenuos solution..
 \end{description}
 
-
+A linear system with no solution has a solution set that is empty.
 A linear system with a unique solution has a solution set with one element.
-A linear system with no solution has a solution set that is empty. In these cases
-the solution set is easy to describe. Solution sets are a challenge to describe only
-when they contain many elements.
-
+A linear system with multiple solutions has a solution set with multiple elements.
+The elements are the particular solution, one vector and the homogenous solution, multiple
+vectors with a factor. The factors are free parameters of the solution.
+The vectors of the homogenous solution span a subspace, called nullspace.
 
 \begin{algorithm}[XOR-SAT Solution Set]
-A matrix $bm$ in row reduced echolon form with known count $mr$ of columns of the right-hand side, can be used to determine the
+A matrix $bm$ in row reduced echolon form with known count $mr$ of
+columns of the right-hand side, can be used to determine the
 solution of a linear system of equations.
+\begin{enumerate}
+\item If the matrix has a solution and the rank equals the size of
+the matrix the vector of the right
+hand side is the partial solution.
+\item Otherwise the partial solution is the vector of the values of the right hand side, of the
+pivot rows. The other values are zero.
+The homogenous solution is computed using the so calles "Minus-1-Trick" see
+\cite[p. ??]{Deisenroth2020_mml}. 
+For each non pivot collumn we have a vector $v_i$
+in the nullsspace. The values of $v_i$ are values of the corresponding column $j$ of the matrix in
+the row reduced echolon form. The $j$th element of the vector is 1 and all 
+remaining other values are 0.
+\end{enumerate}
 \end{algorithm}
 
 
