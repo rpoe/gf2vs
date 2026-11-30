@@ -29,6 +29,8 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{2ex}
 
+\setcounter{MaxMatrixCols}{27} % for pmatrix
+
 \renewcommand{\arraystretch}{1.2} % vertical stretch of arrays
 
 \newcommand{\BA}{\mathbb{A}}
@@ -467,8 +469,7 @@ The inverse mapping $\varphi^{-1}$ is
 b = \varphi^{-1}(y) = \left(\sum_{i=1}^n |y| \cdot 2 ^{i-1}\right),
 \label{integer}
 \end{equation}
-Here the addition of $\BN$ is used.\footnote{We use $\sum$ for addition of natural numbers, and
-$(\sum) \bmod 2$ for addition of binary numbers and bit vectors.}
+Here the addition of $\BN$ is used.
 \end{description}
 \end{definition}
 \begin{remark}
@@ -1294,6 +1295,7 @@ d_{m,n} & \cdots & d_{m,1} \\
 \end{array}
 \right)
 \text{ where } a_{k,j}, d_{k,i} \in \BF_2.
+\label{def:augmentedmatrix}
 \end{equation}
 \end{definition}
 \begin{definition}[Echelon Form]
@@ -1310,6 +1312,9 @@ in its column \cite[51]{hefferon2020linear}.
 \end{definition}
 \begin{definition}[Pivot]
 We name the leading variable of a row of a system of linear equations pivot or pivot element \cite{Leon2020}.
+\end{definition}
+\begin{definition}[Rank]
+The rank $rk$ of a system of linear equations is the maximum number of linearly independent rows.
 \end{definition}
 \begin{theorem}[Gauss’s Method]
 If a linear system of equations is changed to another by one of these operations
@@ -1329,6 +1334,8 @@ As the elements of our matrix are in $\BF_2$
 all row leading entries are $1$. In a second step we eliminate all other
 non zero entries in each column by combining 
 upwards. \cite[50]{hefferon2020linear}.
+Finally we count the remaining number of rows. This is the rank $rk(B)$ of the matrix, the maximum number of linearly
+independent rows.
 \end{algorithm}
 \begin{implementation}
 The function~\texttt{(bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int) (rank int, ok bool, err error)}
@@ -1341,10 +1348,11 @@ not any error of the input values is detected.
 
 \subsection{Solution Set}
 
-\begin{definition}[Null Space] Let A be a $m \times n$ matrix. Let $L$ denote the set of all solutions to the homogeneous
-system $A x = \0 $ \cite[p. I37]{Leon2020}. Thus, $N = \{ x \in \BF_2^n | A x = \0 \}$. The set of all solutions of
-the homogenous system $A x = \0$ forms a subspace of $\BF_2^n$. This subspace $N$ is called the null space of $A$.
-Written as set $N = \{n_1, \dots n_l\}$ where $l$ is the dimension of the null space.
+\begin{definition}[Null Space] The null space or kernel $R$ of a matrix is the solution of the homogeous system.
+Let $A$ be a $m \times n$ matrix. Let $S$ denote the set of all solutions to the homogeneous
+system $A x = \0 $ \cite[p. I37]{Leon2020}. Thus, $R = \{ x \in \BF_2^n | A x = \0 \}$. The set of all solutions of
+the homogenous system $A x = \0$ forms a subspace of $\BF_2^n$. This subspace $R$ is called the null space of $A$.
+Written as set $R = \{r_1, \dots r_l\}$ where $l  = dim (R) = n - rk(A)$ is the dimension of the null space.
 \end{definition}
 
 We can compute the solution set $S$ from the linear equations equivalent to the matrix $A$ in row reduced echolon form.
@@ -1353,7 +1361,7 @@ There are four cases of linear equations to consider when computing the solution
 \item[Overdetermined]
 There are more equations than variables. No solution $S = \{ \}$.
 \item[Contradiction]
-The linear system of equations contains a contradictory equation of form: $0 = d_k$. No solution $S = \{ \}$. 
+The system of equations contains a contradictory equation of form: $0 = d_k$. No solution $S = \{ \}$. 
 \item[One unique solution]
 The Gauss-Jordan reduction has converted the system of equations to row reduced echolon form, and
 the matrix on the left hand is in diagonal form. Each line has the form
@@ -1375,44 +1383,65 @@ There is at least one equation with more then one coefficient $a_{i,j} = 1$ on t
 \end{equation}
 The rank of the matrix is smaller as the matrix size.
 The solution set consists of the particular solution and the homogenuos solution.
-Every solution $s$ has the form $s = v + w$, with $w \in \spn( N )$. With parameters $\lambda_i \in \BF_2$ the
+Every solution $s$ has the form $s = v + w$, with $w \in \spn( R )$. With parameters $\lambda_i \in \BF_2$ the
 solution set is:
 \begin{equation}
-S = \{v + \sum_{i=1}^l \lambda_i n_i\}, \quad i = 1, \dots, dim(N), \quad \lambda_i \in \BF_2, \quad n_i \in N \subset \BF_2^n.
+S = \{v + \sum_{i=1}^l \lambda_i r_i\}, \quad i = 1, \dots, dim(R), \quad \lambda_i \in \BF_2, \quad r_i \in R \subset \BF_2^n.
 \end{equation}
 \end{description}
 
-\TODO
-
 \begin{algorithm}[XOR-SAT Solution Set]
-A matrix $bm$ in row reduced echolon form with known count $mr$ of
+An augmented matrix $B$ in row reduced echolon form with count $h \le n$ of
 columns of the right-hand side, can be used to determine the
-solution of a linear system of equations.
+solution of a linear system of equations. Here $h$ is the dimension of the solution vector space. 
 \begin{enumerate}
 \item If the matrix has a solution and the rank equals the size of
-the matrix the vector of the right
+the matrix the vector of vectors on the right
 hand side is the partial solution.
 \item Otherwise the partial solution is the vector of the values of the right hand side, of the
 pivot rows. The other values are zero.
-The homogenous solution is computed using the so calles "Minus-1-Trick" see
-\cite[p. ??]{Deisenroth2020_mml}. 
-For each non pivot collumn we have a vector $v_i$
-in the nullsspace. The values of $v_i$ are values of the corresponding column $j$ of the matrix in
-the row reduced echolon form. The $j$th element of the vector is 1 and all 
-remaining other values are 0.
+The homogenous solution is computed using an adopted version of the so called "Minus-1-Trick" see
+\cite[p. 32]{Deisenroth2020_mml} \cite{jaenich2008}. 
+We start with a matrix $B$ in row reduced echolon form without zero rows
+as in equation (\ref{def:augmentedmatrix})
+\begin{equation}
+B = \begin{pmatrix}
+   1   &    *   & \cdots &    *   &    0   &    *   & \cdots &   *    &    0   & * & \cdots & * \\
+   0   &    0   & \cdots &    0   &    1   &    *   & \cdots &   *    & \vdots & \vdots & & \vdots \\
+\vdots & \vdots &        & \vdots &    0   & \vdots &        & \vdots & \vdots & \vdots & & \vdots \\ 
+\vdots & \vdots &        & \vdots & \vdots & \vdots &        & \vdots &    0   & \vdots & & \vdots \\ 
+   0   &    0   & \cdots &    0   &    0   &    0   & \cdots &   0    &    1   & * & \cdots & *
+\end{pmatrix},
+\end{equation}
+where * is either $0$ or $1$. The columns $j_1, \dots, j_l$ with the pivots are the standard unit vectors 
+$e_1, \dots, e_l \in \BE$. We extend this matrix to an $n \times n$ matrix $\tilde{B}$ by adding $n - l$ rows 
+of the form $\begin{pmatrix}0 & \cdots & 0 & 1 & 0 & \cdots & 0\end{pmatrix}$
+so that the diagonal of the augmented matrix contains only $1$. The the columns added to $\tilde{B}$ are 
+solutions of the homogenous system of equations $B x = \0$. The columns form the null space.
 \end{enumerate}
 \end{algorithm}
+\begin{implementation}
+The function~\texttt{(bm *BitMatrix) GeneralSolutionFromRref(rhColumns int)} 
+\texttt{([]int, [][]uint8, error)} 
+of \texttt{bitmatrix.go} computes the
+general solution of an augmented matrix in row reduced echolon form.
+
+The function~\texttt{(bm *BitMatrix) XorSatSolve(rhColumns int) (int, []int, [][]uint8, error)}
+combines the functions \texttt{RowReducedEcholonForm} and \texttt{GeneralSolutionFromRref}.
+\end{implementation}
 
 
 \section*{Tool and computational resource disclosure}
 
 This section is inspired by the Leiden Declaration on Artificial Intelligence and Mathematics \cite{Portegies2026}.
 
-The referenced software is developed on a of the shelf laptop using Ubuntu \cite{ubuntu26} using and the Go compiler \cite{godev}.
+The referenced software is developed on a of the shelf laptop \cite{thinkpadT16} running Ubuntu \cite{ubuntu26}
+and the Go compiler \cite{godev}.
 
-During the preparation of this work, the author used Google search with integrated AI support for searching concepts and references. 
-
-\TODO used OpenAI’s 5.6 Sol to improve the readability and language of the manuscript. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+During the preparation of this work, the author used Google search with integrated AI support for searching concepts and references
+and used Mistral to improve the readability and language of the manuscript.
+After using each these tools, the author reviewed and edited the content as needed and takes full
+responsibility for the content of the publication.
 
 \section*{Acknowledgements}
 

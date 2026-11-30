@@ -422,6 +422,47 @@
       \verb https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf
       \endverb
     \endentry
+    \entry{jaenich2008}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=67cd682ff85980dd2d7d0f718fafaf12}{%
+           family={Jänich},
+           familyi={J\bibinitperiod},
+           given={Klaus},
+           giveni={K\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Berlin, Heidelberg}%
+      }
+      \list{publisher}{1}{%
+        {Springer-Verlag}%
+      }
+      \strng{namehash}{67cd682ff85980dd2d7d0f718fafaf12}
+      \strng{fullhash}{67cd682ff85980dd2d7d0f718fafaf12}
+      \strng{fullhashraw}{67cd682ff85980dd2d7d0f718fafaf12}
+      \strng{bibnamehash}{67cd682ff85980dd2d7d0f718fafaf12}
+      \strng{authorbibnamehash}{67cd682ff85980dd2d7d0f718fafaf12}
+      \strng{authornamehash}{67cd682ff85980dd2d7d0f718fafaf12}
+      \strng{authorfullhash}{67cd682ff85980dd2d7d0f718fafaf12}
+      \strng{authorfullhashraw}{67cd682ff85980dd2d7d0f718fafaf12}
+      \field{sortinit}{J}
+      \field{sortinithash}{b2f54a9081ace9966a7cb9413811edb4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{11.}
+      \field{isbn}{978-3-540-75573-9}
+      \field{series}{Springer-Lehrbuch}
+      \field{title}{Lineare Algebra}
+      \field{year}{2008}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/Jaenich2008_LineareAlgebra.pdf:PDF
+      \endverb
+      \verb{urlraw}
+      \verb https://www.tib.eu/de/suchen/id/TIBKAT:562224432?cHash=4d38aa940bd837544755c1440b2920d0
+      \endverb
+      \verb{url}
+      \verb https://www.tib.eu/de/suchen/id/TIBKAT:562224432?cHash=4d38aa940bd837544755c1440b2920d0
+      \endverb
+    \endentry
     \entry{knuth:taocp_v4_f0}{book}{}{}
       \name{author}{1}{}{%
         {{hash=ec08e6f01da5f3814f28a70c89c64656}{%
@@ -558,6 +599,36 @@
       \endverb
       \verb{url}
       \verb https://broman.dev/download/Linear%20Algebra%20and%20its%20Applications%205th%20Edition.pdf
+      \endverb
+    \endentry
+    \entry{thinkpadT16}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=57040fe2fe7a0a1e9ab043ae1f5d9845}{%
+           family={Lenovo},
+           familyi={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{57040fe2fe7a0a1e9ab043ae1f5d9845}
+      \strng{fullhash}{57040fe2fe7a0a1e9ab043ae1f5d9845}
+      \strng{fullhashraw}{57040fe2fe7a0a1e9ab043ae1f5d9845}
+      \strng{bibnamehash}{57040fe2fe7a0a1e9ab043ae1f5d9845}
+      \strng{authorbibnamehash}{57040fe2fe7a0a1e9ab043ae1f5d9845}
+      \strng{authornamehash}{57040fe2fe7a0a1e9ab043ae1f5d9845}
+      \strng{authorfullhash}{57040fe2fe7a0a1e9ab043ae1f5d9845}
+      \strng{authorfullhashraw}{57040fe2fe7a0a1e9ab043ae1f5d9845}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{ThinkPad T16 Gen 4 (16" Intel)}
+      \field{urlday}{30}
+      \field{urlmonth}{11}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.lenovo.com/de/de/p/laptops/thinkpad/thinkpadt/thinkpad-t16-gen-4-16-inch-intel-lunar-lake/22awcto1wwde1
+      \endverb
+      \verb{url}
+      \verb https://www.lenovo.com/de/de/p/laptops/thinkpad/thinkpadt/thinkpad-t16-gen-4-16-inch-intel-lunar-lake/22awcto1wwde1
       \endverb
     \endentry
     \entry{Leon2020}{book}{}{}
