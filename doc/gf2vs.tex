@@ -85,59 +85,53 @@
 \begin{document}
 
 \maketitle
-
 \begin{abstract}
-The aim of this article is to document all properties of the vector space of size $n$ of bit vectors $\BF_2^n$
-conscisly in one place.
-We include the properties usually only documented for the vector spaces $\BQ^n, \BR^n, \BC^n$, like basis, span, dimension,
-norm, scalar product and inner sum. For the properties norm and
-scalar product we provide definitions and show that the corresponding axioms are satisfied.
-A use of the norm and scalar product is the orthognal projection of a vector on a subspace.
-This projection enables the construction of disjoint subspaces, which can be used in algorithms for
-finite constraint satisfaction problems.
-
-The types and functions for the vector space of bit vectors described in this paper are implemented in the
-package~\texttt{gf2vs}~\cite{rp:gopkg:gf2vs} written in the programming language~\texttt{Go}~\cite{godev}.
-This article is a supplemental documentation of the math used in the Go package.
-
+This article provides a unified and self-contained reference for the algebraic
+properties of the $n$-dimensional vector space of bit vectors
+$\BF_2^n$. While concepts such as basis, span, dimension, norm, inner product,
+and direct sums are standard for vector spaces over $\BQ$, $\BR$, and $\BC$,
+their treatment for $\BF_2^n$ is often scattered across algebra, coding theory,
+and computer science literature. We formalize definitions for a bit-vector norm
+based on the Hamming weight and a natural-valued scalar product, proving that
+both satisfy the respective axioms. Building on these foundations, we derive
+algorithms for computing orthogonal complements and orthogonal projections onto
+subspaces, which enable the construction of disjoint subspaces for applications
+such as finite constraint satisfaction problems. Furthermore, we cover
+Gauss--Jordan reduction and general solution sets for systems of linear equations
+over $\BF_2^n$ (XOR-SAT). All mathematical concepts and algorithms presented
+in this paper are implemented in the \texttt{Go}
+package~\texttt{gf2vs}~\cite{rp:gopkg:gf2vs}, for which this work serves as
+supplemental mathematical documentation.
 \end{abstract}
 
 \section{Introduction}
 
-Digital computer work with 2 states, mostly electric voltage, on and off. In computer science the two states are named bit and
-are modeled as the set $\{0, 1\}$.
-Bits are used for representation of the boolean values false: $F = \bot = 0$ and true: $T = \top = 1$~\cite{knuth:taocp_v4_f0}.
-We use the notation $\BB$ for the boolean set $\BB = \{$ false, true $\} = \{F, T\} = \{ \perp, \top \} = \{0, 1\}$.
-The used operations on boolean values are: NOT $:= \neg$, OR $:= \vee$, AND $:= \wedge$, XOR $:= \oplus$.
+Digital computers work with two states, typically represented by electrical voltage levels (on and off). In computer science, these two states are called bits and are modeled as the set $\{0, 1\}$.
+Bits are used to represent the boolean values false ($F = \bot = 0$) and true ($T = \top = 1$)~\cite{knuth:taocp_v4_f0}.
+We use the notation $\BB$ for the boolean set $\BB = \{\text{false}, \text{true}\} = \{F, T\} = \{\bot, \top\} = \{0, 1\}$.
+The operations used on boolean values are: NOT $:= \neg$, OR $:= \vee$, AND $:= \wedge$, and XOR $:= \oplus$.
 
-Digitial computer work with lists of bits. Numbers are mapped to one or several lists of bits. A list of bits is named word or
-bit vector.
-Today many computer work with a word size of 64 bit.
-In math the simplest numbers are natural numbers of the set $\BN = \{0, 1, 2, \dots \}$.
-These are the basic elements for numerical computing.
-In computer science natural numbers are named unsigned integers.
-In the programming language \texttt{Go} unsigned integers are of type \texttt{uint}.
+Digital computers operate on lists of bits. Numbers are mapped to one or several lists of bits, where each list is called a word or bit vector.
+Today, many computers operate with a word size of 64 bits.
+In mathematics, the simplest numbers are the natural numbers $\BN = \{0, 1, 2, \dots \}$, which serve as the basic elements for numerical computing.
+In computer science, natural numbers are called unsigned integers.
+In the programming language \texttt{Go}, unsigned integers are of type \texttt{uint}.
 
-Bit vectors are used in computer science for logical and arithmetic operations of numbers and
-in combinatorical algorithms and coding theory \cite{knuth:taocp_v4_f1, Hill2004}.
+Bit vectors are used in computer science for logical and arithmetic operations on numbers, as well as in combinatorial algorithms and coding theory~\cite{knuth:taocp_v4_f1, Hill2004}.
 
 A set of bit vectors of the same length forms a vector space.
-Information of all aspects of the vector space of bit vectors are scattered over multiple documents.
-This article is a collection of the properties of the vector space of bit vectors of the same length.
+Information on all aspects of the vector space of bit vectors is scattered across multiple documents.
+This article collects the properties of the vector space of bit vectors of fixed length in one place.
 
 Bits are based on the finite set $\{0, 1\}$ of integers of order $2$.
-This finite set is the set $\BZ_2 \subset \BN \subset \BZ \subset \BR$.
-This set is equivalent to the set of representatives of the cyclic group $\BZ/2\BZ$ of order~2~in algebra.
-The the cyclic group $\BZ/2\BZ$ with the
-operations addition and multiplication modulo 2 satisfying the axioms of a field.
-We use the notation $\BF_2$ for the field.
-This finite field is named Galois Field \cite{Lidl2000, wikipedia_en_2026_GaloisField}
-\footnote{We cite Wikipedia for reused wordings.} $GF(2) = \BF_2$ too.
+This finite set is $\BZ_2 \subset \BN \subset \BZ \subset \BR$, which is equivalent to the set of representatives of the cyclic group $\BZ/2\BZ$ of order~2 in algebra.
+The cyclic group $\BZ/2\BZ$ with addition and multiplication modulo~2 satisfies the axioms of a field.
+We use the notation $\BF_2$ for this field.
+This finite field is also called a Galois field~\cite{Lidl2000, wikipedia_en_2026_GaloisField}\footnote{We cite Wikipedia for reused wordings.}, denoted $GF(2) = \BF_2$.
 
-Over this field there is the vector space $\BF_2^n$.
-Considering bit vectors as elements of a vector space leverages the use of linear algebra of vector spaces for bit vectors.
-Many of the properties of euclidian vector spaces $\BR^n, \BC^n$ are similarly available for $\BF_2^n$, but some edge
-cases need special considerations.
+Over this field, we construct the vector space $\BF_2^n$.
+Considering bit vectors as elements of a vector space allows us to apply the tools of linear algebra to bit vectors.
+Many properties of Euclidean vector spaces such as $\BR^n$ and $\BC^n$ are similarly available for $\BF_2^n$, although several edge cases require special consideration.
 
 \section{\texorpdfstring{Field $\BF_2$}{Field F2}}
 
@@ -157,35 +151,31 @@ Unary and binary operations are defined on the field $\BF_2$.
 \end{definition}
 
 \begin{definition}[Absolute Value]
-Absolute value $| \cdot |$ maps an element $x$ of $\BF_2$ to $\BN$:
+The absolute value $| \cdot |$ maps an element $x$ of $\BF_2$ to $\BN$:
 \begin{equation}
 \begin{array}{ll}
-	| \cdot | : \BF_2 \rightarrow \BN, & x \mapsto y, \\
+| \cdot | : \BF_2 \rightarrow \BN, & x \mapsto y, \\
 & \begin{array}{l l l l}
 | 0 | = 0, & | 1  | = 1. \\
 \end{array}
 \end{array}
 \label{def:value}
 \end{equation}
-We use this mapping for switching formally from additon modulo~2 to the classical addition as defined for $\BN$.
+We use this mapping to formally switch from addition modulo~2 to classical addition as defined for $\BN$.
 \end{definition}
 
 \subsection{Binary Operations}
 The operations of $\BF_2 = \BZ/2\BZ$ are defined modulo~2; see \cite[ch. 2.2.6]{Fischer2020} and \cite{Hill2004}.
 
-The operations addition and multiplication of the field $\BF_2$ satisfy the group
-axioms~\cite{Fischer2020, Lidl2000, wikipedia_en_2026_GroupMathematics}, both operations are commutative.
+Addition and multiplication in the field $\BF_2$ satisfy the group axioms~\cite{Fischer2020, Lidl2000, wikipedia_en_2026_GroupMathematics}, and both operations are commutative.
 
-Similarly the operations addition and multiplication of the field $\BR$ satisfy the group
-axioms~\cite{Fischer2020}, both operations are commutative.
+Similarly, addition and multiplication in the field $\BR$ satisfy the group axioms~\cite{Fischer2020}, and both operations are commutative.
 
-\begin{remark} Please note the different definition of the addition in $\BF_2$ and $\BN$.
+\begin{remark} Please note the different definitions of addition in $\BF_2$ and $\BN$.
 \end{remark}	
 
-For reference we give here only the operations for $\BF_2$.
-\begin{definition}[Addition] The addition,
-obeying $(1+1) \bmod 2 = 0$, is named exclusive disjunction in logic and XOR in computer science
-\cite{knuth:taocp_v4_f0, wikipedia_en_2025_ExclusiveOr}.
+For reference, we list here only the operations for $\BF_2$.
+\begin{definition}[Addition] Addition, obeying $(1+1) \bmod 2 = 0$, is called exclusive disjunction in logic and XOR in computer science~\cite{knuth:taocp_v4_f0, wikipedia_en_2025_ExclusiveOr}.
 \begin{equation}
 \begin{array}{ll}
 + : \BF_2 \times \BF_2 \to \BF_2, & (a,b) \mapsto (a + b) \bmod 2, \\
@@ -201,19 +191,17 @@ $G := (\BF_2, +)$ is an abelian group. The group axioms \cite[ch. 2.2.8]{Fischer
 \item Associativity: \quad
 $\forall a, b, c \in G: (a + b) + c = a + (b + c)$.
 \item Identity element $e$: \quad
-$\exists e \in G, \forall a \in G: e + a = a \text{ and } a + e = a$, $e = 0$, $e$ is unique.
+$\exists e \in G, \forall a \in G: e + a = a \text{ and } a + e = a$, where $e = 0$ is unique.
 \item Inverse element $(-a)$: \quad
 $\forall a \in G \enspace \exists (-a) \in G : a + (-a) = e \text{ and } (-a) + a = e$, \\
-$(-a) = a$ is unique for each $a$.
-The elements of the set $\{0, 1\}$ are their own inverses, see equation (\ref{def:opaddition}).
+where $(-a) = a$ is unique for each $a$.
+The elements of the set $\{0, 1\}$ are their own additive inverses; see equation~(\ref{def:opaddition}).
 \item Commutativity: \quad
 $a + b = b + a$.
 \end{enumerate}
 
-\begin{definition}[Multiplication] The multiplication is named conjunction in logic and
-AND in computer science
-\cite{knuth:taocp_v4_f0, wikipedia_en_2025_LogicalConjunction}.
-The multiplication is identically defined as in $\BZ$.
+\begin{definition}[Multiplication] Multiplication is called conjunction in logic and AND in computer science~\cite{knuth:taocp_v4_f0, wikipedia_en_2025_LogicalConjunction}.
+Multiplication is defined identically as in $\BZ$.
 \begin{equation}
 \begin{array}{ll}
 \cdot : \BF_2 \times \BF_2 \rightarrow \BF_2, & (a,b) \mapsto (a \cdot b) \bmod 2, \\
@@ -225,23 +213,22 @@ The multiplication is identically defined as in $\BZ$.
 \end{equation}
 \end{definition}
 \begin{remark}
-We may use the notation $ab$ instead of $a \cdot b$, omitting the multiplication sign if there is no ambiguity.
+We may use the notation $ab$ instead of $a \cdot b$, omitting the multiplication sign when there is no ambiguity.
 \end{remark}
 $G := (\BF_2 \setminus \{0\}, \cdot) = (\{1\}, \cdot)$ is an abelian group. The group axioms are satisfied:
 \begin{enumerate}
 \item Associativity: \quad
 $\forall a, b, c \in G: (a \cdot b) \cdot c = a \cdot (b \cdot c)$.
 \item Identity element $e$: \quad
-$\exists e \in G, \forall a \in G: e \cdot a = a \text{ and } a \cdot e = a$, $e= 1$, $e$ is unique.
+$\exists e \in G, \forall a \in G: e \cdot a = a \text{ and } a \cdot e = a$, where $e = 1$ is unique.
 \item Inverse element $a^{-1}$: \quad
-$\forall a \in G, a \ne 0, \enspace \exists a^{-1} \in G : a \cdot a^{-1} = e \text{ and } a^{-1} \cdot a = e$, \\
+$\forall a \in G, a \ne 0, \enspace \exists a^{-1} \in G : a \cdot a^{-1} = e \text{ and } a^{-1} \cdot a = e$; \\
 the only invertible element is $1$, hence $a^{-1} = 1$ for $a = 1$.
 \item Commutativity: \quad
 $a \cdot b = b \cdot a$.
 \end{enumerate}
 
-\begin{definition}[Disjunction] In boolean algebra we have the operation inclusive disjunction, named OR in computer
-science \cite{knuth:taocp_v4_f0, wikipedia_en_2025_InclusiveOr}.
+\begin{definition}[Disjunction] In boolean algebra, we also have inclusive disjunction, called OR in computer science~\cite{knuth:taocp_v4_f0, wikipedia_en_2025_InclusiveOr}.
 \begin{equation}
 \begin{array}{ll}
 \vee : \BF_2 \times \BF_2 \rightarrow \BF_2, & (a, b) \mapsto a \vee b, \\
@@ -253,22 +240,21 @@ science \cite{knuth:taocp_v4_f0, wikipedia_en_2025_InclusiveOr}.
 \end{equation}
 \end{definition}
 
-$M := (\BF_2, \vee)$ is a monoid and no group; there is no inverse element. Axioms are:
+$M := (\BF_2, \vee)$ is a monoid, not a group, as there is no inverse element. Its axioms are:
 \begin{enumerate}
 \item Associativity: \quad
 $\forall a, b, c \in M: (a \vee b) \vee c = a \vee (b \vee c)$.
 \item Identity element $e$: \quad
-$\exists e \in M, \forall a \in M: e \vee a = a \text{ and } a \vee e = a$, $e = 0$, $e$ is unique.
+$\exists e \in M, \forall a \in M: e \vee a = a \text{ and } a \vee e = a$, where $e = 0$ is unique.
 \item Commutativity: \quad
 $a \vee b = b \vee a$.
 \end{enumerate}
-
 \begin{theorem}
-The set $\BF_2$ with the operations addition and multiplication satisfies the field axioms \cite{Fischer2020, Hill2004}.
+The set $\BF_2$ with the operations of addition and multiplication satisfies the field axioms~\cite{Fischer2020, Hill2004}:
 \begin{enumerate}
 \item $(\BF_2, +)$ is an abelian group.
-\item $(\BF_2^* := \BF_2\setminus \{0\}, \cdot)$ is an abelian group.
-\item The distributive property \cite{Axler2024, wikipedia_en_2025_DistributiveProperty} is satisfied $\forall a, b, c \in \BF_2$
+\item $(\BF_2^* := \BF_2\setminus {0}, \cdot)$ is an abelian group.
+\item The distributive property~\cite{Axler2024, wikipedia_en_2025_DistributiveProperty} holds $\forall a, b, c \in \BF_2$:
 \begin{equation}
 \begin{array}{c}
 a \cdot (b + c) = a \cdot b + a \cdot c, \\
@@ -277,36 +263,30 @@ a \cdot (b + c) = a \cdot b + a \cdot c, \\
 \end{equation}
 \end{enumerate}
 \end{theorem}
-Obviously $\BF_2$ satisfies the field axioms.
+Thus, $\BF_2$ satisfies the field axioms.
+
 
 \section{\texorpdfstring{Vector Space $\BF_2^n$}{Vector Space}}
-
 \subsection{Supporting Set}
 \begin{definition}[Bit vector] A bit vector $x$ of size $n$ is a tuple $(x_i)$ of values $x_i \in \BF_2$:
 \begin{equation}
 x := (x_i) := (x_1, x_2, \dots, x_n), \quad \forall x_i \in \BF_2.
 \end{equation}
 \end{definition}
-
-\begin{definition}[Set of Bit Vectors] $\BF_2^n$ is the set of all bit vectors of
-size $n$ see \cite[ch 2.4.1]{Fischer2020}:
+\begin{definition}[Set of Bit Vectors] $\BF_2^n$ is the set of all bit vectors of size $n$; see \cite[ch. 2.4.1]{Fischer2020}:
 \begin{equation}
 \BF_2^n := \{x =  (x_1, \dots, x_n) : x_i \in \BF_2\}.
 \end{equation}
 \end{definition}
-
 \begin{notation}[Constant vectors]
 \begin{eqnarray}
-	\0 := (x_i = 0), & \text{ zero vector, } & \text{ identity element of operations } | \text{ and } +,\\
-	\1 := (x_i = 1), & \text{ ones vector, } & \text{ identity element of operation } \cdot.
+\0 := (x_i = 0), & \text{ zero vector, } & \text{ identity element of operations } | \text{ and } +,\\
+\1 := (x_i = 1), & \text{ ones vector, } & \text{ identity element of operation } \cdot.
 \end{eqnarray}
 \end{notation}
 
-\begin{definition}[Bit vector operations] Operations on Bit Vectors
-are defined as bit-wise operation on the bit vectors $x, y, z$
-similar to \cite[ch. 2.4.1]{Fischer2020} and \cite[(1), (2), (3)]{knuth:taocp_v4_f1}.
-As we define the vector operations bit-wise we
-inherit the properties of the field $\BF_2$. Hence $\BF_2^n$ is a field too.
+\begin{definition}[Bit vector operations] Operations on bit vectors are defined
+bitwise on bit vectors $x, y, z$, similar to \cite[ch. 2.4.1]{Fischer2020} and \cite[(1), (2), (3)]{knuth:taocp_v4_f1}.
 \begin{equation}
 \left.
 \begin{array}{lrrcrl}
@@ -320,15 +300,19 @@ inherit the properties of the field $\BF_2$. Hence $\BF_2^n$ is a field too.
 \label{def:vectoroperations}
 \end{equation}
 \end{definition}
+Because the vector operations are defined bitwise, they inherit the algebraic
+properties of $\BF_2$. Hence, $(\BF_2^n, +, \cdot, \0, \1)$ is a field and $(\BF_2^n, |, \cdot, \0, \1)$
+forms a commutative (Boolean) ring.
 
-Operations on bit vectors of size $n$ exhibit many identities, listed here.
-D. E. Knuth \cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them.
+Operations on bit vectors of size $n$ satisfy numerous identities, listed below.
+D.~E.~Knuth~\cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them:
 \begin{flalign}
 &\neg \0 = \1, \enspace \neg \1 = \0: & \text{complement of constants;}\\
 & x + y =  y + x, \enspace x \cdot y = y \cdot x, \enspace x | y = y | x: & \text{commutativity;} \\
 & (x + y) + z = x + (y + z), \enspace (x \cdot y) \cdot z = x \cdot (y \cdot z), \enspace (x | y) | z = x | (y | z): & \text{associativity}; \\
-& (x + y) \cdot z = (x \cdot z) + (y \cdot z): & \text{distributivity AND over XOR};\\
-& (x \cdot y) | z = (x | z) \cdot (y | z), \enspace (x | y) \cdot z = (x \cdot z) | (y \cdot z): & \text{mutual distributivity AND, OR};\\
+& (x + y) \cdot z = (x \cdot z) + (y \cdot z): & \text{distributivity of AND over XOR};\\
+& (x | y) \cdot z = (x \cdot z) | (y \cdot z): & \text{distributivity of AND over OR};\\
+& (x \cdot y) | z = (x | z) \cdot (y | z): & \text{distributivity of OR over AND};\\
 & (x \cdot y) + (x | y) = x + y; &\\
 & (x \cdot y) | x = x, \enspace (x | y) \cdot x = x: & \text{idempotence}; \\
 & x + \0 = x, \enspace x \cdot \0 = \0, \enspace x | \0 = x; &  \\
@@ -336,80 +320,85 @@ D. E. Knuth \cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them.
 & x + x = \0, \enspace x \cdot x = x, \enspace x | x = x; & \\
 & x + (\neg x) = \1, \enspace x \cdot (\neg x) = \0, \enspace x | (\neg x) = \1; & \\
 & \neg(x + y) = (\neg x) + y = x + (\neg y); & \\
-& \neg ( x \cdot y) = (\neg x) | (\neg y), \enspace \neg(x | y) = (\neg x) \cdot (\neg y): & \text{De Morgan}.
+& \neg ( x \cdot y) = (\neg x) | (\neg y), \enspace \neg(x | y) = (\neg x) \cdot (\neg y): & \text{De Morgan's laws}.
 \end{flalign}
 
 \begin{implementation}
-Bit vectors of a vector space are of \texttt{type GF2Vector struct} in \texttt{gf2vs.go}. An array representation is the
-\texttt{type BitVector []uint8} in \texttt{bitmatrix.go}. In addition the representation of a bit vector as a uint is used.
-The three versions differ in the size of the supported bit vectors .
-The result of operations involving bit vectors depends on the size, resp. dimension $n$ of the vector space.
-For a given processor, the possible values depend on the size of the machine word $\mathsf{w}$.
-In \texttt{Go} this value is available at runtime in the
-variable $\mathsf{w} = \texttt{math.UintSize}$. This is mostly $32$ or $64$. The sources uses this value for range checking.
+Bit vectors of a vector space are implemented as \texttt{type GF2Vector struct}
+in \texttt{gf2vs.go}. An array representation is provided by
+\texttt{type BitVector []uint8} in \texttt{bitmatrix.go}. In addition, bit
+vector representations using \texttt{uint, uint8, uint16, uint32, uint64} are available by the programming language.
+These variants differ in the maximum size of the supported bit vectors.
+The result of operations involving bit vectors depends on the size, or dimension, $n$ of the vector space.
+For a given processor, the supported values depend on the machine word size $\mathsf{w}$.
+In \texttt{Go}, this value is available at runtime in the constant
+$\mathsf{w} = \texttt{math.UintSize}$, which is typically $32$ or $64$.
+The source code uses this value for range checking.
+
+The dimensions of the available vector spaces are:
 \begin{description}
-\item[\texttt{GF2Vector}] 
-Supported values are $0 < n < \mathsf{w}$.
-\item[\texttt{uint}] Fixed size vector. Dimension of the vector space is $n = \mathsf{w}$.
-\item[\texttt{BitVector}] Arbitrary vector space with $0 < n < 2^{\mathsf{w}}$.
+\item[\texttt{GF2Vector}] Supported dimensions are $0 < n < \mathsf{w}$.
+\item[\texttt{BitVector}] Arbitrary-size vector space with $0 < n < 2^{\mathsf{w}}$.
+\item[\texttt{uint}] Fixed-size vector where the dimension of the vector space is $n = \mathsf{w}$.
+\item[\texttt{uint8}] Fixed-size vector where the dimension of the vector space is $n = 8$.
+\item[\texttt{uint16}] Fixed-size vector where the dimension of the vector space is $n = 16$.
+\item[\texttt{uint32}] Fixed-size vector where the dimension of the vector space is $n = 32$.
+\item[\texttt{uint64}] Fixed-size vector where the dimension of the vector space is $n = 64$.
 \end{description}
 \end{implementation}
 
 \subsection{Vector Space}
 
 \begin{theorem}
-The set $\BF_2^n$ with the binary operation of vector addition $+$ and the binary function of scalar multiplication $\cdot$,
-as given in equation~\eqref{def:vectoroperations}, define a vector space see \cite{Fischer2020, wikipedia_en_2025_VectorSpace}.
+The set $\BF_2^n$ with the binary operation of vector addition $+$ and scalar
+multiplication $\cdot$, as given in equation~\eqref{def:vectoroperations},
+defines a vector space; see \cite{Fischer2020, wikipedia_en_2025_VectorSpace}.
 \end{theorem}
-The axioms of a vector space are satisfied for $\BF_2^n$.
-We leave the proof to the reader.
+The axioms of a vector space are satisfied for $\BF_2^n$ (we leave the verification to the reader):
 \begin{enumerate}
-\item Associativity of vector addition \ \\
+\item Associativity of vector addition: \ \\
 $u + (v + w) = (u + v) + w, \enspace \forall u, v, w \in \BF_2^n$.
-\item Commutativity of vector addition \ \\
+\item Commutativity of vector addition: \ \\
 $u + v = v + u, \enspace \forall u, v \in \BF_2^n$.
-\item Identity element of vector addition \ \\
+\item Identity element of vector addition: \ \\
 $\exists \0 \in \BF_2^n : v + \0 = v, \enspace \forall v \in \BF_2^n$.
-\item Inverse elements of vector addition \ \\
-$\forall v \in \BF_2^n \enspace \exists -v \in \BF_2^n : v + (-v) = \0$, and $-v = v$, i.e.\ each vector is its own additive inverse,
-see equation (\ref{def:opaddition}).
-\item Compatibility of scalar multiplication with field multiplication \ \\
-$\lambda (\eta v) = (\lambda \eta) v, \enspace \lambda, \eta \in \BF_2, \; v \in \BF_2^n$.
-\item Identity element of scalar multiplication \ \\
-$1 v = v, \enspace 1 \in \BF_2, \; v \in \BF_2^n$, where $1$ is the multiplicative identity of $\BF_2$.
-\item Distributivity of scalar multiplication with respect to vector addition \ \\
-$\lambda (u + v) = \lambda u + \lambda v, \enspace \lambda \in \BF_2, \; u, v \in \BF_2^n$.
-\item Distributivity of scalar multiplication with respect to field addition \ \\
-$(\lambda + \eta) v = \lambda v + \eta v, \enspace \lambda, \eta \in \BF_2, \; v \in \BF_2^n$.
+\item Inverse elements of vector addition: \ \\
+$\forall v \in \BF_2^n \enspace \exists -v \in \BF_2^n : v + (-v) = \0$, where $-v = v$, i.e., each vector is its own additive inverse; see equation~(\ref{def:opaddition}).
+\item Compatibility of scalar multiplication with field multiplication: \ \\
+$\lambda (\eta v) = (\lambda \eta) v, \enspace \lambda, \eta \in \BF_2, \  v \in \BF_2^n$.
+\item Identity element of scalar multiplication: \ \\
+$1 v = v, \enspace 1 \in \BF_2, \  v \in \BF_2^n$, where $1$ is the multiplicative identity of $\BF_2$.
+\item Distributivity of scalar multiplication with respect to vector addition: \ \\
+$\lambda (u + v) = \lambda u + \lambda v, \enspace \lambda \in \BF_2, \  u, v \in \BF_2^n$.
+\item Distributivity of scalar multiplication with respect to scalar addition: \ \\
+$(\lambda + \eta) v = \lambda v + \eta v, \enspace \lambda, \eta \in \BF_2, \  v \in \BF_2^n$.
 \end{enumerate}
 
-\begin{remark}
-A bit vector vector space of size $n$ is \texttt{type GF2VectorSpace struct} in \texttt{gf2vs.go}.
-\end{remark}
+\begin{implementation}
+A bit-vector space of size $n$ is implemented as \texttt{type GF2VectorSpace struct} in \texttt{gf2vs.go}.
+\end{implementation}
 
-\begin{definition}[Unit vectors] Unit vectors
-$e_i$ are vectors where the $i$th element is $1$ and other elements are $0$,
+\begin{definition}[Unit vectors] Unit vectors $e_i$ are vectors whose $i$-th component is $1$ and all other components are~$0$:
 \begin{equation}
 e_i := (x_k),
-\enspace i \in \{1, 2, \dots, n\}, \enspace x_k \in \BF,
+\enspace i \in \{1, 2, \dots, n\}, \enspace x_k \in \BF_2,
 \enspace x_k = \left\{
 \begin{array}{ll}
 1, & k = i, \\
-0, & k \ne i, \\
+0, & k \ne i. \\
 \end{array}
-\right..
+\right.
 \label{def:unitvector}
 \end{equation}
 \end{definition}
 \begin{remark}
-The identity elements of addition and multiplication are identical for the
-fields $\BC, \BR, \BQ, \BZ, \BN, \BF$ and the unit vectors are
-identical for all finite vector spaces over each of these fields. We use the name standard unit vectors too.
+The identity elements of addition and multiplication are identical for
+$\BC, \BR, \BQ, \BZ, \BN, \BF_2$, and the unit vectors are defined identically
+for all finite-dimensional vector spaces over each of these structures. We also
+refer to them as standard unit vectors.
 \end{remark}
-
 \begin{definition}[Set of unit vectors]\label{def:setE}
-We define the subset of unit vectors $\BE$.
-$\BE$ is the subset of all unit vectors of a vector space $\BF_2^n$
+We define $\BE$ as the subset of all unit vectors of a vector space $\BF_2^n$:
 \begin{equation}
 \BE := \{e_i\}, \quad e_i \in \BF_2^n.
 \end{equation}
@@ -417,49 +406,44 @@ $\BE$ is the subset of all unit vectors of a vector space $\BF_2^n$
 
 \section{Relation of Bit Vectors and Natural Numbers}
 
-In computers integers $a \in \BN$ are represented by bit vectors. In this paper we
-consider unsigned integer $a \ge 0$ only.
-Regarding the special considerations for representation of integers $a < 0$
-as bit vectors see \cite{knuth:taocp_v4_f1}.
+In computers, integers $a \in \BN$ are represented by bit vectors.
+In this paper, we consider only unsigned integers $a \ge 0$.
+For special considerations regarding the representation of integers $a < 0$
+as bit vectors, see~\cite{knuth:taocp_v4_f1}.
+We establish here the relations between bit vectors of size $n$
+(elements of $\BF_2^n$) and natural numbers (elements of $\BN$).
 
-We provide here the relations between
-bit vectors of size $n$, elements of $\BF_2^n$ and natural numbers the elements of $\BN$.
-
-\begin{definition}[Mapping function for positive Integers]
-We define the function $\Phi$ for mapping a set of
-integers $A := \{a_j \le 2^n \in \BN, j = 1, \dots, m\}$ to a set of bit vectors
-$X := \{x_j \in \BF_2^n, j = 1, \dots, m\}$.
+\begin{definition}[Mapping function for positive integers]
+We define the function $\Phi$ to map a set of integers $A := \{a_j \le 2^n \in \BN, j = 1, \dots, m\}$
+to a set of bit vectors $X := \{x_j \in \BF_2^n, j = 1, \dots, m\}$:
 \begin{equation}
-\Phi : A \to X, \quad \{x_j\} = \{\varphi(a_j)\}
+\Phi : A \to X, \quad \{x_j\} = \{\varphi(a_j)\}.
 \end{equation}
-For mapping a set $A$ we apply the function $\varphi$ to each element.
-
-We consider only finite vector spaces of size $n$. Which is dependent
-on the size of the numbers in $A$. First we determine $a_{mx}$ the biggest value of $A$:
+To map a set $A$, we apply the function $\varphi$ to each element.
+We consider only finite-dimensional vector spaces of size $n$, which depends
+on the magnitude of the numbers in $A$. First, we determine $a_{mx}$, the largest value in $A$:
 \begin{equation}
 a_{mx} = \max(a_j), \quad a_j \in A,
 \end{equation}
-and use this value for computing the size $n$ of the vector space.
+and use this value to compute the dimension $n$ of the vector space.
 There are two cases:
 \begin{description}
 \item[$a_{mx} = 0$:]
-In this case all $a_j = 0$, $A = \{0, \dots, 0\}$. For $a_j = 0$ we define
+In this case, all $a_j = 0$, so $A = \{0, \dots, 0\}$. For $a_j = 0$, we define
 \begin{equation}
 \varphi(0) := \0.
 \end{equation}
-And we set $n = 0$ and hence $X = \{\0, \dots, \0\} = \{\0\}$ with $\0 = (0)$.
-$\{(0)\}$ is the zero dimensional vector space or zero object of vector spaces, sometimes called zero subspace
-\cite{Lay2014, wikipedia_en_2026_Zero_Object, wikipedia_de_2019_Nullvektorraum, Axler2024,  Strang2003}.
+We set $n = 0$ and hence $X = \{\0, \dots, \0\} = \{\0\}$ with $\0 = (0)$.
+$\{(0)\}$ is the zero-dimensional vector space or zero object of vector spaces, sometimes called the zero
+subspace~\cite{Lay2014, wikipedia_en_2026_Zero_Object, wikipedia_de_2019_Nullvektorraum, Axler2024, Strang2003}.
 \item[$a_{mx} > 0$:]
-We can determine
-the dimension $n$ of
-the vector space with:
+We determine the dimension $n$ of the vector space via:
 \begin{equation}
 n = \lfloor \log_{2}a_{mx} \rfloor + 1.
 \label{size}
 \end{equation}
-Knowing $n$, we can calculate the vectors $x_j$ component-wise from the values $a_j$. We use the symbols $y := x_j, b := a_j$
-for a single vector and a single value in the definition of the mapping.
+Given $n$, we compute the vectors $x_j$ component-wise from the values $a_j$. Using $y := x_j$ and $b := a_j$
+for a single vector and a single value, the mapping is defined as:
 \begin{equation}
 \varphi : \BN \to \BF_2^n, \quad
 y = \varphi(b) =
@@ -468,92 +452,92 @@ y = \varphi(b) =
 \lfloor \frac{b}{2^1} \rfloor \bmod 2 \\
 \vdots \\
 \lfloor \frac{b}{2^{n-1}} \rfloor \bmod 2
-\end{pmatrix},
+\end{pmatrix}.
 \label{vector}
 \end{equation}
 The inverse mapping $\varphi^{-1}$ is
 \begin{equation}
 \varphi^{-1} : \BF_2^n \rightarrow \BN, \quad
-b = \varphi^{-1}(y) = \left(\sum_{i=1}^n |y| \cdot 2 ^{i-1}\right),
+b = \varphi^{-1}(y) = \sum_{i=1}^n |y_i| \cdot 2^{i-1},
 \label{integer}
 \end{equation}
-Here the addition of $\BN$ is used.
+where standard addition in $\BN$ is used.
 \end{description}
 \end{definition}
 \begin{remark}
-From equation (\ref{integer}) it follows the inverse mapping of the unit vectors $e_i$
-gives the powers of 2.
+From equation~(\ref{integer}), it follows that the inverse mapping of the unit vectors $e_i$ yields the powers of 2:
 \begin{equation}
 \varphi^{-1}(e_i) \in \{1, 2, 4, \dots\}.
 \end{equation}
 \end{remark}
 \begin{implementation}
-In the programming language Go, as in most programming languages these mapping is
-used when parsing integer strings and formatting integers.
-Internally integers are stored as bit vectors compatible with the hardware word size $\mathsf{w}$ of the target
-computer for the programming language. This limits on most hardware architectures the maximum vector size to a power of 2
-of the vectors used to represent integers.
-The Go package~\texttt{gf2vs} supports vector spaces of arbitrary length, up to $n = 2^{\mathsf{w}}$.
-Conversion from the integral type \texttt{uint} is by the functions \texttt{NewGF2Vector} and \texttt{NewBitVector}.
-The reverse conversion is by the polymorphic function \texttt{Val}.
-The operations on unsigned integer in programming languages are numerical operations $+, -, \cdot,$ as defined for $\BN$
-and bitvector operations. In \texttt{Go} these are NOT: $\verb|^|$, OR: $\|$, XOR: \verb|^|, AND: $\&$.
+In \texttt{Go}, as in most programming languages, this mapping is used when parsing integer strings and formatting integers.
+Internally, integers are stored as bit vectors compatible with the hardware
+word size $\mathsf{w}$ of the target architecture. On most hardware architectures,
+this limits the maximum vector size of basic integer types to a power of 2.
+The Go package~\texttt{gf2vs} supports vector spaces of arbitrary
+length up to $n = 2^{\mathsf{w}}$.
+Conversion from the integral type \texttt{uint} is performed by the functions \texttt{NewGF2Vector} and \texttt{NewBitVector}, while the reverse conversion
+is provided by the polymorphic function \texttt{Val}.
+Operations on unsigned integers in programming languages include numerical arithmetic
+($+, -, \cdot$) as defined for $\BN$ as well as bitwise operations.
+In \texttt{Go}, these are NOT: \verb|^|, OR: \texttt{|}, XOR: \verb|^|, and AND: \texttt{\&}.
 \end{implementation}
 
-\begin{definition}[Indicator function] With the indicator function $\chi$ we determine if a given vector $x$ is a unit vector.
+\begin{definition}[Indicator function] With the indicator function $\chi$,
+we determine whether a given vector $x$ is a unit vector:
 \begin{equation}
-	\begin{array}{l}
-	\chi : \BF_2^n \to \BB, \\
-		\chi(x) = \left\{
-	\begin{array}{lll}
-		1, & true, & x \in \BE,  \\
-		0, & false, & x \not\in \BE, \\
-	\end{array}
-	\right..
-	\end{array}
-	\label{indicator}
+\begin{array}{l}
+\chi : \BF_2^n \to \BB, \\
+\chi(x) = \left\{
+\begin{array}{lll}
+1, & \text{true}, & x \in \BE,  \\
+0, & \text{false}, & x \not\in \BE. \\
+\end{array}
+\right..
+\end{array}
+\label{indicator}
 \end{equation}
-In the programming language \texttt{Go}, the value \texttt{v} of the indicator function for a variable
-\texttt{c} of type \texttt{uint} can be elegantly calculated using the equation
+In \texttt{Go}, the value of the indicator function for a variable \texttt{c}
+of type \texttt{uint} can be elegantly computed using the expression
 \begin{equation}
-	\verb|(c > 0) && (c&(c-1)) == 0|
-	\label{powerOf2}
+\verb|(c > 0) && (c&(c-1)) == 0|.
+\label{powerOf2}
 \end{equation}
-found for \texttt{C} at \cite[PowerOfTwo]{Anderson2011}, \cite{Warren2013}.
+given for \texttt{C} in \cite[PowerOfTwo]{Anderson2011} and \cite{Warren2013}.
 \end{definition}
 \begin{implementation}
-The equation (\ref{powerOf2}) is used in the function~\texttt{x.IsBasisVector() bool} of \texttt{gf2vs.go}.
-The algorithm is the fastest test to verify a vector is a unit vector of $\BF_2^n$ for arbitrary $n$.
+Equation~(\ref{powerOf2}) is used in the method~\texttt{x.IsBasisVector() bool} of \texttt{gf2vs.go}.
+This algorithm provides the fastest test to verify whether a vector is a unit vector in $\BF_2^n$ for arbitrary $n$.
 \end{implementation}
 
-\begin{definition}[Index Set] The subset of $\BN$ with size $n$ of the numbers from $1$ to $n$ is the index set $\BI$.
+\begin{definition}[Index Set] The subset of $\BN$ of size $n$ containing the integers from $1$ to $n$ is the index set $\BI$:
 \begin{equation}
 \BI := \{1, 2, \dots, n\}, \quad \BI \subset \BN.
 \end{equation}
 \end{definition}
 
-\begin{definition}[Index] $\iota$ the index of the $1$ in unit vector $e_i$.
+\begin{definition}[Index] $\iota$ returns the index of the $1$-entry in a unit vector $e_i$:
 \begin{equation}
-	\iota : \BE \to \BI, \quad \iota(e_i) = i.
+\iota : \BE \to \BI, \quad \iota(e_i) = i.
 \end{equation}
 \end{definition}
-\begin{implementation} The function \texttt{x.Index() (index uint, isBasis bool)} in \texttt{gf2vs.go} implements $\iota$.
-First we test is the given vector $x$ a unit vector with $\chi(x) = true$ see equation (\ref{indicator}).
-Then we use the Go library function~\texttt{math/bits.Len(x uint)} for computing the
-index of a given unit vector.
-The function~\texttt{math/bits.Len(x)} computes the number of bits required to represent
-an unsigned integer. This library function utilizes binary search and a lookup table.
+\begin{implementation} The method \texttt{x.Index() (index uint, isBasis bool)} in \texttt{gf2vs.go} implements $\iota$.
+First, we test whether the given vector $x$ is a unit vector via $\chi(x) = \text{true}$; see equation~(\ref{indicator}).
+We then use the Go standard library function~\texttt{math/bits.Len(x uint)} to compute the
+index of the unit vector, which determines the minimum number of bits required to represent
+an unsigned integer using binary search and a lookup table.
 \end{implementation}
 
-
-\begin{definition}[Absolut value]
-We define the mapping $| \cdot |$ for formal mapping of a bit vector from $\BF_2^n$ to $\BN^n$,
-by applying bit-wise the operation absolute value of equation (\ref{def:value}).
+\begin{definition}[Absolute value]
+We define the mapping $| \cdot |$ to formally map a bit vector from $\BF_2^n$ to $\BN^n$ by applying the scalar absolute value of equation~(\ref{def:value}) component-wise:
 \begin{equation}
 | \cdot |: \BF_2^n \to \BN^n, \quad |x| = y  \Leftrightarrow | x_i | = y_i, \quad i = 1, \dots, n.
 \label{def:absoluteValue}
 \end{equation}
 \end{definition}
+
+\TODO
 
 \subsection{Norm}
 
@@ -1153,7 +1137,7 @@ d_W = \1 + d_U, \\
 \label{alg:complement}
 \end{algorithm}
 \begin{implementation}
-The function \texttt{sb.GF2VectorSpaceComplement() *GF2VectorSubspace} is the implementation of algorithm 
+The function \texttt{sb.GF2VectorSpaceComplement() *GF2VectorSubspace} is the implementation of algorithm
 \ref{alg:complement} in \texttt{gf2vs.go}.
 \end{implementation}
 \begin{algorithm}
@@ -1166,7 +1150,7 @@ Applying this operation to all vectors of a set $W$ we are restricting the set t
 \label{alg:projection}
 \end{algorithm}
 \begin{implementation}
-The function \texttt{set.ProjectToOrthogonalComplement(sp *GF2VectorSubspace)} is the implementation of algorithm 
+The function \texttt{set.ProjectToOrthogonalComplement(sp *GF2VectorSubspace)} is the implementation of algorithm
 \ref{alg:projection} in \texttt{gf2vs.go}.
 \end{implementation}
 
@@ -1231,7 +1215,7 @@ a_{2,1} & a_{2,2} & \cdots & a_{2,m} \\
 \vdots  & \vdots & & \vdots \\
 a_{k,1} & a_{k,2} & \cdots & a_{k,m} \\
 \vdots  & \vdots & & \vdots \\
-a_{l,1} & a_{l,2} & \cdots & a_{l,m} 
+a_{l,1} & a_{l,2} & \cdots & a_{l,m}
 \end{pmatrix},
 \text{ where } a_{k,j} \in \BF_2.
 \end{equation}
@@ -1269,7 +1253,7 @@ d_{2,n} & \cdots & d_{2,1} \\
 d_{k,n} & \cdots & d_{k,1} \\
 \vdots & & \vdots \\
 d_{m,n} & \cdots & d_{m,1} \\
-\end{pmatrix}, 
+\end{pmatrix},
 \text{ where } d_{k,i} \in \BF_2.
 \end{equation}
 This way each row can be represented by a bit vector, with lowest bit right.
@@ -1284,7 +1268,7 @@ a_{2,1} & a_{2,2} & \cdots & a_{2,m} \\
 \vdots  & \vdots & & \vdots \\
 a_{k,1} & a_{k,2} & \cdots & a_{k,m} \\
 \vdots  & \vdots & & \vdots \\
-a_{l,1} & a_{l,2} & \cdots & a_{l,m} 
+a_{l,1} & a_{l,2} & \cdots & a_{l,m}
 \end{array}
 \right.
 \left|
@@ -1335,7 +1319,7 @@ Please see \cite{hefferon2020linear} for the proof.
 In a first step we reduce using Gauss's method an augmented matrix $B$ to echolon form.
 As the elements of our matrix are in $\BF_2$,
 all row leading entries are $1$. In a second step we eliminate all other
-non zero entries in each column by combining 
+non zero entries in each column by combining
 upwards. \cite[50]{hefferon2020linear}.
 Finally we count the remaining number of rows. This is the rank $rk(B)$ of the matrix, the maximum number of linearly
 independent rows.
@@ -1364,7 +1348,7 @@ There are four cases of linear equations to consider when computing the solution
 \item[Overdetermined]
 There are more equations than variables. No solution $S = \{ \}$.
 \item[Contradiction]
-The system of equations contains a contradictory equation of form: $0 = d_k$. No solution $S = \{ \}$. 
+The system of equations contains a contradictory equation of form: $0 = d_k$. No solution $S = \{ \}$.
 \item[One unique solution]
 The Gauss-Jordan reduction has converted the system of equations to row reduced echolon form, and
 the matrix on the left hand is in diagonal form. Each line has the form
@@ -1374,7 +1358,7 @@ the matrix on the left hand is in diagonal form. Each line has the form
 So there is only one coefficient $a_{k,j}$, the pivot, with value $1$ on the left-hand side.
 Here we get a solution value for $v_{j} = d_k$ and the solution set has only one element.
 The matrix $A$ is a diagonal matrix and its rank equals its size $n$. The solution is named partial solution
-\cite{Deisenroth2020_mml} 
+\cite{Deisenroth2020_mml}
 \begin{equation}
 S = \{(v_j) | A v = d \}.
 \end{equation}
@@ -1396,7 +1380,7 @@ S = \{v + \sum_{i=1}^l \lambda_i r_i\}, \quad i = 1, \dots, \dim(R), \quad \lamb
 \begin{algorithm}[XOR-SAT Solution Set]
 An augmented matrix $B$ in row reduced echolon form with count $h \le n$ of
 columns of the right-hand side, can be used to determine the
-solution of a linear system of equations. Here $h$ is the dimension of the solution vector space. 
+solution of a linear system of equations. Here $h$ is the dimension of the solution vector space.
 \begin{enumerate}
 \item If the matrix has a solution and the rank equals the size of
 the matrix the vector of vectors on the right
@@ -1404,28 +1388,28 @@ hand side is the partial solution.
 \item Otherwise the partial solution is the vector of the values of the right hand side, of the
 pivot rows. The other values are zero.
 The homogenous solution is computed using an adopted version of the so called "Minus-1-Trick" see
-\cite[p. 32]{Deisenroth2020_mml} \cite{jaenich2008}. 
+\cite[p. 32]{Deisenroth2020_mml} \cite{jaenich2008}.
 We start with a matrix $B$ in row reduced echolon form without zero rows
 as in equation (\ref{def:augmentedmatrix})
 \begin{equation}
 B = \begin{pmatrix}
    1   &    *   & \cdots &    *   &    0   &    *   & \cdots &   *    &    0   & * & \cdots & * \\
    0   &    0   & \cdots &    0   &    1   &    *   & \cdots &   *    & \vdots & \vdots & & \vdots \\
-\vdots & \vdots &        & \vdots &    0   & \vdots &        & \vdots & \vdots & \vdots & & \vdots \\ 
-\vdots & \vdots &        & \vdots & \vdots & \vdots &        & \vdots &    0   & \vdots & & \vdots \\ 
+\vdots & \vdots &        & \vdots &    0   & \vdots &        & \vdots & \vdots & \vdots & & \vdots \\
+\vdots & \vdots &        & \vdots & \vdots & \vdots &        & \vdots &    0   & \vdots & & \vdots \\
    0   &    0   & \cdots &    0   &    0   &    0   & \cdots &   0    &    1   & * & \cdots & *
 \end{pmatrix},
 \end{equation}
-where * is either $0$ or $1$. The columns $j_1, \dots, j_l$ with the pivots are the standard unit vectors 
-$e_1, \dots, e_l \in \BE$. We extend this matrix to an $n \times n$ matrix $\tilde{B}$ by adding $n - l$ rows 
+where * is either $0$ or $1$. The columns $j_1, \dots, j_l$ with the pivots are the standard unit vectors
+$e_1, \dots, e_l \in \BE$. We extend this matrix to an $n \times n$ matrix $\tilde{B}$ by adding $n - l$ rows
 of the form $\begin{pmatrix}0 & \cdots & 0 & 1 & 0 & \cdots & 0\end{pmatrix}$
-so that the diagonal of the augmented matrix contains only $1$. The the columns added to $\tilde{B}$ are 
+so that the diagonal of the augmented matrix contains only $1$. The the columns added to $\tilde{B}$ are
 solutions of the homogenous system of equations $B x = \0$. These columns form the null space.
 \end{enumerate}
 \end{algorithm}
 \begin{implementation}
-The function~\texttt{(bm *BitMatrix) GeneralSolutionFromRref(rhColumns int)} 
-\texttt{([]int, [][]uint8, error)} 
+The function~\texttt{(bm *BitMatrix) GeneralSolutionFromRref(rhColumns int)}
+\texttt{([]int, [][]uint8, error)}
 of \texttt{bitmatrix.go} computes the
 general solution of an augmented matrix in row reduced echolon form.
 
