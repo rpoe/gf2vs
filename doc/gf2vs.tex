@@ -80,7 +80,7 @@
 
 \title{Vector space of bit vectors}
 \author{Ralf Poeppel \\ \url{mailto:ralf@poeppel-familie.de}}
-\date{2026-11-22}
+\date{2026-12-01}
 
 \begin{document}
 
@@ -118,7 +118,7 @@ These are the basic elements for numerical computing.
 In computer science natural numbers are named unsigned integers.
 In the programming language \texttt{Go} unsigned integers are of type \texttt{uint}.
 
-Bit vectors are used in compouter science for logical and arithmetic operations of numbers and
+Bit vectors are used in computer science for logical and arithmetic operations of numbers and
 in combinatorical algorithms and coding theory \cite{knuth:taocp_v4_f1, Hill2004}.
 
 A set of bit vectors of the same length forms a vector space.
@@ -343,15 +343,15 @@ D. E. Knuth \cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them.
 Bit vectors of a vector space are of \texttt{type GF2Vector struct} in \texttt{gf2vs.go}. An array representation is the
 \texttt{type BitVector []uint8} in \texttt{bitmatrix.go}. In addition the representation of a bit vector as a uint is used.
 The three versions differ in the size of the supported bit vectors .
-The result of operations involving bit vectors depends on the size $dim$ of the vector space.
+The result of operations involving bit vectors depends on the size, resp. dimension $n$ of the vector space.
 For a given processor, the possible values depend on the size of the machine word $\mathsf{w}$.
 In \texttt{Go} this value is available at runtime in the
 variable $\mathsf{w} = \texttt{math.UintSize}$. This is mostly $32$ or $64$. The sources uses this value for range checking.
 \begin{description}
 \item[\texttt{GF2Vector}] 
-Supported values are $0 < dim < \mathsf{w}$.
-\item[\texttt{uint}] Fixed size vector. Dimension of the vector space is $dim = \mathsf{w}$.
-\item[\texttt{BitVector}] Arbitrary vector space with $0 < dim < 2^{\mathsf{w}}$.
+Supported values are $0 < n < \mathsf{w}$.
+\item[\texttt{uint}] Fixed size vector. Dimension of the vector space is $n = \mathsf{w}$.
+\item[\texttt{BitVector}] Arbitrary vector space with $0 < n < 2^{\mathsf{w}}$.
 \end{description}
 \end{implementation}
 
@@ -404,8 +404,16 @@ e_i := (x_k),
 \begin{remark}
 The identity elements of addition and multiplication are identical for the
 fields $\BC, \BR, \BQ, \BZ, \BN, \BF$ and the unit vectors are
-identical for all finite vector spaces over each of these fields.
+identical for all finite vector spaces over each of these fields. We use the name standard unit vectors too.
 \end{remark}
+
+\begin{definition}[Set of unit vectors]\label{def:setE}
+We define the subset of unit vectors $\BE$.
+$\BE$ is the subset of all unit vectors of a vector space $\BF_2^n$
+\begin{equation}
+\BE := \{e_i\}, \quad e_i \in \BF_2^n.
+\end{equation}
+\end{definition}
 
 \section{Relation of Bit Vectors and Natural Numbers}
 
@@ -487,7 +495,7 @@ computer for the programming language. This limits on most hardware architecture
 of the vectors used to represent integers.
 The Go package~\texttt{gf2vs} supports vector spaces of arbitrary length, up to $n = 2^{\mathsf{w}}$.
 Conversion from the integral type \texttt{uint} is by the functions \texttt{NewGF2Vector} and \texttt{NewBitVector}.
-The reverse connversion is by the polymorphic function \texttt{Val}.
+The reverse conversion is by the polymorphic function \texttt{Val}.
 The operations on unsigned integer in programming languages are numerical operations $+, -, \cdot,$ as defined for $\BN$
 and bitvector operations. In \texttt{Go} these are NOT: $\verb|^|$, OR: $\|$, XOR: \verb|^|, AND: $\&$.
 \end{implementation}
@@ -631,7 +639,7 @@ and the sum equals zero:~$\|\0\| = \sum_{i=1}^{n} |0| = 0$.
 \end{enumerate}
 \item Absolute homogeneity $ \| \lambda \cdot x\| = |\lambda| \cdot \| x\|$. \\
 Factoring a scalar out of the norm results in that factor being multiplied as an absolute value.
-For any scalar $\lambda \in \BF$ and any vector $x \in \BF^n$,
+For any scalar $\lambda \in \BF_2$ and any vector $x \in \BF_2^n$,
 the following holds: $\|\lambda x\| = \sum_{i=1}^{n} |\lambda x_i|$
 Using the multiplicative property of the absolute value
 $|\lambda x_i| = |\lambda| \cdot |x_i|$,
@@ -640,10 +648,10 @@ Since the scalar $|\lambda|$ is constant for all terms in the sum,
 we can factor it out: $\|\lambda x\| = |\lambda| \cdot \sum_{i=1}^{n} |x_i| = |\lambda| \cdot \|x\|$.
 \item Subadditivity / Triangle inequality $\|x + y\| \le \| x \| + \| y \|$, \\
 The norm of the sum of two vectors is never greater than the sum of the individual norms.
-For two vectors $x, y \in \BF^n$, the following holds: $\|x + y\| = \sum_{i=1}^{n} |x_i + y_i|$.
+For two vectors $x, y \in \BF_2^n$, the following holds: $\|x + y\| = \sum_{i=1}^{n} |x_i + y_i|$.
 From the definition of addition, equation (\ref{def:opaddition}) and the definition
 of the absolut value (\ref{def:value}) we know the absolut value of the sum of
-two numbers $x_i, y_i \in \BF$ is never greater than the sum of their absolute values $|x_i + y_i| \le |x_i| + |y_i|$.
+two numbers $x_i, y_i \in \BF_2$ is never greater than the sum of their absolute values $|x_i + y_i| \le |x_i| + |y_i|$.
 Based on the rules for summation, we can split
 $\|x + y\| \le \sum_{i=1}^{n} (|x_i| + |y_i|)$ into two separate
 sums: $\|x + y\| \le \sum_{i=1}^{n} |x_i| + \sum_{i=1}^{n} |y_i|$.
@@ -830,8 +838,8 @@ U \bigtriangleup W = \{x : x \in U \oplus x \in W \}
 \subsection{Linear Combinations and Span}
 
 \begin{definition}[Linear combination]
-A linear combination of a set of vectors $\{ x_1, \dots, x_m \}$ in $\BF_2^n$ is a vector $v$ of the form
-\footnote{adapted from \cite[Def 2.2]{Axler2024}}.
+A linear combination of a set of vectors $\{ x_1, \dots, x_m \}$ in $\BF_2^n$ is a vector $v$ of the form,
+adapted from \cite[Def 2.2]{Axler2024}.
 \begin{equation}
 v = a_1 x_1 + \dots + a_m x_m,
 \end{equation}
@@ -847,9 +855,9 @@ a generating set, or spanning set.
 \begin{definition}[Span]
 The set of all linear combinations of a set of vectors
 $S := \{x_1, \dots, x_m\} \subseteq \BF_2^n$ is called the span of $\{x_1, \dots, x_m\}$
-denoted by $\spn(S) = \spn(\{x_1, \dots, x_m\})$.
+denoted by $\spn(S) = \spn(\{x_1, \dots, x_m\})$,
+as in \cite[Def 2.4]{Axler2024}.
 In other words
-\footnote{adapted from \cite[Def 2.4]{Axler2024}}.
 \begin{equation}
 \spn(S) = \spn(\{x_1, \dots, x_m\}) = \{ a_1 x_1 + \cdots, + a_m x_m : a_1, \dots, a_m \in \BF \}
 \subseteq \BF_2^n.
@@ -858,14 +866,9 @@ The span of the empty set $\{ \}$ is defined to be $\spn(\{\}) = \{ \0 \}$.
 \end{definition}
 
 \subsection{Set of Unit Vectors}
-We define the subset of unit vectors $\BE$.
-\begin{definition}[Set of unit vectors]  $\BE$ is the subset of all unit vectors of a vector space $\BF_2^n$
-\begin{equation}
-\BE := \{e_i\}, \quad e_i \in \BF_2^n.
-\end{equation}
-\end{definition}
 
-The subset $\BE$ forms a generating system. Each vector $v$ of $\BF_2^n$ is a linear combination of scalars $a_i$ and the $e_i$:
+The subset $\BE$ see definition \ref{def:setE} forms a generating system.
+Each vector $v$ of $\BF_2^n$ is a linear combination of scalars $a_i$ and a vector $e_i$:
 \begin{equation}
 v = \sum_{i=1}^n a_i e_i, \enspace a_i \in \BF_2,
 \enspace e_i \in \BE, \quad \forall v \in \BF_2^n.
@@ -894,7 +897,7 @@ The subset $\BE$ is one basis of the vector space $\BF_2^n$.
 \end{theorem}
 \begin{proof}
 Every vector $x \in \BF_2^n$ can be written as a linear combination of
-of unit vectors $e_i$ as the unit vectors are linear independent.
+of unit vectors $e_i$, as the unit vectors are linear independent.
 \begin{equation}
 x = \sum_{i=1}^n a_i e_i, \quad a_i \in \BF, e_i \in \BE, \quad \forall x \in \BF_2^n.
 \label{proof:basis}
@@ -918,8 +921,8 @@ As per equation (\ref{orthognality}) the $e_i$ are pair-wise orthogonal and as p
 
 \begin{definition}[Dimension]
 The dimension of a finite-dimensional vector space is the length of any basis of the vector space.
-The dimension of a finite-dimensional vector space $\BF_2^n$ is denoted by $dim \BF_2^n$ see \cite[Definition 2.35]{Axler2024}.
-Here we have $dim \BF_2^n = n$.
+The dimension of a finite-dimensional vector space $\BF_2^n$ is denoted by $\dim(\BF_2^n)$ see \cite[Definition 2.35]{Axler2024}.
+Here we have $\dim(\BF_2^n) = n$.
 \end{definition}
 
 \begin{definition}[Unit Hypercube] The unit hypercube $H$ \cite{Walser2014} is the hypercube with edges of length $1$
@@ -936,14 +939,14 @@ with edges of length $1$ in $\BF_2^n$.
 \begin{equation}
 \rho : \BE \to \BF_2^n, \quad \rho(H) = \sum_{i=1}^n e_i = \bigvee_{i=1}^n e_i.
 \end{equation}
-The inverse function computes a basis for a vector $x$.
+The inverse function computes a basis for a vector $x$. These are the edges of the hypercube with diagonal $x$.
 \begin{equation}
 \rho^{-1} : \BF_2^n \to \BE, \quad \rho^{-1}(x) = \{e_i : x_i = 1, i = 1, \dots, n\}
 \label{rhoinverse}
 \end{equation}
 \end{definition}
 \begin{remark}
-The hamming weight of a diagonal vector equals the dimension of a vector space.
+The hamming weight of a diagonal vector equals the dimension of the vector space of the hypercube.
 \end{remark}
 \begin{remark}
 For the hypercube of all unit vectors, $H = \BE$ the diagonal is $\1$ the ones vector.
@@ -968,7 +971,7 @@ and use this diagonal vector $d$ for determining the minimal canonical basis $\B
 \end{algorithm}
 \begin{implementation}
 In \texttt{gf2vs.go} we use the diagonal vector for storing the basis of any vector space. The function
-\texttt{set.GF2Diagonal() *GF2Vector} returns the diagonal vector and the function
+\texttt{set.GF2Diagonal() *GF2Vector} returns the diagonal vector of a set of vectors and the function
 \texttt{set.GF2VectorSpaceBase() GF2VectorSet} returns the basis of any vector space.
 \end{implementation}
 
@@ -1061,12 +1064,12 @@ $V_1 + \dots + V_m$, with the $\oplus$ notation serving as an indication that th
 \begin{definition}[Complement]
 Let $U$ be a subspace of $\BF_2^n$. Then a {\em complement} $W$ of $U$ in $\BF_2^n$ is defined as a
 subspace of $\BF_2^n$ such that $U\oplus W = \BF_2^n$ holds. This means $U + W = \BF_2^n$ holds,
-and this sum is an inner sum \footnote{adopted from \cite{wikibook_en_2024_ComplementsVectorSpaces}}.
+and this sum is an inner sum, adopted from \cite{wikibook_en_2024_ComplementsVectorSpaces}.
 \end{definition}
 \begin{definition}[Orthogonal Complement, $U^\perp$]
 If $U$ is a subset of $\BF_2^n$, then the orthogonal complement of $U$, denoted by $U^\perp$,
-is the set of all vectors in $\BF_2^n$ that are orthogonal to every vector in $U$
-\footnote{adopted from \cite[Definition 6.46]{Axler2024}}:
+is the set of all vectors in $\BF_2^n$ that are orthogonal to every vector in $U$,
+adopted from \cite[Definition 6.46]{Axler2024}:
 \begin{equation}
 U^\perp = \{v \in \BF_2^n : \langle u, v \rangle = 0, \forall u \in U\}
 \end{equation}
@@ -1131,7 +1134,7 @@ and $\rho(\BE_W) = d_W$.
 Then the following equivalences hold.
 \begin{alignat}{2}
 U \oplus W & = \BF_2^n, \\
-dim U + dim W & =  dim \BE \ & =  n, \\
+\dim(U) + \dim(W) & =  \dim(\BE) \ & =  n, \\
 d_U + d_W & =  d_{\BE} &  =  \1, \\
 <d_U, d_W> & = 0, \\
 W = U^\perp.
@@ -1180,7 +1183,7 @@ v_1 + a_2 v_2 + a_3 v_3 + \dots + a_m v_m
 the numbers $a_1, \dots, a_m \in \BF_2$ are the combination's coefficients.
 A {\em linear equation} in the variables $v_1, \dots, v_m \in \BF_2^n$
 has the form $a_1 v_1 + a_2 v_2 + a_3 v_3 + \dots + a_m v_m = d$
-where $d \in \BF_2^n$ is the {\em constant}.
+where $d \in \BF_2^n$ is named the {\em constant}.
 
 An $m$-tuple $(s_1, s_2, \dots, s_m) \in \BF_2^n$ is a {\em solution} of, or {\em satisfies}, that equation
 if substituting the numbers $s_1, \dots, s_m$ for the variables gives a true statement:
@@ -1314,7 +1317,7 @@ in its column \cite[51]{hefferon2020linear}.
 We name the leading variable of a row of a system of linear equations pivot or pivot element \cite{Leon2020}.
 \end{definition}
 \begin{definition}[Rank]
-The rank $rk$ of a system of linear equations is the maximum number of linearly independent rows.
+The rank $rk$ of a system of linear equations, resp. the corresponding matrix, is the maximum number of linearly independent rows.
 \end{definition}
 \begin{theorem}[Gauss’s Method]
 If a linear system of equations is changed to another by one of these operations
@@ -1329,8 +1332,8 @@ then the two systems have the same set of solutions.\cite[4]{hefferon2020linear}
 Please see \cite{hefferon2020linear} for the proof.
 \end{proof}
 \begin{algorithm}[Gauss-Jordan Reduction]
-In a first step we reduce Gauss's method an augmented matrix $B$ to echolon form.
-As the elements of our matrix are in $\BF_2$
+In a first step we reduce using Gauss's method an augmented matrix $B$ to echolon form.
+As the elements of our matrix are in $\BF_2$,
 all row leading entries are $1$. In a second step we eliminate all other
 non zero entries in each column by combining 
 upwards. \cite[50]{hefferon2020linear}.
@@ -1342,7 +1345,7 @@ The function~\texttt{(bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int)
 of \texttt{bitmatrix.go} computes the
 row reduced echolon form of bitmatrix \texttt{bm} having a right-hand side matrix $d$ with
 \texttt{rightHandColumns}~columns.
-It returns the rank of the matrix and \texttt{ok = true} if there is no contradictory equation and
+It returns the rank of the matrix and \texttt{true} if there is no contradictory equation and
 not any error of the input values is detected.
 \end{implementation}
 
@@ -1352,7 +1355,7 @@ not any error of the input values is detected.
 Let $A$ be a $m \times n$ matrix. Let $S$ denote the set of all solutions to the homogeneous
 system $A x = \0 $ \cite[p. I37]{Leon2020}. Thus, $R = \{ x \in \BF_2^n | A x = \0 \}$. The set of all solutions of
 the homogenous system $A x = \0$ forms a subspace of $\BF_2^n$. This subspace $R$ is called the null space of $A$.
-Written as set $R = \{r_1, \dots r_l\}$ where $l  = dim (R) = n - rk(A)$ is the dimension of the null space.
+Written as set $R = \{r_1, \dots r_l\}$ where $l  = \dim(R) = n - rk(A)$ is the dimension of the null space.
 \end{definition}
 
 We can compute the solution set $S$ from the linear equations equivalent to the matrix $A$ in row reduced echolon form.
@@ -1370,7 +1373,7 @@ the matrix on the left hand is in diagonal form. Each line has the form
 \end{equation}
 So there is only one coefficient $a_{k,j}$, the pivot, with value $1$ on the left-hand side.
 Here we get a solution value for $v_{j} = d_k$ and the solution set has only one element.
-The rank of the matrix $A$ equals its size $n$. The solution is named partial solution
+The matrix $A$ is a diagonal matrix and its rank equals its size $n$. The solution is named partial solution
 \cite{Deisenroth2020_mml} 
 \begin{equation}
 S = \{(v_j) | A v = d \}.
@@ -1386,7 +1389,7 @@ The solution set consists of the particular solution and the homogenuos solution
 Every solution $s$ has the form $s = v + w$, with $w \in \spn( R )$. With parameters $\lambda_i \in \BF_2$ the
 solution set is:
 \begin{equation}
-S = \{v + \sum_{i=1}^l \lambda_i r_i\}, \quad i = 1, \dots, dim(R), \quad \lambda_i \in \BF_2, \quad r_i \in R \subset \BF_2^n.
+S = \{v + \sum_{i=1}^l \lambda_i r_i\}, \quad i = 1, \dots, \dim(R), \quad \lambda_i \in \BF_2, \quad r_i \in R \subset \BF_2^n.
 \end{equation}
 \end{description}
 
@@ -1417,7 +1420,7 @@ where * is either $0$ or $1$. The columns $j_1, \dots, j_l$ with the pivots are 
 $e_1, \dots, e_l \in \BE$. We extend this matrix to an $n \times n$ matrix $\tilde{B}$ by adding $n - l$ rows 
 of the form $\begin{pmatrix}0 & \cdots & 0 & 1 & 0 & \cdots & 0\end{pmatrix}$
 so that the diagonal of the augmented matrix contains only $1$. The the columns added to $\tilde{B}$ are 
-solutions of the homogenous system of equations $B x = \0$. The columns form the null space.
+solutions of the homogenous system of equations $B x = \0$. These columns form the null space.
 \end{enumerate}
 \end{algorithm}
 \begin{implementation}
