@@ -537,12 +537,9 @@ We define the mapping $| \cdot |$ to formally map a bit vector from $\BF_2^n$ to
 \end{equation}
 \end{definition}
 
-\TODO
-
 \subsection{Norm}
-
-The addition in the field $\BF_2$ is modulo~2. Hence each sum in $\BF_2$ evaluates to either $0$ or $1$.
-In particular, for $x \in \BF_2^n$ we have
+Addition in the field $\BF_2$ is performed modulo~2, so every sum in $\BF_2$ evaluates to either $0$ or $1$.
+In particular, for $x \in \BF_2^n$, we have
 \begin{equation}
 \left( \sum_{i=1}^n x_i \right)\bmod 2 = \left\{
 \begin{array}{ll}
@@ -552,11 +549,9 @@ In particular, for $x \in \BF_2^n$ we have
 \right.
 \label{sumInGf2}
 \end{equation}
-From this it follows that we cannot directly use the usual norm definitions (as over $\BR$) to measure vector length in~$\BF_2^n$.
-
+Consequently, we cannot directly apply standard norm definitions (such as those over $\BR$) to measure vector length in~$\BF_2^n$.
 \begin{definition}[Hamming weight]
-In coding theory \cite{Hamming1950, wikipedia_en_2025_HammingWeight} the Hamming weight (number of 1-entries)
-of a vector $x \in \{0, 1\}^n$ is defined as
+In coding theory~\cite{Hamming1950, wikipedia_en_2025_HammingWeight}, the Hamming weight (number of $1$-entries) of a vector $x \in {0, 1}^n$ is defined as
 \begin{equation}
 \begin{array}{ll}
 w_H : \BF_2^n \rightarrow \BN, & w_H(x) = | \{i \in \{1, \dots, n\} : x_i = 1\}|.
@@ -564,130 +559,117 @@ w_H : \BF_2^n \rightarrow \BN, & w_H(x) = | \{i \in \{1, \dots, n\} : x_i = 1\}|
 \end{equation}
 \end{definition}
 \begin{implementation}
-In most programming languages a library function for computing the Hanming Weight is provided.
-In the language C the function is named popcount() and in the language Go it is the
-function ~\texttt{OnesCount(x~uint)~int} in package~\texttt{math/bits} and \texttt{OnesCount(x *GF2Vector)~int} in \texttt{gf2vs.go}.
+Most programming languages provide a built-in or library function for computing the Hamming weight.
+In \texttt{C}, this function is commonly named \texttt{popcount()}, whereas in \texttt{Go} it is provided as \texttt{OnesCount(x~uint)~int} in package~\texttt{math/bits} and as \texttt{OnesCount(x *GF2Vector)~int} in \texttt{gf2vs.go}.
 \end{implementation}
 \begin{definition}[Hamming distance]
-Associated to the Hamming weight is the Hamming distance $d_H$:
+Associated with the Hamming weight is the Hamming distance $d_H$:
 \begin{equation}
 \begin{array}{ll}
 d_H : \BF_2^n \times \BF_2^n \rightarrow \BN, & d_H(x, y) = w_H(x + y).
 \end{array}
 \end{equation}
 \end{definition}
-
-If we first apply operation absolute value $| \cdot |$ we map a vector from $\BF_2^n \to \BN^n$,
-by embedding $\BF_2^n = \{0, 1\}^n \subset \BR^n$. By this mapping we overcome the limitation of equation
-(\ref{sumInGf2}).
-On vectors $y = (y_i)$ in $\BR^n$ norms are defined
-and we get for example:
+By first applying the absolute value mapping $| \cdot |$, we map a vector from $\BF_2^n$ to $\BN^n$
+and embed $\BF_2^n = {0, 1}^n \subset \BR^n$, thereby overcoming the limitation of
+equation~(\ref{sumInGf2}).
+For vectors $y = (y_i)$ in $\BR^n$, standard norms are well defined; for instance:
 \begin{equation}
 \| y \|_1 = \sum_{i=1}^n | y_i | = w_H(y).
 \end{equation}
-In $\BR^n$ the norm $\| y \|_1$ is named $\ell_1$-norm see \cite{Forster2016_Analysis_1, Mathworld2025:L1-Norm}.
-This norm is sometimes called absolute-value
-norm~\cite{wikipedia_en_2025_NormMathematics}.
-Obviously it equals the Hamming weight on bit vectors.
-We use the Hamming weight and define it to be the norm $\| x\| $ of a bit vector $x$.
+In $\BR^n$, the norm $| y |_1$ is called the $\ell_1$-norm~\cite{Forster2016_Analysis_1,
+Mathworld2025:L1-Norm} or absolute-value norm~\cite{wikipedia_en_2025_NormMathematics}.
+On bit vectors, it coincides with the Hamming weight, which we adopt as the norm
+$| x |$ of a bit vector $x$.
 
-\begin{definition}{Bit vector norm}
+\begin{definition}[Bit vector norm]
 \begin{equation}
 \| \cdot \| : \BF_2^n \to \BN, \quad \| x \| = \sum_{i=1}^n |x_i|,
 \label{def:norm}
 \end{equation}
 \end{definition}
-The value of the norm of a vector in $\BF_2^n$ is an element of the set $\{0, 1, \dots, n\} = \BN \subset \BZ \subset \BR$.
+The norm of any vector in $\BF_2^n$ takes a value in the set
+$\{0, 1, \dots, n\} = \BN \subset \BZ \subset \BR$.
 
-\begin{theorem} The bit vector norm is a norm. \end{theorem}
+\begin{theorem} The bit vector norm is a valid norm. \end{theorem}
 \begin{proof}
-To prove that equation (\ref{def:norm}) defines a norm, it must satisfy the three norm axioms: positive definiteness,
-absolute homogeneity, and the triangle inequality.
+To prove that equation~(\ref{def:norm}) defines a norm, we show that it satisfies
+the three norm axioms: positive definiteness, absolute homogeneity, and the triangle inequality.
 \begin{enumerate}
-\item Positive definiteness \
+\item Positive definiteness:
 \begin{enumerate}
-\item Non-negativity $\| x \| \ge 0$.
-
-Since the absolute value of a bit $x_i$ is always greater than or equal to zero $|x_i| \ge 0$ the
-sum of these absolute values is also never negative. $\|x\| = \sum_{i=1}^{n} |x_i| \ge 0$.
-\item Definiteness $\| x \| = 0 \Leftrightarrow x = \0$.
+\item Non-negativity: $| x | \ge 0$.
+Since the absolute value of a bit $x_i$ satisfies $|x_i| \ge 0$, the sum of these
+absolute values is never negative: $|x| = \sum_{i=1}^{n} |x_i| \ge 0$.
+\item Definiteness: $| x | = 0 \Leftrightarrow x = \0$.
 \begin{description}
-\item[$\implies :$]Let $\|x\| = 0$. This means $\sum_{i=1}^{n} |x_i| = 0$.
-Since the absolute value of a bit is never negative ($|x_i| \ge 0$),
-this sum can equal $0$ only if every single term is $0$.
-Thus $|x_i| = 0$ must hold for all $i \in \{1, 2, \dots, n\}$.
-It follows a vector with all $x_i = 0$, corresponds exactly to the zero vector $x = \0$.
-\item[$\impliedby $:] If $x = \0$, then each component $x_i = 0$. Consequently, $|x_i| = 0$ as well,
-and the sum equals zero:~$\|\0\| = \sum_{i=1}^{n} |0| = 0$.
+\item[$\implies :$] Let $|x| = 0$, which means $\sum_{i=1}^{n} |x_i| = 0$.
+Since $|x_i| \ge 0$ for every bit, this sum can equal $0$ only if every single term is $0$.
+Thus, $|x_i| = 0$ must hold for all $i \in {1, 2, \dots, n}$, which corresponds
+precisely to the zero vector $x = \0$.
+\item[$\impliedby :$] If $x = \0$, then each component $x_i = 0$. Consequently,
+$|x_i| = 0$ for all $i$, and the sum equals zero:~$|\0| = \sum_{i=1}^{n} |0| = 0$.
 \end{description}
 \end{enumerate}
-\item Absolute homogeneity $ \| \lambda \cdot x\| = |\lambda| \cdot \| x\|$. \\
-Factoring a scalar out of the norm results in that factor being multiplied as an absolute value.
-For any scalar $\lambda \in \BF_2$ and any vector $x \in \BF_2^n$,
-the following holds: $\|\lambda x\| = \sum_{i=1}^{n} |\lambda x_i|$
-Using the multiplicative property of the absolute value
-$|\lambda x_i| = |\lambda| \cdot |x_i|$,
-we obtain: $\|\lambda x\| = \sum_{i=1}^{n} (|\lambda| \cdot |x_i|)$
-Since the scalar $|\lambda|$ is constant for all terms in the sum,
-we can factor it out: $\|\lambda x\| = |\lambda| \cdot \sum_{i=1}^{n} |x_i| = |\lambda| \cdot \|x\|$.
-\item Subadditivity / Triangle inequality $\|x + y\| \le \| x \| + \| y \|$, \\
-The norm of the sum of two vectors is never greater than the sum of the individual norms.
-For two vectors $x, y \in \BF_2^n$, the following holds: $\|x + y\| = \sum_{i=1}^{n} |x_i + y_i|$.
-From the definition of addition, equation (\ref{def:opaddition}) and the definition
-of the absolut value (\ref{def:value}) we know the absolut value of the sum of
-two numbers $x_i, y_i \in \BF_2$ is never greater than the sum of their absolute values $|x_i + y_i| \le |x_i| + |y_i|$.
-Based on the rules for summation, we can split
-$\|x + y\| \le \sum_{i=1}^{n} (|x_i| + |y_i|)$ into two separate
-sums: $\|x + y\| \le \sum_{i=1}^{n} |x_i| + \sum_{i=1}^{n} |y_i|$.
-This corresponds exactly to the definition of the norms of the individual vectors: $\|x + y\| \le \|x\| + \|y\|$.
+\item Absolute homogeneity: $| \lambda \cdot x| = |\lambda| \cdot | x|$. \\
+For any scalar $\lambda \in \BF_2$ and any vector $x \in \BF_2^n$, we have
+$|\lambda x| = \sum_{i=1}^{n} |\lambda x_i|$.
+Using the multiplicative property of the absolute value $|\lambda x_i| = |\lambda| \cdot |x_i|$,
+we obtain
+$|\lambda x| = \sum_{i=1}^{n} (|\lambda| \cdot |x_i|)$.
+Since $|\lambda|$ is independent of the summation index, we can factor it out:
+$|\lambda x| = |\lambda| \cdot \sum_{i=1}^{n} |x_i| = |\lambda| \cdot |x|$.
+\item Subadditivity / Triangle inequality: $|x + y| \le | x | + | y |$. \\
+For two vectors $x, y \in \BF_2^n$, we have $|x + y| = \sum_{i=1}^{n} |x_i + y_i|$.
+From the definition of addition in equation~(\ref{def:opaddition}) and the absolute
+value in equation~(\ref{def:value}), the absolute value of the sum of two bits
+$x_i, y_i \in \BF_2$ satisfies $|x_i + y_i| \le |x_i| + |y_i|$.
+Splitting the sum yields
+$|x + y| \le \sum_{i=1}^{n} (|x_i| + |y_i|) = \sum_{i=1}^{n} |x_i| + \sum_{i=1}^{n} |y_i| = |x| + |y|$.
 \end{enumerate}
-Since the bit vector norm satisfies all three axioms, it is a valid norm from a mathematical perspective.
+Since the bit vector norm satisfies all three axioms, it is a valid norm.
 \end{proof}
-
-\begin{remark} We view the norm of a vector as its length.  \end{remark}
+\begin{remark} We interpret the norm of a vector as its length. \end{remark}
 \begin{remark}
-As per definition (\ref{def:unitvector})
-the unit vectors are the only vectors with $1$ bit set,
-hence these are the only vectors with norm and length $1$ in the vector space.
+By definition~(\ref{def:unitvector}), unit vectors are the only vectors with
+exactly one $1$-bit set, and hence the only vectors of norm $1$ in the vector space:
 \begin{equation}
-\| e_i \| = 1 .
+| e_i | = 1.
 \label{normunitvector}
 \end{equation}
-For the constant vectors we have
+For the constant vectors, we have
 \begin{equation}
-\| \0 \| = 0, \enspace \| \1 \| = n.
+| \0 | = 0, \enspace | \1 | = n.
 \end{equation}
 \end{remark}
-
-\begin{definition}{Bit vector scalar product} is our definition of the scalar product, dot product \cite{Fischer2020, wikipedia_en_2025_DotProduct} or inner
-product of two vectors as given in equation~(\ref{def:innerproduct}):
+\begin{definition}[Bit vector scalar product] We define the scalar product (dot
+product~\cite{Fischer2020, wikipedia_en_2025_DotProduct} or inner product) of two vectors in $\BF_2^n$ as:
 \begin{equation}
-	\langle , \rangle : \BF_2^n \times \BF_2^n \to \BN, \quad \langle x , y \rangle \Leftrightarrow \| x \cdot y \|
-	= \sum_{i=1}^n |x_i \cdot y_i|.
+\langle \cdot, \cdot \rangle : \BF_2^n \times \BF_2^n \to \BN, \quad \langle x , y \rangle := | x \cdot y |
+= \sum_{i=1}^n |x_i \cdot y_i|.
 \label{def:innerproduct}
 \end{equation}
 \end{definition}
-The obtained value equals the standard scalar product of $x, y \in \{0, 1\}^n \subset \BR^n$
+The resulting value coincides with the standard Euclidean scalar product of $x, y \in {0, 1}^n \subset \BR^n$:
 \begin{equation}
 \begin{array}{ll}
-\langle , \rangle : \BR^n \times \BR^n \rightarrow \BR, & \langle x , y \rangle  = \sum_{i=1}^n x_i \cdot y_i.
+\langle \cdot, \cdot \rangle : \BR^n \times \BR^n \rightarrow \BR, & \langle x , y \rangle  = \sum_{i=1}^n x_i \cdot y_i.
 \end{array}
 \end{equation}
-
-\begin{theorem} The bit vector scalar product is a scalar product. \end{theorem}
+\begin{theorem} The bit vector scalar product is a valid scalar product. \end{theorem}
 \begin{proof}
-By computation we can easily proof the properties of the scalar product, for $x, y \in \BF_2^n$ and $\lambda \in \BF_2$:
+By direct computation, we prove that the scalar product axioms hold for all $x, x', y, y' \in \BF_2^n$ and $\lambda \in \BF_2$:
 \begin{enumerate}
-\item Bilinearity \
+\item Bilinearity: \
 \begin{enumerate}
 \item Distributivity in the first argument:
 $\langle x + x', y \rangle = \langle x, y \rangle + \langle x', y \rangle$.
 \begin{equation*}
 \begin{array}{rlr}
-	\langle x+x',y\rangle & =\sum _{i=1}^{n}|(x_i+x_i')y_i| & \text{(definition)}, \\
-	&=\sum _{i=1}^{n} |(x_i y_i + x_i' y_i)| & \text{(distributiv law for bits)}, \\
-	&=\sum _{i=1}^{n} |x_i y_i| + \sum_{i=1}^{n} |x_i' y_i| & \text{(sum splitting)},\\
-	&=\langle x,y\rangle +\langle x',y\rangle.
+\langle x+x',y\rangle & =\sum _{i=1}^{n}|(x_i+x_i')y_i| & \text{(definition)}, \\
+&=\sum _{i=1}^{n} |x_i y_i + x_i' y_i| & \text{(distributive law for bits)}, \\
+&=\sum _{i=1}^{n} |x_i y_i| + \sum_{i=1}^{n} |x_i' y_i| & \text{(sum splitting)},\\
+&=\langle x,y\rangle +\langle x',y\rangle.
 \end{array}
 \end{equation*}
 \item Distributivity in the second argument:
@@ -695,440 +677,402 @@ $\langle x, y + y' \rangle = \langle x, y \rangle + \langle x, y' \rangle$.
 \begin{equation*}
 \begin{array}{rlr}
 \langle x,y+y' \rangle & =\sum _{i=1}^{n}|x_i (y_i + y_i')|  & \text{(definition)}, \\
-	&=\sum _{i=1}^{n} |(x_i y_i + x_i y_i')| & \text{(distributiv law for bits)}, \\
-	&=\sum _{i=1}^{n} |x_i y_i| + \sum_{i=1}^{n} |x_i y_i'| & \text{(sum splitting)}, \\
-	&=\langle x,y\rangle +\langle x,y'\rangle.
+&=\sum _{i=1}^{n} |x_i y_i + x_i y_i'| & \text{(distributive law for bits)}, \\
+&=\sum _{i=1}^{n} |x_i y_i| + \sum_{i=1}^{n} |x_i y_i'| & \text{(sum splitting)}, \\
+&=\langle x,y\rangle +\langle x,y'\rangle.
 \end{array}
 \end{equation*}
 \item Homogeneity in the first argument:
-\(\langle \lambda x, y \rangle = \lambda \langle x, y \rangle\).
+$\langle \lambda x, y \rangle = \lambda \langle x, y \rangle$.
 \begin{equation*}
 \begin{array}{rlr}
-	\langle \lambda x,y\rangle & =\sum _{i=1}^{n} | (\lambda x_i) y_i |  & \text{(definition)}, \\
-	& =\sum _{i=1}^{n} | \lambda (x_i y_i) | & \text{(associative law of bits)}, \\
-	& =|\lambda| \sum _{i=1}^{n} |x_i y_i | & (|\lambda| \text{ independent of summation index}), \\
-	& = \lambda \langle x,y \rangle & (|\lambda| = \lambda).
+\langle \lambda x,y\rangle & =\sum_{i=1}^{n} | (\lambda x_i) y_i |  & \text{(definition)}, \\
+& =\sum_{i=1}^{n} | \lambda (x_i y_i) | & \text{(associative law for bits)}, \\
+& =|\lambda| \sum_{i=1}^{n} |x_i y_i | & (|\lambda| \text{ independent of summation index}), \\
+& = \lambda \langle x,y \rangle & (|\lambda| = \lambda).
 \end{array}
 \end{equation*}
 \item Homogeneity in the second argument:
-\(\langle x, \lambda y \rangle = \lambda \langle x, y \rangle\).
+$\langle x, \lambda y \rangle = \lambda \langle x, y \rangle$.
 \begin{equation*}
 \begin{array}{rlr}
-	\langle x, \lambda y \rangle & =\sum _{i=1}^{n} | x_i (\lambda y_i) |  & \text{(definition)}, \\
-	& =\sum _{i=1}^{n} | \lambda (x_i y_i) | & \text{(commutative and associative laws of bits)}, \\
-	& =|\lambda| \sum _{i=1}^{n} |x_i y_i | & (|\lambda| \text{ independent of summation index}), \\
-	& = \lambda \langle x,y \rangle & (|\lambda| = \lambda).
+\langle x, \lambda y \rangle & =\sum _{i=1}^{n} | x_i (\lambda y_i) |  & \text{(definition)}, \\
+& =\sum_{i=1}^{n} | \lambda (x_i y_i) | & \text{(commutative and associative laws for bits)}, \\
+& =|\lambda| \sum_{i=1}^{n} |x_i y_i | & (|\lambda| \text{ independent of summation index}), \\
+& = \lambda \langle x,y \rangle & (|\lambda| = \lambda).
 \end{array}
 \end{equation*}
 \end{enumerate}
-\item Commutativity
+\item Symmetry (commutativity):
 $\langle x, y \rangle = \langle y, x \rangle$.
 \begin{equation*}
 \begin{array}{rlr}
-	\langle x, y \rangle & =\sum _{i=1}^{n} | x_i y_i) |  & \text{(definition)}, \\
-	& =\sum _{i=1}^{n} | y_i x_i) | & \text{(commutative law of bits)}, \\
-	& =\langle y,x \rangle.
+\langle x, y \rangle & =\sum_{i=1}^{n} | x_i y_i |  & \text{(definition)}, \\
+& =\sum_{i=1}^{n} | y_i x_i | & \text{(commutative law for bits)}, \\
+& =\langle y,x \rangle.
 \end{array}
 \end{equation*}
-\item Positive definiteness \
+\item Positive definiteness: \
 \begin{enumerate}
-\item Non-negativity $\langle x, x\rangle \ge 0$. \\
-Since the absolute value of a product of bits $x_i \cdot x_i$ is always greater than or equal to zero $|x_i \cdot x_i| \ge 0$ the
-sum of these absolute values is also never negative. $\langle x, x\rangle  = \sum_{i=1}^{n} |x_i \cdot x_i| \ge 0$.
-\item Definiteness  $\langle x, x\rangle = 0 \Leftrightarrow x = \0$.
+\item Non-negativity: $\langle x, x\rangle \ge 0$. \\
+Since $|x_i \cdot x_i| \ge 0$ for every bit $x_i$, the sum is non-negative:
+$\langle x, x\rangle  = \sum_{i=1}^{n} |x_i \cdot x_i| \ge 0$.
+\item Definiteness: $\langle x, x\rangle = 0 \Leftrightarrow x = \0$.
 \begin{description}
-\item[$\implies :$] Let $\langle x, x\rangle = 0$. This means $\sum_{i=1}^{n} |x_i \cdot x_i| = 0$.
-This sum can equal $0$ only if every single term is $0$.
-Thus $x_i \cdot x_i = x_i  = 0$ must hold for all $i \in \{1, 2, \dots, n\}$.
-It follows a vector with all $x_i = 0$, corresponds exactly to the zero vector $x = \0$.
-\item[$\impliedby $:] If $x = \0$, then each component $x_i = 0$. Consequently, $|x_i \cdot x_i| = 0$ as well,
-and the sum equals zero:~$\langle \0, \0 \rangle = \sum_{i=1}^{n} |0 \cdot 0| = 0$.
+\item[$\implies :$] Let $\langle x, x\rangle = 0$, so $\sum_{i=1}^{n} |x_i \cdot x_i| = 0$.
+This sum vanishes only if every individual term is $0$.
+Thus, $x_i \cdot x_i = x_i = 0$ must hold for all $i \in {1, 2, \dots, n}$, meaning $x = \0$.
+\item[$\impliedby :$] If $x = \0$, then $x_i = 0$ for all $i$. Consequently, $|x_i \cdot x_i| = 0$, and $\langle \0, \0 \rangle = \sum_{i=1}^{n} |0 \cdot 0| = 0$.
 \end{description}
 \end{enumerate}
-\item Orthogonality $x \perp y : \langle x, y\rangle = 0, \langle x, \neg x \rangle = 0 \Leftrightarrow x \perp \neg x$
+\item Orthogonality: $x \perp y \Leftrightarrow \langle x, y\rangle = 0$. In particular, $\langle x, \neg x \rangle = 0 \Leftrightarrow x \perp \neg x$:
 \begin{description}
-\item[$\implies :$] Let $\langle x, \neg x \rangle = 0$. This means $\sum_{i=1}^{n} |x_i \cdot \neg x_i| = 0$.
-Since $x_i \cdot \neg x_i = 0$ for all $i \in \{1, \dots, n\}$. So $x \perp \neg x$.
-\item[$\impliedby $:] If $x \perp \neg x$, then $x_i \cdot \neg x_i = 0$ for each component.
-Consequently, $\langle x, \neg x \rangle = 0$ as well.
+\item[$\implies :$] Let $\langle x, \neg x \rangle = 0$, meaning $\sum_{i=1}^{n} |x_i \cdot \neg x_i| = 0$. Since $x_i \cdot \neg x_i = 0$ for all $i \in {1, \dots, n}$, we have $x \perp \neg x$.
+\item[$\impliedby :$] If $x \perp \neg x$, then $x_i \cdot \neg x_i = 0$ for each component, so $\langle x, \neg x \rangle = 0$.
 \end{description}
-In coding theory \cite{Lint1988} the orthogonal bit vector is called the dual code.
+In coding theory~\cite{Lint1988}, the orthogonal subspace of a linear code is called the dual code.
 \end{enumerate}
-Since the bit vector scalar product, defined here,
-satisfies all axioms of a scalar product it is a scalar product, a bilinear form in
-mathematical perspective.
+Since the bit vector scalar product satisfies all required axioms, it defines a valid scalar product.
 \end{proof}
-
-\begin{remark} The scalar product of two unit vectors is either $0$ or $1$ and both are either same or orthogonal to each other.
+\begin{remark} The scalar product of two unit vectors is either $0$ or $1$, meaning any two unit vectors are either identical or orthogonal to each other:
 \begin{equation}
 \langle e_i, e_j \rangle = \left\{
 \begin{array}{lll}
-	i = j, & 1, & \Rightarrow e_i = e_j\\
-	i \ne j & 0, & \Rightarrow e_i \perp e_j. \\
+1, & i = j & \Rightarrow e_i = e_j,\\
+0, & i \ne j & \Rightarrow e_i \perp e_j. \\
 \end{array}
-\right. \\
+\right.
 \label{orthognality}
 \end{equation}
-And we have these two identities:
+Furthermore, we have the following two identities:
 \begin{flalign}
-& \langle \1, \1 \rangle = n, \enspace \langle x, \neg x \rangle = 0;
+& \langle \1, \1 \rangle = n, \enspace \langle x, \neg x \rangle = 0.
 \end{flalign}
 \end{remark}
 \begin{implementation}
-This is function \texttt{ScalarProduct(a, b *GF2Vector)~int} in \texttt{gf2vs.go}.
+This operation is implemented by the function \texttt{ScalarProduct(a, b *GF2Vector)~int} in \texttt{gf2vs.go}.
 \end{implementation}
 
 \section{Sets of Bit Vectors}
-
-The vector space $\BF_2^n$ is a set consisting of $2^n$ vectors. Here we take a closer look at subsets of the
-vector space.
+The vector space $\BF_2^n$ is a finite set consisting of $2^n$ vectors. Here, we
+examine subsets of this vector space.
 \begin{implementation}
 Subsets are implemented as \texttt{type GF2VectorSet []*GF2Vector} in \texttt{gf2vs.go}.
 \end{implementation}
 
 \subsection{Set Operations}
-
-We define these operations on subsets $U, W$ of $\BF_2^n$.
-
+We define the standard set operations on subsets $U, W \subseteq \BF_2^n$:
 \begin{definition}[Complement]
 \begin{equation}
-U^c = \{x : x \not\in U \}.
+U^c = \{x \in \BF_2^n : x \not\in U \}.
 \end{equation}
 \end{definition}
 \begin{definition}[Union]
 \begin{equation}
-U \cup W = \{x : x \in U \vee x \in W \}.
+U \cup W = \{x \in \BF_2^n : x \in U \vee x \in W \}.
 \end{equation}
 \end{definition}
 \begin{definition}[Intersection]
 \begin{equation}
-U \cap W = \{x : x \in U \wedge x \in W \}.
+U \cap W = \{x \in \BF_2^n : x \in U \wedge x \in W \}.
 \end{equation}
 \end{definition}
 \begin{definition}[Difference]
 \begin{equation}
-U \setminus W = \{x : x \in U \wedge x \not\in W \}.
+U \setminus W = \{x \in \BF_2^n : x \in U \wedge x \not\in W \}.
 \end{equation}
 \end{definition}
 \begin{definition}[Symmetric Difference]
 \begin{equation}
-U \bigtriangleup W = \{x : x \in U \oplus x \in W \}
-%= (U \setminus W) \cup (W \setminus U) = (U \cup W) \setminus (U \cap W)
-.
+U \bigtriangleup W = \{x \in \BF_2^n : x \in U \oplus x \in W \}.
 \end{equation}
 \end{definition}
 
-
 \subsection{Linear Combinations and Span}
-
 \begin{definition}[Linear combination]
-A linear combination of a set of vectors $\{ x_1, \dots, x_m \}$ in $\BF_2^n$ is a vector $v$ of the form,
-adapted from \cite[Def 2.2]{Axler2024}.
+A linear combination of a list of vectors $( x_1, \dots, x_m )$ in $\BF_2^n$ is a
+vector $v$ of the form (adapted from \cite[Def. 2.2]{Axler2024}):
 \begin{equation}
 v = a_1 x_1 + \dots + a_m x_m,
 \end{equation}
 where $a_i \in \BF_2$ and $v \in \BF_2^n$.
 \end{definition}
-
 \begin{definition}[Generating System]
-We call the set of vectors $S := \{ x_1, \dots, x_m \} \subseteq \BF_2^n$ whose
-linear combinations form every vector in a vector space
-a generating set, or spanning set.
+A set of vectors $S := { x_1, \dots, x_m } \subseteq \BF_2^n$ whose linear
+combinations generate every vector in a vector space is called a generating set or spanning set.
 \end{definition}
-
 \begin{definition}[Span]
-The set of all linear combinations of a set of vectors
-$S := \{x_1, \dots, x_m\} \subseteq \BF_2^n$ is called the span of $\{x_1, \dots, x_m\}$
-denoted by $\spn(S) = \spn(\{x_1, \dots, x_m\})$,
-as in \cite[Def 2.4]{Axler2024}.
-In other words
+The set of all linear combinations of a set of vectors $S := \{x_1, \dots, x_m\} \subseteq \BF_2^n$
+is called the span of $S$, denoted by $\spn(S) = \spn(\{x_1, \dots, x_m\})$, as
+in \cite[Def. 2.4]{Axler2024}:
 \begin{equation}
-\spn(S) = \spn(\{x_1, \dots, x_m\}) = \{ a_1 x_1 + \cdots, + a_m x_m : a_1, \dots, a_m \in \BF \}
+\spn(S) = \spn(\{x_1, \dots, x_m\}) = \{ a_1 x_1 + \cdots + a_m x_m : a_1, \dots, a_m \in \BF_2 \}
 \subseteq \BF_2^n.
 \end{equation}
 The span of the empty set $\{ \}$ is defined to be $\spn(\{\}) = \{ \0 \}$.
 \end{definition}
-
 \subsection{Set of Unit Vectors}
-
-The subset $\BE$ see definition \ref{def:setE} forms a generating system.
-Each vector $v$ of $\BF_2^n$ is a linear combination of scalars $a_i$ and a vector $e_i$:
+The subset $\BE$ (see Definition~\ref{def:setE}) forms a generating system.
+Every vector $v \in \BF_2^n$ can be written as a linear combination of scalars
+$a_i \in \BF_2$ and unit vectors $e_i \in \BE$:
 \begin{equation}
-v = \sum_{i=1}^n a_i e_i, \enspace a_i \in \BF_2,
-\enspace e_i \in \BE, \quad \forall v \in \BF_2^n.
+v = \sum_{i=1}^n a_i e_i, \quad a_i \in \BF_2, \enspace e_i \in \BE, \quad \forall v \in \BF_2^n.
 \label{def:genSystem}
 \end{equation}
-
-So $\BE$ spans $\BF_2^n$
+Hence, $\BE$ spans $\BF_2^n$:
 \begin{equation}
-\spn ( \BE ) = \BF_2^n
+\spn ( \BE ) = \BF_2^n.
 \end{equation}
-Equation (\ref{def:genSystem}) is used equally for each vector space on any field $K \in \{\BQ, \BZ, \BR, \BC\}$ using
-the operations addition and multiplication with the $1$ as identity element.
-
-\begin{theorem} The vectors $e_i$ are linear independent. \end{theorem}
-
-\begin{proof} For every finite subset $S = \{e_1, \dots, e_m\} \subseteq \BE, m \le n$, if the sum $\sum_{j = 1}^m a_j e_j = 0$
-for some arbitrary $a_j \in \BF_2$, then $a_1 = \dots = a_m = 0$.
-
-Thus the subset $S$ spans $\BF_2^n$. In this vector space it is one spanning set,
-and the decomposition of a vector $v$ into a linear combination
-of unit vectors $e_i$ is unique. \end{proof}
-
+Equation~(\ref{def:genSystem}) takes the same form for finite-dimensional vector spaces over any
+field $K \in {\BQ, \BR, \BC}$ using the corresponding addition and multiplicative identity $1$.
+\begin{theorem} The unit vectors $e_i \in \BE$ are linearly independent. \end{theorem}
+\begin{proof} For every finite subset $S = \{e_1, \dots, e_m\} \subseteq \BE$ ($m \le n$),
+if $\sum_{j = 1}^m a_j e_j = \0$ for scalars $a_j \in \BF_2$, then $a_1 = \dots = a_m = 0$.
+For $m = n$, $\BE$ spans $\BF_2^n$, and the decomposition of any vector $v \in
+\BF_2^n$ into a linear combination of unit vectors $e_i$ is unique. \end{proof}
 \subsection{Basis}
 \begin{theorem}
-The subset $\BE$ is one basis of the vector space $\BF_2^n$.
+The subset $\BE$ is a basis of the vector space $\BF_2^n$.
 \end{theorem}
 \begin{proof}
-Every vector $x \in \BF_2^n$ can be written as a linear combination of
-of unit vectors $e_i$, as the unit vectors are linear independent.
+Because the unit vectors are linearly independent, every vector $x \in \BF_2^n$
+can be uniquely written as a linear combination of unit vectors $e_i$:
 \begin{equation}
-x = \sum_{i=1}^n a_i e_i, \quad a_i \in \BF, e_i \in \BE, \quad \forall x \in \BF_2^n.
+x = \sum_{i=1}^n a_i e_i, \quad a_i \in \BF_2, \enspace e_i \in \BE, \quad \forall x \in \BF_2^n.
 \label{proof:basis}
 \end{equation}
-And $\BE$ is a generating system.
+Moreover, $\BE$ is a generating system for $\BF_2^n$. Thus, $\BE$ is a basis.
 \end{proof}
 \begin{remark}
-Equation (\ref{proof:basis}) is used equally for each vector space on any field $K$ using
-the operation addition as defined for the field~ $K$ having $1$ as the identity element of the operation multiplication.
+Equation~(\ref{proof:basis}) holds analogously for finite-dimensional vector spaces
+over any field $K$ using field addition and the multiplicative identity $1$.
 \end{remark}
-
 \begin{theorem}
 $\BE$ is an orthonormal basis of $\BF_2^n$.
 \end{theorem}
 \begin{proof}
-As per equation (\ref{orthognality}) the $e_i$ are pair-wise orthogonal and as per equation
-(\ref{normunitvector}) the vectors have length $1$. Hence $\BE$ is an orthonormal basis.
+By equation~(\ref{orthognality}), the vectors $e_i \in \BE$ are pairwise orthogonal,
+and by equation~(\ref{normunitvector}), each has norm $1$. Hence, $\BE$ is an orthonormal basis.
 \end{proof}
-\begin{notation}[Canonical Basis] We name a basis of unit vectors canonical basis.
+\begin{notation}[Canonical Basis] We call a basis of unit vectors the canonical basis.
 \end{notation}
-
 \begin{definition}[Dimension]
-The dimension of a finite-dimensional vector space is the length of any basis of the vector space.
-The dimension of a finite-dimensional vector space $\BF_2^n$ is denoted by $\dim(\BF_2^n)$ see \cite[Definition 2.35]{Axler2024}.
-Here we have $\dim(\BF_2^n) = n$.
+The dimension of a finite-dimensional vector space is the length of any basis of the space.
+The dimension of $\BF_2^n$ is denoted by $\dim(\BF_2^n)$ (see \cite[Definition 2.35]{Axler2024}),
+and we have $\dim(\BF_2^n) = n$.
 \end{definition}
-
-\begin{definition}[Unit Hypercube] The unit hypercube $H$ \cite{Walser2014} is the hypercube with edges of length $1$
-in $\BF_2^n$.  The only vectors with length $1$ are the unit vectors $e_i$ see (\ref{normunitvector}).
-So the edges of the hypercube are unit vectors and
-unit vectors shifted in parallel by 1. We represent a hypercube $H$ by the set of the used unit vectors
+\begin{definition}[Unit Hypercube] The unit hypercube $H$~\cite{Walser2014} is
+the hypercube with edges of length $1$ in $\BF_2^n$. Since the only vectors of
+length $1$ are the unit vectors $e_i$ (see~(\ref{normunitvector})), the edges of
+the hypercube are unit vectors and their parallel translates. We represent a
+hypercube $H$ by the set of its spanning unit vectors:
 \begin{equation}
-H := \{h_j : h_j \in \BE, j = 1, \dots m\}.
+H := \{h_j : h_j \in \BE, j = 1, \dots, m\}.
 \end{equation}
 \end{definition}
-
-\begin{definition} The diagonal function $\rho$ is used to compute the vector of the space diagonal of a hypercube $H$.
-with edges of length $1$ in $\BF_2^n$.
+\begin{definition} The diagonal function $\rho$ computes the space diagonal vector
+of a hypercube $H$ with edges of length $1$ in $\BF_2^n$:
 \begin{equation}
-\rho : \BE \to \BF_2^n, \quad \rho(H) = \sum_{i=1}^n e_i = \bigvee_{i=1}^n e_i.
+\rho : \mathcal{P}(\BE) \to \BF_2^n, \quad \rho(H) = \sum_{e_i \in H} e_i = \bigvee_{e_i \in H} e_i.
 \end{equation}
-The inverse function computes a basis for a vector $x$. These are the edges of the hypercube with diagonal $x$.
+The inverse mapping $\rho^{-1}$ recovers the canonical basis vectors corresponding
+to a vector $x$, i.e., the edges of the hypercube with diagonal $x$:
 \begin{equation}
-\rho^{-1} : \BF_2^n \to \BE, \quad \rho^{-1}(x) = \{e_i : x_i = 1, i = 1, \dots, n\}
+\rho^{-1} : \BF_2^n \to \mathcal{P}(\BE), \quad \rho^{-1}(x) = \{e_i : x_i = 1, i = 1, \dots, n\}.
 \label{rhoinverse}
 \end{equation}
 \end{definition}
 \begin{remark}
-The hamming weight of a diagonal vector equals the dimension of the vector space of the hypercube.
+The Hamming weight of a diagonal vector equals the dimension of the subspace spanned
+by the corresponding hypercube.
 \end{remark}
 \begin{remark}
-For the hypercube of all unit vectors, $H = \BE$ the diagonal is $\1$ the ones vector.
+For the hypercube of all unit vectors $H = \BE$, the diagonal is the all-ones vector $\1$:
 \begin{equation}
-\rho(\BE) =\sum_{i=1}^n e_i = \1.
+\rho(\BE) = \sum_{i=1}^n e_i = \1.
 \end{equation}
 \end{remark}
 \begin{remark}
-We can apply the diagonal function evenly to subsets of $\BE$ and the inverse function
-on any bit vector $x$ for computing the minimal required canonical base.
+We can apply the diagonal function to subsets of $\BE$ and its inverse to any bit
+vector $x$ to compute the minimal required canonical basis.
 \end{remark}
 \begin{algorithm}
-For every set $X = \{x_1, \dots, x_m \}$ of bit vectors we can compute
-the diagonal vector $d$ with
+For any set $X = \{x_1, \dots, x_m \}$ of bit vectors, we can compute the diagonal vector $d$ via
 \begin{equation}
 d := \rho(X) = \bigvee_{j=1}^m x_j,
 \end{equation}
-and use this diagonal vector $d$ for determining the minimal canonical basis $\BA_X$  of $X$.
+and use $d$ to determine the minimal canonical basis $\BA_X$ containing $X$:
 \begin{equation}
-\BA_X = \rho^{-1}(d) = \{e_i : d_i = 1, i = 1, \dots n\}.
+\BA_X = \rho^{-1}(d) = \{e_i : d_i = 1, i = 1, \dots, n\}.
 \end{equation}
 \end{algorithm}
 \begin{implementation}
-In \texttt{gf2vs.go} we use the diagonal vector for storing the basis of any vector space. The function
-\texttt{set.GF2Diagonal() *GF2Vector} returns the diagonal vector of a set of vectors and the function
-\texttt{set.GF2VectorSpaceBase() GF2VectorSet} returns the basis of any vector space.
+In \texttt{gf2vs.go}, we use the diagonal vector to store the basis of any subspace.
+The method \texttt{set.GF2Diagonal() *GF2Vector} returns the diagonal vector of a
+set of vectors, and \texttt{set.GF2VectorSpaceBase() GF2VectorSet} returns the
+corresponding canonical basis.
 \end{implementation}
-
 \subsection{Subspace}
-
-As for other vector spaces, we can define subspaces.
+As with other vector spaces, we can define subspaces of $\BF_2^n$.
 \begin{definition}[Subspace]
-A subset $U$ of $\BF_2^n$ is a subspace iff
-$U$ satisfies the three conditions \cite[Theorem 1.34]{Axler2024}.
+A subset $U \subseteq \BF_2^n$ is a subspace if and only if $U$ satisfies the three
+subspace con\-di\-tions~\cite[Theorem 1.34]{Axler2024}:
 \begin{enumerate}
-\item additive identity $\0 \in U$.
-\item closed under addition $u, w \in U \Rightarrow u + w \in U$.
-\item closed under scalar multiplication $\lambda \in \BF, u \in U \Rightarrow \lambda u \in U$.
+\item Additive identity: $\0 \in U$.
+\item Closure under addition: $u, w \in U \Rightarrow u + w \in U$.
+\item Closure under scalar multiplication: $\lambda \in \BF_2, u \in U \Rightarrow \lambda u \in U$.
 \end{enumerate}
 \end{definition}
 \begin{implementation}
-Subspaces are implemented as \texttt{type GF2VectorSubspace struct} in \texttt{gf2vs.go}. We consider subspaces a type of its own and not a subtype of
-vector space. A subspace {\em has a} parent vector space, but {\em is not a sub class} vector space.
-A vector subspace is implementing polymorphic the same functions as a vector space.
+Subspaces are implemented as \texttt{type GF2VectorSubspace struct} in \texttt{gf2vs.go}.
+We model a subspace as its own type rather than a subtype of a vector space: a
+subspace \emph{has a} parent vector space, rather than \emph{being a} subclass of
+a vector space, while polymorphically implementing the same methods.
 \end{implementation}
+
 \begin{theorem} Every subset $M \subseteq \BE \subset \BF_2^n$ spans a subspace.
 \end{theorem}
 \begin{proof}
-We proof the three conditions of a subspace:
-
-Let $M$ be a subset of $\BE$; $M := \{ e_1, \dots. e_m \} \subseteq \BE$ and $U$ := $\spn(M) = \spn({e_1, \dots, e_m})$
-be the subspace spanned by $M$. Then
-every vector $v \in U$ is a linear combination of the elements of $M$.
+We prove that $U := \spn(M)$ satisfies the three subspace conditions.
+Let $M := \{ e_1, \dots, e_m \} \subseteq \BE$ and $U := \spn(\{e_1, \dots, e_m\})$
+be the subspace spanned by $M$. Every vector $v \in U$ is a linear combination of the elements of $M$:
 \begin{equation}
-v = \sum_{i=1}^m a_j e_j, \quad a_j \in \BF_2
+v = \sum_{j=1}^m a_j e_j, \quad a_j \in \BF_2.
 \end{equation}
 \begin{enumerate}
-\item additive identity $\0 \in U$. \\
-For each vector in $U$ we have $v = \sum_{j=1}^m a_j e_j$. If all $a_j = 0$ we get $v = \0$. So $\0 \in U$.
-\item closed under addition $u, w \in U \Rightarrow u + w \in U$. \\
-Let $u, w$ be vectors in the subset $M$. We can write both vectors as linear combination,
+\item Additive identity: $\0 \in U$. \
+Setting $a_j = 0$ for all $j = 1, \dots, m$ yields $v = \0$. Thus, $\0 \in U$.
+\item Closure under addition: $u, w \in U \Rightarrow u + w \in U$. \
+Let $u, w \in U$ be written as linear combinations
 \begin{eqnarray}
-u = \sum_{j=1}^m a_j e_j,\\
-w = \sum_{j=1}^m b_j e_j,
+u=\sum_{j=1}^{m}a_{j}e_{j},\\
+w=\sum_{j=1}^{m}b_{j}e_{j},
 \end{eqnarray}
-with arbitary $a_j, b_j \in \BF_2$.
-The sum is
+with arbitrary $a_j, b_j \in \BF_2$.
+Their sum is
 \begin{eqnarray}
-v & := & u + w \\
-& = & \sum_{j=1}^m a_j e_j + \sum_{j=1}^m b_j e_j \\
-& = & \sum_{j=1}^m (a_j + b_j) e_j
+v&:=&u+w\\
+&=&\sum_{j=1}^{m}a_{j}e_{j}+\sum_{j=1}^{m}b_{j}e_{j}\\
+&=&\sum _{j=1}^{m}(a_{j}+b_{j})e_{j}.
 \end{eqnarray}
-The value $c_j := (a_j + b_j)$ is in $\BF_2$ see equation (\ref{def:opaddition}), hence we have $v = \sum_{j=1}^m c_j e_j \in U$.
-\item closed under scalar multiplication $\lambda \in \BF, u \in U \Rightarrow \lambda u \in U$. \\
-Let $u \in U$ be a vector of the subspace and $\lambda \in \BF_2$ be a value and $v = \lambda u$. We have:
+Since $c_j := a_j + b_j \in \BF_2$ by equation~(\ref{def:opaddition}),
+we obtain $v = \sum_{j=1}^m c_j e_j \in U$.
+\item Closure under scalar multiplication: $\lambda \in \BF_2, u \in U \Rightarrow \lambda u \in U.$ \
+Let $u \in U$ and $\lambda \in \BF_2$. Then
 \begin{eqnarray}
-v & = & \lambda u \\
- & = & \lambda \sum_{j=1}^m a_j e_j \\
- & = & \sum_{j=1}^m \lambda a_j e_j
+v&=&\lambda u\\
+&=&\lambda \sum_{j=1}^{m}a_{j}e_{j}\\
+&=&\sum_{j=1}^{m}(\lambda a_{j})e_{j}.
 \end{eqnarray}
-$c_j = \lambda a_j$ is element of $\BF_2$ see equation (\ref{def:opmultiplication}). And we get $v = \sum_{j=1}^n c_j e_j \in U$.
+Since $c_j := \lambda a_j \in \BF_2$ by equation~(\ref{def:opmultiplication}), we have $v = \sum_{j=1}^m c_j e_j \in U$.
 \end{enumerate}
 \end{proof}
-
 \begin{remark}
 The dimension of a subspace equals the Hamming weight of the diagonal vector of the hypercube
-spanned by the canonical basis of the subspace. Let $M = \{e_j, j = 1, \dots m\}$ be a basis of a subspace. Then we
-get the diagonal vector $d = \rho(M)$ and its hamming weight is $w_H(d) = m$.
+spanned by its canonical basis. If $M = \{e_j : j = 1, \dots, m\}$ is a canonical basis
+of a subspace, then for the diagonal vector $d = \rho(M)$ we have $w_H(d) = m$.
 \end{remark}
 \begin{implementation}
-We use this property for checking equals the size of the span of a set of bit vectors the size of the base
-of the containing subspace. The implementation is in the function \texttt{set.HasSubspaceWithDim(int)} in \texttt{gf2vs.go}.
+We use this property to check whether the dimension of the span of a set of bit
+vectors equals the dimension of the basis of the containing subspace.
+This is implemented in the method \texttt{set.HasSubspaceWithDim(int)} in \texttt{gf2vs.go}.
+\TODO correct method, or 2 different methods
 \end{implementation}
-
 \begin{definition}[Sum of Subspaces]
-Adopted from \cite[Definition 1.36]{Axler2024}.
-Suppose $V_1, \dots, V_m$ are subspaces of $\BF_2^n$. The \emph{sum} of $V_1, \dots, V_m$,
-denoted by $V_1 + \dots + V_m$, is the set of all possible sums of elements of
-$V_1, \dots, V_m$ . More precisely,
+Adapted from \cite[Definition 1.36]{Axler2024},
+suppose $V_1, \dots, V_m$ are subspaces of $\BF_2^n$. The \emph{sum} of $V_1, \dots, V_m$,
+denoted by $V_1 + \dots + V_m$, is the set of all possible sums of elements from $V_1, \dots, V_m$:
 \[
 V_1 + \dots + V_m = \{v_1 + \dots + v_m \colon v_1 \in V_1, \dots, v_m \in V_m\}.
 \]
 \end{definition}
 
-\begin{definition}[Direct Sum of Subspaces, $\oplus$]
-We adopt the definition of direct sum as given by \cite[Definition 1.41]{Axler2024}.
-Suppose $V_1, \dots, V_m$ are subspaces of $\BF_2^n$.
+\begin{definition}[Direct Sum of Subspaces, $\oplus $]
+We adopt the definition of a direct sum from \cite[Definition 1.41]{Axler2024}.
+Suppose $V_1, \dots, V_m$ are subspaces of $\BF_2^n$:
 \begin{itemize}
-\item The sum $V_1 + \dots + V_m$ is called a \textbf{direct sum} if each element of $V_1 + \dots + V_m$
-can be written in only one way as a sum $v_1 + \dots + v_m$, where each $v_k \in V_k$.
-\item If $V_1 + \dots + V_m$ is a direct sum, then $V_1 \oplus \dots \oplus V_m$ denotes
-$V_1 + \dots + V_m$, with the $\oplus$ notation serving as an indication that this is a direct sum.
+\item The sum $V_1 + \dots + V_m$ is called a \emph{direct sum} if each element of $V_1 + \dots + V_m$
+can be written in only one way as $v_1 + \dots + v_m$ with $v_k \in V_k$.
+\item If $V_1 + \dots + V_m$ is a direct sum, we denote it by $V_1 \oplus \dots \oplus V_m$.
 \end{itemize}
 \end{definition}
 \begin{definition}[Complement]
-Let $U$ be a subspace of $\BF_2^n$. Then a {\em complement} $W$ of $U$ in $\BF_2^n$ is defined as a
-subspace of $\BF_2^n$ such that $U\oplus W = \BF_2^n$ holds. This means $U + W = \BF_2^n$ holds,
-and this sum is an inner sum, adopted from \cite{wikibook_en_2024_ComplementsVectorSpaces}.
+Let $U$ be a subspace of $\BF_2^n$. A \emph{complement} $W$ of $U$ in $\BF_2^n$ is a
+subspace of $\BF_2^n$ such that $U\oplus W = \BF_2^n$ (adapted
+from~\cite{wikibook_en_2024_ComplementsVectorSpaces}).
 \end{definition}
 \begin{definition}[Orthogonal Complement, $U^\perp$]
-If $U$ is a subset of $\BF_2^n$, then the orthogonal complement of $U$, denoted by $U^\perp$,
+If $U$ is a subset of $\BF_2^n$, the orthogonal complement of $U$, denoted by $U^\perp$,
 is the set of all vectors in $\BF_2^n$ that are orthogonal to every vector in $U$,
-adopted from \cite[Definition 6.46]{Axler2024}:
+(adapted from \cite[Definition 6.46]{Axler2024}):
 \begin{equation}
-U^\perp = \{v \in \BF_2^n : \langle u, v \rangle = 0, \forall u \in U\}
+U^\perp = \{v \in \BF_2^n : \langle u, v \rangle = 0, \forall u \in U\}.
 \end{equation}
 \end{definition}
-
 \begin{theorem}[Direct sum of two subspaces] Suppose $U$ and $W$ are subspaces of $\BF_2^n$. Then
 \begin{equation}
-U \oplus W \Leftrightarrow U \cap W = \{\0\}
+U \oplus W \Leftrightarrow U \cap W = \{\0\}.
 \end{equation}
 \label{thm:directsum}
 \end{theorem}
 \begin{proof}
-For the vector spaces $\BR^n$ and $\BC^n$ the proof is given by Axler \cite[Theorem 1.46]{Axler2024}.
-Here it is adopted to $\BF_2^n$.
+For the vector spaces $\BR^n$ and $\BC^n$ the proof is given by Axler~\cite[Theorem 1.46]{Axler2024};
+here we adapt it to $\BF_2^n$.
 \begin{description}
-\item[$\implies$ :] $U \oplus W \implies U \cap W =\{ \0 \}$. \\
-Assume that the sum is direct ($U \oplus W$). We wish to show that the intersection contains only the zero vector.
+\item[$\implies$ :] $U \oplus W \implies U \cap W = \{\0\}$. \
+Assume that the sum is direct ($U \oplus W$).
+We show that the intersection contains only the zero vector:
 \begin{enumerate}
 \item Let $v \in U \cap W$ be an arbitrary vector in the intersection.
-\item Since $v \in U$ and $v \in W$, we can express the vector $v$ as a sum of an
-element from $U$ and an element from $W$ in two different ways:
+\item Since $v \in U$ and $v \in W$, we can express $v$ as a sum of an
+element in $U$ and an element in $W$ in two ways:
 \begin{itemize}
-\item Representation 1: $v = \underbrace{v_U}_{\in U} + \underbrace{0}_{\in W}$,
-\item Representation 2: $v = \underbrace{0}_{\in U} + \underbrace{v_W}_{\in W}$.
+\item Representation 1: $v = \underbrace{v}_{\in U} + \underbrace{0}_{\in W}$,
+\item Representation 2: $v = \underbrace{0}_{\in U} + \underbrace{v}_{\in W}$.
 \end{itemize}
-\item Because the sum is direct by assumption, the representation of any vector is unique.
-\item Comparing these two representations, it follows directly that:
-$v = 0$.
+\item Because the sum is direct by assumption, the representation of every vector is unique.
+\item Comparing these two representations directly yields $v = \0$.
 \item Since $v$ was chosen arbitrarily, it follows that $U \cap W = \{0\}$.
 \end{enumerate}
 \item[$\impliedby $:] $U \cap W = \{0\} \implies U \oplus W$. \\
-Assume that $U \cap W = \{0\}$. We want to show that the representation of any vector in $U+W$ is unique.
+Assume that $U \cap W = \{0\}$. We show that the representation of any vector in $U+W$ is unique:
 \begin{enumerate}
 \item Suppose a vector $x \in U+W$ has two representations:
 $x=u_{1}+w_{1}\quad \text{and}\quad x=u_{2}+w_{2}$
 where $u_1, u_2 \in U$ and $w_1, w_2 \in W$.
-\item Equate the two expressions:
-$u_{1}+w_{1}=u_{2}+w_{2}$
-\item Rearrange the equation so that all elements from $U$ are on one side and all elements from $W$ are on the other:
-$u_{1}-u_{2}=w_{2}-w_{1}$
-\item Since $U$ and $W$ are subspaces, it follows that:
-\begin{itemize}
-\item The left-hand side ($u_1 - u_2$) lies in $U$.
-\item The right-hand side ($w_2 - w_1$) lies in $W$.
-\end{itemize}
-\item Since both sides are equal, this vector must lie in both $U$ and $W$, and therefore in their intersection:
-$(u_{1}-u_{2})\in U\cap W$
-\item According to our assumption, $U \cap W = \{0\}$. This implies:
+\item Equating the two expressions gives
+$u_{1}+w_{1}=u_{2}+w_{2}$.
+\item Rearranging terms so that elements from $U$ are on one side and elements from $W$ are on the other gives
+$u_{1}-u_{2}=w_{2}-w_{1}$.
+\item Since $U$ and $W$ are subspaces, $u_1 - u_2 \in U$ and $w_2 - w_1 \in W$.
+\item Because both sides are equal, this vector lies in both $U$ and $W$, and therefore in their intersection:
+$(u_{1} - u_{2}) \in U \cap W$.
+\item By assumption, $U \cap W = \{0\}$, which implies
 \begin{eqnarray}
 u_{1}-u_{2}=0\implies u_{1}=u_{2}, \\
 w_{2}-w_{1}=0\implies w_{1}=w_{2}.
 \end{eqnarray}
-\item Thus, the representations are identical, which means the sum is direct ($U \oplus W$).
+\item Thus, the two representations are identical, proving that the sum is direct ($U \oplus W$).
 \end{enumerate}
 \end{description}
 \end{proof}
-
 \begin{corollary}
 Let $U$ be a subspace of $\BF_2^n$ and $W$ the complement subspace.
-We denote the coresponding canonical basis of $U$ with $\BE_U$ the diagonal $\rho(\BE_U) = d_U$ and for $W$ with $\BE_W$
-and $\rho(\BE_W) = d_W$.
-Then the following equivalences hold.
+We denote the coresponding canonical basis of $U$ by $\BE_U$with diagonal $\rho(\BE_U) = d_U$ and that of $W$ by $\BE_W$ with diagonal $d_W = \rho(\BE_W)$.
+Then the following equivalences hold:
 \begin{alignat}{2}
 U \oplus W & = \BF_2^n, \\
 \dim(U) + \dim(W) & =  \dim(\BE) \ & =  n, \\
 d_U + d_W & =  d_{\BE} &  =  \1, \\
-<d_U, d_W> & = 0, \\
-W = U^\perp.
+\langle d_U, d_W \rangle & = 0, \\
+W & = U^\perp.
 \end{alignat}
 \label{cor:complement}
 \end{corollary}
 \begin{algorithm}
-Using the equivalences of corollary \ref{cor:complement},
-we can provide an algorithm for computing the basis $\BE_W$ of the complement subspace $W$
-to a subspace $U$ with basis $\BE_U$.
+Using Corollary~\ref{cor:complement},
+we obtain an algorithm for computing the canonical basis $\BE_W$ of the complement subspace $W$
+for a subspace $U$ with basis $\BE_U$:
 \begin{eqnarray}
 d_U = \rho(\BE_U), \\
 d_W = \1 + d_U, \\
@@ -1137,43 +1081,44 @@ d_W = \1 + d_U, \\
 \label{alg:complement}
 \end{algorithm}
 \begin{implementation}
-The function \texttt{sb.GF2VectorSpaceComplement() *GF2VectorSubspace} is the implementation of algorithm
-\ref{alg:complement} in \texttt{gf2vs.go}.
+The method \texttt{sb.GF2VectorSpaceComplement() *GF2VectorSubspace} implements Algorithm~\ref{alg:complement} in \texttt{gf2vs.go}.
 \end{implementation}
 \begin{algorithm}
-And we can use the equivalences of corollary \ref{cor:complement} for computing the orthogonal projection $P(v)$ of a vector
-$v$ in a subset $W$ of $\BF_2^n$ to a subspace $U \in \BF_2^n$.
+Similarly, we can use Corollary~\ref{cor:complement} to compute the orthogonal projection $P(v)$
+of a vector $v$ in a subset $W \subseteq \BF_2^n$ onto a subspace $U^\perp \subseteq \BF_2^n$:
 \begin{eqnarray}
-P(v) = v \cdot d_U.
+P(v) = v \cdot d_{U^\perp}.
 \end{eqnarray}
-Applying this operation to all vectors of a set $W$ we are restricting the set to the orthogonal complement $U^\perp$.
+Applying this operation to all vectors in $W$ restricts the set to the orthogonal complement $U^\perp$
+(when projecting onto $d_{U^{\perp }}$).
 \label{alg:projection}
 \end{algorithm}
 \begin{implementation}
-The function \texttt{set.ProjectToOrthogonalComplement(sp *GF2VectorSubspace)} is the implementation of algorithm
-\ref{alg:projection} in \texttt{gf2vs.go}.
+The method \texttt{set.ProjectToOrthogonalComplement(sp *GF2VectorSubspace)} implements
+Algorithm~\ref{alg:projection} in \texttt{gf2vs.go}.
 \end{implementation}
 
-
 \section{System of Linear Equations of Vectors}
-
 \subsection{Gauss's Method}
-
 \begin{definition}[System of Linear Equations of bit vectors]
-A {\em linear combination} of $v_1, \dots, v_m \in \BF_2^n$ has the form
+A \emph{linear combination} of $v_1, \dots, v_m \in \BF_2^n$ has the form
 \begin{equation}
-v_1 + a_2 v_2 + a_3 v_3 + \dots + a_m v_m
+a_1 v_1 + a_2 v_2 + a_3 v_3 + \dots + a_m v_m,
 \end{equation}
-the numbers $a_1, \dots, a_m \in \BF_2$ are the combination's coefficients.
-A {\em linear equation} in the variables $v_1, \dots, v_m \in \BF_2^n$
-has the form $a_1 v_1 + a_2 v_2 + a_3 v_3 + \dots + a_m v_m = d$
-where $d \in \BF_2^n$ is named the {\em constant}.
+where the scalars $a_1, \dots, a_m \in \BF_2$ are the combination's coefficients.
 
-An $m$-tuple $(s_1, s_2, \dots, s_m) \in \BF_2^n$ is a {\em solution} of, or {\em satisfies}, that equation
+A \emph{linear equation} in the variables $v_1, \dots, v_m \in \BF_2^n$
+has the form 
+\begin{equation}
+a_1 v_1 + a_2 v_2 + a_3 v_3 + \dots + a_m v_m = d
+\end{equation}
+where $d \in \BF_2^n$ is called the \emph{constant}.
+An $m$-tuple $(s_1, s_2, \dots, s_m) \in \BF_2^n$ is a \emph{solution} of, or \emph{satisfies}, that equation
 if substituting the numbers $s_1, \dots, s_m$ for the variables gives a true statement:
 $a_1 s_1 + a_2 s_2 + \dots + a_m s_m = d$.
 
-A {\em system of linear equations}
+
+A \emph{system of linear equations}
 \begin{equation}
 \begin{array}{rcl}
 a_{1,1} v_1 + a_{1,2} v_2 + \dots + a_{1,m} v_m &=& d_1 \\
@@ -1185,14 +1130,13 @@ a_{l,1} v_1 + a_{l,2} v_2 + \dots + a_{l,m} v_m &=& d_l
 \end{array}
 \label{eq:systemequations}
 \end{equation}
-has the solution $(s_1, s_2, \dots, s_m)$ if that $m$-tuple is a solution of all of the equations
-\cite[2]{hefferon2020linear}.
-A system of linear equations with variables $v_j$ and right side $d_k \in\BF_2$ is named XOR-SAT
-\cite{wikipedia_en_2026_XOR-SAT}. We use the name XOR-SAT for equation (\ref{eq:systemequations})
-too.
+has the solution $(s_1, s_2, \dots, s_m)$ if that $m$-tuple satisfies all equations
+simultaneously~\cite[p.~2]{hefferon2020linear}.
+A system of linear equations over $\BF_2$ is called XOR-SAT~\cite{wikipedia_en_2026_XOR-SAT};
+We use the same term for equation~(\ref{eq:systemequations}).
 \end{definition}
 \begin{definition}[Column Vector of Bit Vectors]
-A column vector $v$ of bit vectors is a list of vector $(v_1, \dots, v_m), v_j \in \BF_2^n$ vertically arranged
+A column vector $v$ of bit vectors is a vertically arranged list of vectors $(v_1, \dots, v_m), v_j \in \BF_2^n$:
 \begin{equation}
 v =
 \begin{pmatrix}
@@ -1202,12 +1146,12 @@ v_2 \\
 v_m
 \end{pmatrix}
 \end{equation}
-We can identify in the system of lineare equations (\ref{eq:systemequations}) two column vectors
-$v = (v_j), d = (d_k)$ where $v_j, d_k \in \BF_2^n$.
+In the system of linear equations~(\ref{eq:systemequations}), we identify
+two column vectors $v = (v_j)$ and $d = (d_k)$ where $v_j, d_k \in \BF_2^n$.
 \end{definition}
 \begin{definition}[Coefficient Matrix]
-A coefficient matrix $A$ of a system of linear equations is an rectangular array
-of elements of $\BF_2$ with $l$ rows and $m$ columns.
+A coefficient matrix $A$ of a system of linear equations is a rectangular array
+of elements from $\BF_2$ with $l$ rows and $m$ columns:
 \begin{equation}
 A = (a_{k,j}) = \begin{pmatrix}
 a_{1,1} & a_{1,2} & \cdots & a_{1,m} \\
@@ -1217,9 +1161,14 @@ a_{k,1} & a_{k,2} & \cdots & a_{k,m} \\
 \vdots  & \vdots & & \vdots \\
 a_{l,1} & a_{l,2} & \cdots & a_{l,m}
 \end{pmatrix},
-\text{ where } a_{k,j} \in \BF_2.
+\quad \text{where } a_{k,j} \in \BF_2.
 \end{equation}
 \end{definition}
+
+\begin{equation}
+\TODO
+\end{equation}
+
 \begin{definition}[Matrix Notation of System of Linear Equations]
 With the previous definitions and the usual matrix vector multiplication
 we can write a system of linear equations as matrix equation
