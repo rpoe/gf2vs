@@ -1164,28 +1164,22 @@ a_{l,1} & a_{l,2} & \cdots & a_{l,m}
 \quad \text{where } a_{k,j} \in \BF_2.
 \end{equation}
 \end{definition}
-
-\begin{equation}
-\TODO
-\end{equation}
-
-\begin{definition}[Matrix Notation of System of Linear Equations]
-With the previous definitions and the usual matrix vector multiplication
-we can write a system of linear equations as matrix equation
+\begin{implementation}
+The entries $a_{k,j}$ of a matrix A are bits.
+We provide the type \texttt{type BitMatrix *[]uint8},
+with all associated methods located in the source file \texttt{bigmatrix.go}.
+\end{implementation}
+\begin{definition}[Matrix Notation of a System of Linear Equations]
+Using standard matrix-vector multiplication,
+we write a system of linear equations in matrix form as
 \begin{equation}
 A v = d.
 \end{equation}
 \end{definition}
-\begin{implementation}
-The elements $a_{k,j}$ of a matrix $A$ are bits.
-We provide the type \texttt{type BitMatrix *[]uint8}.
-All its associated functions are located in the source file \texttt{bigmatrix.go}.
-\end{implementation}
-\begin{definition}[Right Hand Matrix]
-Each element $d_k$ of $d$ can be written as linear combination of unit vectors and the elements
-$d_{k,i} = d_{k,n} e_n + \cdots + d_{k, 1} e_1$.
-The right hand matrix $d$ is the matrix of the coefficients, where the columns are arranged in
-reverse order
+\begin{definition}[Right-Hand Side Matrix]
+Each element $d_{k}$ of d can be expressed as a linear combination of unit vectors:
+$d_k = d_{k,n} e_n + \cdots + d_{k, 1} e_1$.
+The right-hand side matrix d consists of these coefficients with columns arranged in reverse order:
 \begin{equation}
 d = \begin{pmatrix}
 d_1 \\
@@ -1193,7 +1187,7 @@ d_2 \\
 \vdots \\
 d_k \\
 \vdots \\
-d_m
+d_l
 \end{pmatrix}
 = \begin{pmatrix}
 d_{1,n} & \cdots & d_{1,1} \\
@@ -1201,16 +1195,16 @@ d_{2,n} & \cdots & d_{2,1} \\
 \vdots & & \vdots \\
 d_{k,n} & \cdots & d_{k,1} \\
 \vdots & & \vdots \\
-d_{m,n} & \cdots & d_{m,1} \\
+d_{l,n} & \cdots & d_{l,1} \\
 \end{pmatrix},
-\text{ where } d_{k,i} \in \BF_2.
+\quad \text{where } d_{k,i} \in \BF_2.
 \end{equation}
-This way each row can be represented by a bit vector, with lowest bit right.
+In this way, each row is represented as a bit vector with the least significant bit on the right.
 \end{definition}
 \begin{definition}[Augmented Matrix]
-We can combine the matrix $A$ and the matrix $d$ to get the augmented matrix~$B$ \cite[16]{hefferon2020linear}.
+Combining the matrix A and the matrix d yields the augmented matrix~B~\cite{hefferon2020linear}: % p 16
 \begin{equation}
-B = (A | d) = \left(
+B = (A \mid d) = \left(
 \begin{array}{cccc}
 a_{1,1} & a_{1,2} & \cdots & a_{1,m} \\
 a_{2,1} & a_{2,2} & \cdots & a_{2,m} \\
@@ -1220,150 +1214,141 @@ a_{k,1} & a_{k,2} & \cdots & a_{k,m} \\
 a_{l,1} & a_{l,2} & \cdots & a_{l,m}
 \end{array}
 \right.
-\left|
+\left\vert{}
 \begin{array}{ccc}
 d_{1,n} & \cdots & d_{1,1} \\
 d_{2,n} & \cdots & d_{2,1} \\
 \vdots & & \vdots \\
 d_{k,n} & \cdots & d_{k,1} \\
 \vdots & & \vdots \\
-d_{m,n} & \cdots & d_{m,1} \\
+d_{l,n} & \cdots & d_{l,1} \\
 \end{array}
-\right)
-\text{ where } a_{k,j}, d_{k,i} \in \BF_2.
+\right), \quad
+\text{where } a_{k,j}, d_{k,i} \in \BF_2.
 \label{def:augmentedmatrix}
 \end{equation}
 \end{definition}
 \begin{definition}[Echelon Form]
-In each row of a system, the first variable with a nonzero coefficient
-is the row’s leading variable. A system is in echelon form if each leading
-variable is to the right of the leading variable in the row above it, except for the
-leading variable in the first row, and any rows with all-zero coefficients are at
-the bottom \cite[6]{hefferon2020linear}.
+In each nonzero row of a system, the first variable with a nonzero coefficient
+is called the row's leading variable. A system is in echelon form if each leading
+variable lies strictly to the right of the leading variable in the row above it,
+and all zero rows appear at the bottom~\cite[p.~6]{hefferon2020linear}.
 \end{definition}
 \begin{definition}[Row Reduced Echelon Form]
-A matrix or linear system is in row reduced echelon form if, in addition
-to being in echelon form, each leading entry is a 1 and is the only nonzero entry
-in its column \cite[51]{hefferon2020linear}.
+A matrix or linear system is in reduced row echelon form if, in addition
+to being in echelon form, each leading entry is 1 and is the only nonzero entry
+in its column~\cite[p.~51]{hefferon2020linear}.
 \end{definition}
 \begin{definition}[Pivot]
-We name the leading variable of a row of a system of linear equations pivot or pivot element \cite{Leon2020}.
-\end{definition}
+The leading variable of a row in a system of linear equations is called a
+pivot or pivot element~\cite{Leon2020}. \end{definition}
 \begin{definition}[Rank]
-The rank $rk$ of a system of linear equations, resp. the corresponding matrix, is the maximum number of linearly independent rows.
+The rank $\operatorname{rk}$ of a system of linear equations, or of its corresponding matrix,
+is the maximum number of linearly independent rows.
 \end{definition}
-\begin{theorem}[Gauss’s Method]
-If a linear system of equations is changed to another by one of these operations
+\begin{theorem}[Gauss's Method]
+If a linear system of equations is transformed into another by any of the
+following elementary row operations:
 \begin{enumerate}
-\item an equation is swapped with another
-\item an equation has both sides multiplied by a nonzero constant
-\item an equation is replaced by the sum of itself and a multiple of another
+\item swapping two equations,
+\item multiplying both sides of an equation by a nonzero scalar, or
+\item replacing an equation by the sum of itself and a scalar multiple of another equation,
 \end{enumerate}
-then the two systems have the same set of solutions.\cite[4]{hefferon2020linear}
+then the two systems have the exact same solution set~\cite[p.~4]{hefferon2020linear}.
 \end{theorem}
 \begin{proof}
-Please see \cite{hefferon2020linear} for the proof.
+See~\cite{hefferon2020linear} for a complete proof.
 \end{proof}
-\begin{algorithm}[Gauss-Jordan Reduction]
-In a first step we reduce using Gauss's method an augmented matrix $B$ to echolon form.
-As the elements of our matrix are in $\BF_2$,
-all row leading entries are $1$. In a second step we eliminate all other
-non zero entries in each column by combining
-upwards. \cite[50]{hefferon2020linear}.
-Finally we count the remaining number of rows. This is the rank $rk(B)$ of the matrix, the maximum number of linearly
-independent rows.
+\begin{algorithm}[Gauss--Jordan Reduction]
+In the first phase, we reduce an augmented matrix B to echelon form using Gauss's method.
+Because the entries lie in $\BF_2$, all leading entries are automatically 1.
+In the second phase, we eliminate all other nonzero entries in each pivot column by
+adding rows upward~\cite[p.~50]{hefferon2020linear}.
+Finally, counting the remaining nonzero rows gives the rank $\operatorname{rk}(B)$ of the matrix.
 \end{algorithm}
 \begin{implementation}
-The function~\texttt{(bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int) (rank int, ok bool, err error)}
-of \texttt{bitmatrix.go} computes the
-row reduced echolon form of bitmatrix \texttt{bm} having a right-hand side matrix $d$ with
-\texttt{rightHandColumns}~columns.
-It returns the rank of the matrix and \texttt{true} if there is no contradictory equation and
-not any error of the input values is detected.
+The method~\texttt{(bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int)\\
+(rank~int, ok~bool, err~error)}
+in \texttt{bitmatrix.go} computes the reduced row echelon form of a bit matrix \texttt{bm}
+whose right-hand side has \texttt{rightHandColumns}~columns.
+It returns the rank of the matrix and \texttt{true} if the system is consistent and no error in
+the input values is detected.
 \end{implementation}
-
 \subsection{Solution Set}
-
-\begin{definition}[Null Space] The null space or kernel $R$ of a matrix is the solution of the homogeous system.
-Let $A$ be a $m \times n$ matrix. Let $S$ denote the set of all solutions to the homogeneous
-system $A x = \0 $ \cite[p. I37]{Leon2020}. Thus, $R = \{ x \in \BF_2^n | A x = \0 \}$. The set of all solutions of
-the homogenous system $A x = \0$ forms a subspace of $\BF_2^n$. This subspace $R$ is called the null space of $A$.
-Written as set $R = \{r_1, \dots r_l\}$ where $l  = \dim(R) = n - rk(A)$ is the dimension of the null space.
+\begin{definition}[Null Space] The null space or kernel $R$ of an $m \times n$ matrix
+$A$ is the set of all solutions to the homogeneous
+system $A x = \0$~\cite[p.~137]{Leon2020}:
+$R = \{ x \in \BF_2^n : A x = \0 \}$.
+This set forms a subspace of $\BF_2^n$ of dimension $l = \dim(R) = n - \operatorname{rk}(A)$,
+written as $R = \spn(\{r_1, \dots, r_l\})$.
 \end{definition}
-
-We can compute the solution set $S$ from the linear equations equivalent to the matrix $A$ in row reduced echolon form.
-There are four cases of linear equations to consider when computing the solution set.
+We can compute the solution set $S$ directly from the reduced row echelon form
+of the augmented matrix. Four cases arise when determining $S$:
 \begin{description}
-\item[Overdetermined]
-There are more equations than variables. No solution $S = \{ \}$.
+\item[Overdetermined without consistent equations]
+There are more linearly independent constraints than variables, yielding no solution: $S = \{\}$.
 \item[Contradiction]
-The system of equations contains a contradictory equation of form: $0 = d_k$. No solution $S = \{ \}$.
-\item[One unique solution]
-The Gauss-Jordan reduction has converted the system of equations to row reduced echolon form, and
-the matrix on the left hand is in diagonal form. Each line has the form
+The reduced system contains an inconsistent equation of the form $0 = d_k$ with $d_k \ne \0$, so
+no solution exists: $S = \{\}$.
+\item[Unique solution]
+Gauss--Jordan reduction transforms the left-hand matrix into the identity matrix. Each row takes the form
 \begin{equation}
-0 \cdot v_1 + \cdots + 0 \cdot v_{k, j-1} + 1 \cdot v_{k,j} + 0 \cdot v_{k, j+1} + \cdots + 0 \cdot v_{k,m} = d_k,
+0\cdot v_{1}+\cdots +0\cdot v_{j-1}+1\cdot v_{j}+0\cdot v_{j+1}+\cdots +0\cdot v_{m}=d_{k},
 \end{equation}
-So there is only one coefficient $a_{k,j}$, the pivot, with value $1$ on the left-hand side.
-Here we get a solution value for $v_{j} = d_k$ and the solution set has only one element.
-The matrix $A$ is a diagonal matrix and its rank equals its size $n$. The solution is named partial solution
-\cite{Deisenroth2020_mml}
+so there is only one nonzero coefficient $a_{k,j} = 1$ (the pivot) on the left-hand side.
+This yields the unique value $v_{j} = d_k$, and the solution set contains a single element
+(a particular solution~\cite{Deisenroth2020_mml}):
 \begin{equation}
-S = \{(v_j) | A v = d \}.
+S=\{(v_{j}):Av=d\}.
 \end{equation}
 \item[Multiple solutions]
-There is at least one equation with more then one coefficient $a_{i,j} = 1$ on the left hand side.
+At least one equation contains more than one coefficient $a_{k,j} = 1$ on the left-hand side:
 \begin{equation}
-0 \cdot v_1 + \cdots + 0 \cdot v_{k, j-1} + 1 \cdot v_{k,j} + \cdots +
-1 \cdot v_{k, j+1} + \cdots + 0 \cdot v_{k,m} = d_k.
+0\cdot v_{1}+\cdots +0\cdot v_{j-1}+1\cdot v_{j}+\cdots +1\cdot v_{j^{\prime }}+\cdots +0\cdot v_{m}=d_{k}.
 \end{equation}
-The rank of the matrix is smaller as the matrix size.
-The solution set consists of the particular solution and the homogenuos solution.
-Every solution $s$ has the form $s = v + w$, with $w \in \spn( R )$. With parameters $\lambda_i \in \BF_2$ the
-solution set is:
+Here, the rank of the matrix is strictly smaller than the number of variables.
+The general solution set consists of a particular solution $v$ plus all vectors in the null space $R$.
+Every solution $s$ has the form $s = v + w$ with $w \in R$. Using parameters $\lambda_i \in \BF_2$,
+the solution set is
 \begin{equation}
-S = \{v + \sum_{i=1}^l \lambda_i r_i\}, \quad i = 1, \dots, \dim(R), \quad \lambda_i \in \BF_2, \quad r_i \in R \subset \BF_2^n.
+S = \left\{v + \sum_{i=1}^l \lambda_i r_i : \lambda_i \in \BF_2 \right\}, \quad l = \dim(R), \quad r_i \in R \subset \BF_2^n.
 \end{equation}
 \end{description}
-
 \begin{algorithm}[XOR-SAT Solution Set]
-An augmented matrix $B$ in row reduced echolon form with count $h \le n$ of
-columns of the right-hand side, can be used to determine the
-solution of a linear system of equations. Here $h$ is the dimension of the solution vector space.
+An augmented matrix B in reduced row echelon form with $h \le n$ right-hand side columns can be used to
+determine the general solution of a linear system,
+where $h$ is the dimension of the solution vector space:
 \begin{enumerate}
-\item If the matrix has a solution and the rank equals the size of
-the matrix the vector of vectors on the right
-hand side is the partial solution.
-\item Otherwise the partial solution is the vector of the values of the right hand side, of the
-pivot rows. The other values are zero.
-The homogenous solution is computed using an adopted version of the so called "Minus-1-Trick" see
-\cite[p. 32]{Deisenroth2020_mml} \cite{jaenich2008}.
-We start with a matrix $B$ in row reduced echolon form without zero rows
-as in equation (\ref{def:augmentedmatrix})
+\item If the system is consistent and its rank equals the number of variables, the right-hand side
+vector directly gives the unique particular solution.
+\item Otherwise, the particular solution is constructed from the right-hand side entries of the
+pivot rows, with zeros placed in all free-variable positions.
+The homogeneous solution basis is computed using an adapted version of the 
+``Minus-1-trick''~\cite[p.~32]{Deisenroth2020_mml}\cite{jaenich2008}.
+Starting from the reduced row echelon matrix $B$ with zero rows removed,
 \begin{equation}
-B = \begin{pmatrix}
-   1   &    *   & \cdots &    *   &    0   &    *   & \cdots &   *    &    0   & * & \cdots & * \\
-   0   &    0   & \cdots &    0   &    1   &    *   & \cdots &   *    & \vdots & \vdots & & \vdots \\
+B = \begin{pmatrix} 1   &    *   & \cdots &    *   &    0   &    *   & \cdots &   *    &    0   & * & \cdots & * \\
+0   &    0   & \cdots &    0   &    1   &    *   & \cdots &   *    & \vdots & \vdots & & \vdots \\
 \vdots & \vdots &        & \vdots &    0   & \vdots &        & \vdots & \vdots & \vdots & & \vdots \\
 \vdots & \vdots &        & \vdots & \vdots & \vdots &        & \vdots &    0   & \vdots & & \vdots \\
-   0   &    0   & \cdots &    0   &    0   &    0   & \cdots &   0    &    1   & * & \cdots & *
+0   &    0   & \cdots &    0   &    0   &    0   & \cdots &   0    &    1   & * & \cdots & *
 \end{pmatrix},
 \end{equation}
-where * is either $0$ or $1$. The columns $j_1, \dots, j_l$ with the pivots are the standard unit vectors
-$e_1, \dots, e_l \in \BE$. We extend this matrix to an $n \times n$ matrix $\tilde{B}$ by adding $n - l$ rows
-of the form $\begin{pmatrix}0 & \cdots & 0 & 1 & 0 & \cdots & 0\end{pmatrix}$
-so that the diagonal of the augmented matrix contains only $1$. The the columns added to $\tilde{B}$ are
-solutions of the homogenous system of equations $B x = \0$. These columns form the null space.
+where $*$ denotes either $0$ or $1$, the pivot columns $j_1, \dots, j_l$ correspond to standard unit vectors
+$e_1, \dots, e_l \in \BE$. We extend $B$ to a square matrix $\tilde{B}$ by inserting $n - l$ rows
+of the form $\left(\begin{matrix}
+0&\cdots &0&1&0&\cdots &0\end{matrix}
+\right)$ so that the main diagonal of $\tilde{B}$ consists entirely of 1s. The columns corresponding to
+these inserted rows form a basis of the null space of the homogeneous system $A x = \0$.
 \end{enumerate}
 \end{algorithm}
 \begin{implementation}
-The function~\texttt{(bm *BitMatrix) GeneralSolutionFromRref(rhColumns int)}
+The method~\texttt{(bm *BitMatrix) GeneralSolutionFromRref(rhColumns int)} \\
 \texttt{([]int, [][]uint8, error)}
-of \texttt{bitmatrix.go} computes the
-general solution of an augmented matrix in row reduced echolon form.
-
-The function~\texttt{(bm *BitMatrix) XorSatSolve(rhColumns int) (int, []int, [][]uint8, error)}
-combines the functions \texttt{RowReducedEcholonForm} and \texttt{GeneralSolutionFromRref}.
+in \texttt{bitmatrix.go} computes the
+general solution of an augmented matrix in reduced row echelon form.
+The method~\texttt{(bm *BitMatrix) XorSatSolve(rhColumns int) (int, []int, [][]uint8, error)}
+combines \texttt{RowReducedEcholonForm} and \texttt{GeneralSolutionFromRref}.
 \end{implementation}
 
 
