@@ -259,6 +259,38 @@
       \verb https://www.tib.eu/de/suchen/id/TIBKAT%3A842657355
       \endverb
     \endentry
+    \entry{google_gemini_2026}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=8b36e9207c24c76e6719268e49201d94}{%
+           family={{Google}},
+           familyi={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{8b36e9207c24c76e6719268e49201d94}
+      \strng{fullhash}{8b36e9207c24c76e6719268e49201d94}
+      \strng{fullhashraw}{8b36e9207c24c76e6719268e49201d94}
+      \strng{bibnamehash}{8b36e9207c24c76e6719268e49201d94}
+      \strng{authorbibnamehash}{8b36e9207c24c76e6719268e49201d94}
+      \strng{authornamehash}{8b36e9207c24c76e6719268e49201d94}
+      \strng{authorfullhash}{8b36e9207c24c76e6719268e49201d94}
+      \strng{authorfullhashraw}{8b36e9207c24c76e6719268e49201d94}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{Large Language Model}
+      \field{title}{Gemini 4 Hydrogen}
+      \field{urlday}{1}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://google.com
+      \endverb
+      \verb{url}
+      \verb https://google.com
+      \endverb
+    \endentry
     \entry{Hamming1950}{article}{}{}
       \name{author}{1}{}{%
         {{hash=968cf20f5f546315b3e73b135d9fdc38}{%
@@ -786,6 +818,53 @@
       \verb https://theswissbay.ch/pdf/Gentoomen%20Library/Information%20Theory/Coding%20Theory/Introduction%20To%20Coding%20Theory%20And%20Algebraic%20Geometry%20-%20Jacobus%20Van%20Lint.pdf
       \endverb
     \endentry
+    \entry{Pike2012}{online}{}{}
+      \name{author}{1}{}{%
+        {{hash=93ef763b27739841ef3b85d235621787}{%
+           family={Pike},
+           familyi={P\bibinitperiod},
+           given={Rob},
+           giveni={R\bibinitperiod}}}%
+      }
+      \name{editor}{1}{}{%
+        {{hash=8d5b8caba463aa8844fa17556a79790a}{%
+           family={Google},
+           familyi={G\bibinitperiod},
+           given={Inc.},
+           giveni={I\bibinitperiod}}}%
+      }
+      \strng{namehash}{93ef763b27739841ef3b85d235621787}
+      \strng{fullhash}{93ef763b27739841ef3b85d235621787}
+      \strng{fullhashraw}{93ef763b27739841ef3b85d235621787}
+      \strng{bibnamehash}{93ef763b27739841ef3b85d235621787}
+      \strng{authorbibnamehash}{93ef763b27739841ef3b85d235621787}
+      \strng{authornamehash}{93ef763b27739841ef3b85d235621787}
+      \strng{authorfullhash}{93ef763b27739841ef3b85d235621787}
+      \strng{authorfullhashraw}{93ef763b27739841ef3b85d235621787}
+      \strng{editorbibnamehash}{8d5b8caba463aa8844fa17556a79790a}
+      \strng{editornamehash}{8d5b8caba463aa8844fa17556a79790a}
+      \strng{editorfullhash}{8d5b8caba463aa8844fa17556a79790a}
+      \strng{editorfullhashraw}{8d5b8caba463aa8844fa17556a79790a}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{day}{25}
+      \field{month}{10}
+      \field{title}{Go at Google: Language Design in the Service of Software Engineering}
+      \field{urlday}{5}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{year}{2012}
+      \field{dateera}{ce}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://go.dev/talks/2012/splash.article
+      \endverb
+      \verb{url}
+      \verb https://go.dev/talks/2012/splash.article
+      \endverb
+    \endentry
     \entry{rp:gopkg:gf2vs}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=fcd632149e6ab9b0604bf1186ae29645}{%
@@ -1292,7 +1371,7 @@
       \field{title}{Norm (mathematics) --- {Wikipedia}{,} The Free Encyclopedia}
       \field{year}{2025}
     \endentry
-    \entry{wikipedia_en_2025_VectorSpace}{misc}{}{}
+    \entry{wikipedia_en_2026_PowerSet}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
            family={{Wikipedia contributors}},
@@ -1307,6 +1386,30 @@
       \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
       \field{extraname}{10}
+      \field{sortinit}{W}
+      \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{howpublished}{\url{https://en.wikipedia.org/w/index.php?title=Power_set&oldid=1381461514}}
+      \field{note}{[Online; accessed 5-December-2026]}
+      \field{title}{Power set --- {Wikipedia}{,} The Free Encyclopedia}
+      \field{year}{2026}
+    \endentry
+    \entry{wikipedia_en_2025_VectorSpace}{misc}{}{}
+      \name{author}{1}{}{%
+        {{hash=b6aea1a416c89509a7df1cbb69249cb6}{%
+           family={{Wikipedia contributors}},
+           familyi={W\bibinitperiod}}}%
+      }
+      \strng{namehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{fullhash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{fullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{bibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorbibnamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
+      \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
+      \field{extraname}{11}
       \field{sortinit}{W}
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}
@@ -1330,7 +1433,7 @@
       \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
-      \field{extraname}{11}
+      \field{extraname}{12}
       \field{sortinit}{W}
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}
@@ -1357,7 +1460,7 @@
       \strng{authornamehash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhash}{b6aea1a416c89509a7df1cbb69249cb6}
       \strng{authorfullhashraw}{b6aea1a416c89509a7df1cbb69249cb6}
-      \field{extraname}{12}
+      \field{extraname}{13}
       \field{sortinit}{W}
       \field{sortinithash}{4315d78024d0cea9b57a0c6f0e35ed0d}
       \field{labelnamesource}{author}

@@ -6,6 +6,8 @@
 \usepackage{csquotes}
 \usepackage{enumitem}
 \usepackage{newtxtext,newtxmath}
+\usepackage{listings}
+\usepackage{xcolor}
 
 \usepackage[left=1in,right=1in,top=1in,bottom=.7in,includefoot]{geometry}
 \usepackage[colorlinks=true,allcolors=black]{hyperref}
@@ -78,9 +80,24 @@
 \newtheorem{algorithm}{Algorithm}[section] % A precise, step-by-step set of instructions for solving a computational problem.
 \newtheorem*{implementation}{Implementation} % The linkage to the name in the source code.
 
+% listing configuration see https://en.wikibooks.org/wiki/LaTeX/Source_Code_Listings
+\lstset{
+  language=Go,
+  basicstyle=\ttfamily\small,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{teal},
+  numbers=none,
+  frame=none,
+  breakatwhitespace=true,
+  breaklines=true,
+  showstringspaces=false
+  showtabs=false,
+  tabsize=4
+}
+
 \title{Vector space of bit vectors}
 \author{Ralf Poeppel \\ \url{mailto:ralf@poeppel-familie.de}}
-\date{2026-12-01}
+\date{2026-12-05}
 
 \begin{document}
 
@@ -99,7 +116,7 @@ subspaces, which enable the construction of disjoint subspaces for applications
 such as finite constraint satisfaction problems. Furthermore, we cover
 Gauss--Jordan reduction and general solution sets for systems of linear equations
 over $\BF_2^n$ (XOR-SAT). All mathematical concepts and algorithms presented
-in this paper are implemented in the \texttt{Go}
+in this paper are implemented in the Go
 package~\texttt{gf2vs}~\cite{rp:gopkg:gf2vs}, for which this work serves as
 supplemental mathematical documentation.
 \end{abstract}
@@ -115,7 +132,7 @@ Digital computers operate on lists of bits. Numbers are mapped to one or several
 Today, many computers operate with a word size of 64 bits.
 In mathematics, the simplest numbers are the natural numbers $\BN = \{0, 1, 2, \dots \}$, which serve as the basic elements for numerical computing.
 In computer science, natural numbers are called unsigned integers.
-In the programming language \texttt{Go}, unsigned integers are of type \texttt{uint}.
+In the programming language Go, unsigned integers are of type \lstinline{uint}.
 
 Bit vectors are used in computer science for logical and arithmetic operations on numbers, as well as in combinatorial algorithms and coding theory~\cite{knuth:taocp_v4_f1, Hill2004}.
 
@@ -132,6 +149,14 @@ This finite field is also called a Galois field~\cite{Lidl2000, wikipedia_en_202
 Over this field, we construct the vector space $\BF_2^n$.
 Considering bit vectors as elements of a vector space allows us to apply the tools of linear algebra to bit vectors.
 Many properties of Euclidean vector spaces such as $\BR^n$ and $\BC^n$ are similarly available for $\BF_2^n$, although several edge cases require special consideration.
+
+The data types and algorithms presented here are implemented in the programming
+language Go \cite{godev}. This language was chosen for its syntactic simplicity and
+software engineering qualities (for details, see \cite{Pike2012}). Since Go's
+syntax closely resembles pseudocode, separate pseudocode descriptions of the
+algorithms are omitted. All functions and methods are covered by unit tests
+following standard Go conventions. Furthermore, the examples given in this
+article are always included as the first unit test for each respective function or method.
 
 \section{\texorpdfstring{Field $\BF_2$}{Field F2}}
 
@@ -324,14 +349,15 @@ D.~E.~Knuth~\cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them:
 \end{flalign}
 
 \begin{implementation}
-Bit vectors of a vector space are implemented as \texttt{type GF2Vector struct}
+Bit vectors of a vector space are implemented as 
+\lstinline{type GF2Vector struct}
 in \texttt{gf2vs.go}. An array representation is provided by
-\texttt{type BitVector []uint8} in \texttt{bitmatrix.go}. In addition, bit
-vector representations using \texttt{uint, uint8, uint16, uint32, uint64} are available by the programming language.
+\lstinline{type BitVector []uint8} in \texttt{bitmatrix.go}. In addition, bit
+vector representations using \lstinline{uint, uint8, uint16, uint32, uint64} are available by the programming language.
 These variants differ in the maximum size of the supported bit vectors.
 The result of operations involving bit vectors depends on the size, or dimension, $n$ of the vector space.
 For a given processor, the supported values depend on the machine word size $\mathsf{w}$.
-In \texttt{Go}, this value is available at runtime in the constant
+In Go, this value is available at runtime in the constant
 $\mathsf{w} = \texttt{math.UintSize}$, which is typically $32$ or $64$.
 The source code uses this value for range checking.
 
@@ -375,7 +401,8 @@ $(\lambda + \eta) v = \lambda v + \eta v, \enspace \lambda, \eta \in \BF_2, \  v
 \end{enumerate}
 
 \begin{implementation}
-A bit-vector space of size $n$ is implemented as \texttt{type GF2VectorSpace struct} in \texttt{gf2vs.go}.
+A bit-vector space of size $n$ is implemented as 
+\lstinline{type GF2VectorSpace struct}.
 \end{implementation}
 
 \begin{definition}[Unit vectors] Unit vectors $e_i$ are vectors whose $i$-th component is $1$ and all other components are~$0$:
@@ -471,17 +498,19 @@ From equation~(\ref{integer}), it follows that the inverse mapping of the unit v
 \end{equation}
 \end{remark}
 \begin{implementation}
-In \texttt{Go}, as in most programming languages, this mapping is used when parsing integer strings and formatting integers.
+In Go, as in most programming languages, this mapping is used when parsing integer strings and formatting integers.
 Internally, integers are stored as bit vectors compatible with the hardware
 word size $\mathsf{w}$ of the target architecture. On most hardware architectures,
 this limits the maximum vector size of basic integer types to a power of 2.
-The Go package~\texttt{gf2vs} supports vector spaces of arbitrary
+The Go package~\lstinline{gf2vs} supports vector spaces of arbitrary
 length up to $n = 2^{\mathsf{w}}$.
-Conversion from the integral type \texttt{uint} is performed by the functions \texttt{NewGF2Vector} and \texttt{NewBitVector}, while the reverse conversion
-is provided by the polymorphic function \texttt{Val}.
+Conversion from the integral type \lstinline{uint} is performed by the functions
+\lstinline!func (s *GF2VectorSpace) NewGF2Vector(value uint) *GF2Vector!
+and \lstinline!func NewBitVector(val uint) *BitVector!, while the reverse conversion
+is provided by the polymorphic method \lstinline{func (v *T) Val() uint}.
 Operations on unsigned integers in programming languages include numerical arithmetic
 ($+, -, \cdot$) as defined for $\BN$ as well as bitwise operations.
-In \texttt{Go}, these are NOT: \verb|^|, OR: \texttt{|}, XOR: \verb|^|, and AND: \texttt{\&}.
+In Go, these are NOT: \lstinline|^|, OR: \lstinline{|}, XOR: \lstinline|^|, and AND: \lstinline{&}.
 \end{implementation}
 
 \begin{definition}[Indicator function] With the indicator function $\chi$,
@@ -498,16 +527,16 @@ we determine whether a given vector $x$ is a unit vector:
 \end{array}
 \label{indicator}
 \end{equation}
-In \texttt{Go}, the value of the indicator function for a variable \texttt{c}
-of type \texttt{uint} can be elegantly computed using the expression
+In \lstinline{Go}, the value of the indicator function for a variable \lstinline{c}
+of type \lstinline{uint} can be elegantly computed using the expression
 \begin{equation}
 \verb|(c > 0) && (c&(c-1)) == 0|.
 \label{powerOf2}
 \end{equation}
-given for \texttt{C} in \cite[PowerOfTwo]{Anderson2011} and \cite{Warren2013}.
+given for \lstinline{C} in \cite[PowerOfTwo]{Anderson2011} and \cite{Warren2013}.
 \end{definition}
 \begin{implementation}
-Equation~(\ref{powerOf2}) is used in the method~\texttt{x.IsBasisVector() bool} of \texttt{gf2vs.go}.
+Equation~(\ref{powerOf2}) is used in the method~\lstinline{x.IsBasisVector() bool} of \texttt{gf2vs.go}.
 This algorithm provides the fastest test to verify whether a vector is a unit vector in $\BF_2^n$ for arbitrary $n$.
 \end{implementation}
 
@@ -522,9 +551,10 @@ This algorithm provides the fastest test to verify whether a vector is a unit ve
 \iota : \BE \to \BI, \quad \iota(e_i) = i.
 \end{equation}
 \end{definition}
-\begin{implementation} The method \texttt{x.Index() (index uint, isBasis bool)} in \texttt{gf2vs.go} implements $\iota$.
-First, we test whether the given vector $x$ is a unit vector via $\chi(x) = \text{true}$; see equation~(\ref{indicator}).
-We then use the Go standard library function~\texttt{math/bits.Len(x uint)} to compute the
+\begin{implementation} The method \lstinline{x.Index() (index uint, isBasis bool)} in \texttt{gf2vs.go} implements $\iota$.
+First, we test whether the given vector $x$ is a unit vector via $\chi(x) = \text{true}$ with method \lstinline{IsBasisVector};
+see equation~(\ref{indicator}).
+We then use the Go standard library function~\lstinline{math/bits.Len(x uint)} to compute the
 index of the unit vector, which determines the minimum number of bits required to represent
 an unsigned integer using binary search and a lookup table.
 \end{implementation}
@@ -560,7 +590,8 @@ w_H : \BF_2^n \rightarrow \BN, & w_H(x) = | \{i \in \{1, \dots, n\} : x_i = 1\}|
 \end{definition}
 \begin{implementation}
 Most programming languages provide a built-in or library function for computing the Hamming weight.
-In \texttt{C}, this function is commonly named \texttt{popcount()}, whereas in \texttt{Go} it is provided as \texttt{OnesCount(x~uint)~int} in package~\texttt{math/bits} and as \texttt{OnesCount(x *GF2Vector)~int} in \texttt{gf2vs.go}.
+In C, this function is commonly named \lstinline{popcount()}, whereas in Go it is provided as \lstinline{func OnesCount(x uint) int}
+in package~\lstinline{math/bits} and as \lstinline{func OnesCount(x *GF2Vector) int} in \texttt{gf2vs.go}.
 \end{implementation}
 \begin{definition}[Hamming distance]
 Associated with the Hamming weight is the Hamming distance $d_H$:
@@ -750,14 +781,14 @@ Furthermore, we have the following two identities:
 \end{flalign}
 \end{remark}
 \begin{implementation}
-This operation is implemented by the function \texttt{ScalarProduct(a, b *GF2Vector)~int} in \texttt{gf2vs.go}.
+This operation is implemented by the function \lstinline{func ScalarProduct(a, b *GF2Vector) int} in \texttt{gf2vs.go}.
 \end{implementation}
 
 \section{Sets of Bit Vectors}
 The vector space $\BF_2^n$ is a finite set consisting of $2^n$ vectors. Here, we
 examine subsets of this vector space.
 \begin{implementation}
-Subsets are implemented as \texttt{type GF2VectorSet []*GF2Vector} in \texttt{gf2vs.go}.
+Subsets are implemented as \lstinline{type GF2VectorSet []*GF2Vector} in \texttt{gf2vs.go}.
 \end{implementation}
 
 \subsection{Set Operations}
@@ -861,6 +892,11 @@ The dimension of a finite-dimensional vector space is the length of any basis of
 The dimension of $\BF_2^n$ is denoted by $\dim(\BF_2^n)$ (see \cite[Definition 2.35]{Axler2024}),
 and we have $\dim(\BF_2^n) = n$.
 \end{definition}
+\begin{definition}[Power set]
+The power set of a set $S$ is the set of all subsets of $S$ \cite{wikipedia_en_2026_PowerSet}.
+We denote the power set with $\mathcal{P}(S)$. The size of the power set is $|\mathcal{P}(S)| = 2^{|S|}$.
+Hence $|\mathcal{P}(\BE)| = 2^n$ and $|\mathcal{P}(\BF_2^n)| = 2^{(2^n)}$.
+\end{definition}
 \begin{definition}[Unit Hypercube] The unit hypercube $H$~\cite{Walser2014} is
 the hypercube with edges of length $1$ in $\BF_2^n$. Since the only vectors of
 length $1$ are the unit vectors $e_i$ (see~(\ref{normunitvector})), the edges of
@@ -908,8 +944,8 @@ and use $d$ to determine the minimal canonical basis $\BA_X$ containing $X$:
 \end{algorithm}
 \begin{implementation}
 In \texttt{gf2vs.go}, we use the diagonal vector to store the basis of any subspace.
-The method \texttt{set.GF2Diagonal() *GF2Vector} returns the diagonal vector of a
-set of vectors, and \texttt{set.GF2VectorSpaceBase() GF2VectorSet} returns the
+The method \lstinline{set.GF2Diagonal() *GF2Vector} returns the diagonal vector of a
+set of vectors, and \lstinline{set.GF2VectorSpaceBase() GF2VectorSet} returns the
 corresponding canonical basis.
 \end{implementation}
 \subsection{Subspace}
@@ -924,7 +960,7 @@ subspace con\-di\-tions~\cite[Theorem 1.34]{Axler2024}:
 \end{enumerate}
 \end{definition}
 \begin{implementation}
-Subspaces are implemented as \texttt{type GF2VectorSubspace struct} in \texttt{gf2vs.go}.
+Subspaces are implemented as \lstinline{type GF2VectorSubspace struct} in \texttt{gf2vs.go}.
 We model a subspace as its own type rather than a subtype of a vector space: a
 subspace \emph{has a} parent vector space, rather than \emph{being a} subclass of
 a vector space, while polymorphically implementing the same methods.
@@ -975,7 +1011,7 @@ of a subspace, then for the diagonal vector $d = \rho(M)$ we have $w_H(d) = m$.
 \begin{implementation}
 We use this property to check whether the dimension of the span of a set of bit
 vectors equals the dimension of the basis of the containing subspace.
-This is implemented in the method \texttt{set.HasSubspaceWithDim(int)} in \texttt{gf2vs.go}.
+This is implemented in the method \lstinline{set.HasSubspaceWithDim(int)} in \texttt{gf2vs.go}.
 \TODO correct method, or 2 different methods
 \end{implementation}
 \begin{definition}[Sum of Subspaces]
@@ -1081,7 +1117,7 @@ d_W = \1 + d_U, \\
 \label{alg:complement}
 \end{algorithm}
 \begin{implementation}
-The method \texttt{sb.GF2VectorSpaceComplement() *GF2VectorSubspace} implements Algorithm~\ref{alg:complement} in \texttt{gf2vs.go}.
+The method \lstinline{sb.GF2VectorSpaceComplement() *GF2VectorSubspace} implements Algorithm~\ref{alg:complement} in \texttt{gf2vs.go}.
 \end{implementation}
 \begin{algorithm}
 Similarly, we can use Corollary~\ref{cor:complement} to compute the orthogonal projection $P(v)$
@@ -1094,7 +1130,7 @@ Applying this operation to all vectors in $W$ restricts the set to the orthogona
 \label{alg:projection}
 \end{algorithm}
 \begin{implementation}
-The method \texttt{set.ProjectToOrthogonalComplement(sp *GF2VectorSubspace)} implements
+The method \lstinline{set.ProjectToOrthogonalComplement(sp *GF2VectorSubspace)} implements
 Algorithm~\ref{alg:projection} in \texttt{gf2vs.go}.
 \end{implementation}
 
@@ -1166,8 +1202,8 @@ a_{l,1} & a_{l,2} & \cdots & a_{l,m}
 \end{definition}
 \begin{implementation}
 The entries $a_{k,j}$ of a matrix A are bits.
-We provide the type \texttt{type BitMatrix *[]uint8},
-with all associated methods located in the source file \texttt{bigmatrix.go}.
+We provide the type \lstinline{type BitMatrix *[]uint8},
+with all associated methods located in the source file \lstinline{bigmatrix.go}.
 \end{implementation}
 \begin{definition}[Matrix Notation of a System of Linear Equations]
 Using standard matrix-vector multiplication,
@@ -1267,11 +1303,10 @@ adding rows upward~\cite[p.~50]{hefferon2020linear}.
 Finally, counting the remaining nonzero rows gives the rank $\operatorname{rk}(B)$ of the matrix.
 \end{algorithm}
 \begin{implementation}
-The method~\texttt{(bm *BitMatrix) RowReducedEcholonForm(rhCols int)\\
-(rank~int, ok~bool, err~error)}
-in \texttt{bitmatrix.go} computes the reduced row echelon form of a bit matrix \texttt{bm}
-whose right-hand side has \texttt{rhCols}~columns.
-It returns the rank of the matrix and \texttt{true} if the system is consistent and no error in
+The method~\lstinline{(bm *BitMatrix) RowReducedEcholonForm(rhCols int) (rank~int, ok~bool, err~error)}
+in \lstinline{bitmatrix.go} computes the reduced row echelon form of a bit matrix \lstinline{bm}
+whose right-hand side has \lstinline{rhCols}~columns.
+It returns the rank of the matrix and \lstinline{true} if the system is consistent and no error in
 the input values is detected.
 \end{implementation}
 \subsection{Solution Set}
@@ -1344,11 +1379,11 @@ these inserted rows form a basis of the null space of the homogeneous system $A 
 \end{algorithm}
 \begin{implementation}
 The method \\
-\texttt{(bm *BitMatrix) GeneralSolutionFromRref(rhCols int) ([]int, [][]uint8, error)}
-in \texttt{bitmatrix.go} computes the
+\lstinline{(bm *BitMatrix) GeneralSolutionFromRref(rhCols int) ([]int, [][]uint8, error)}
+in \lstinline{bitmatrix.go} computes the
 general solution of an augmented matrix in reduced row echelon form.
-The method~\texttt{(bm *BitMatrix) XorSatSolve(rhCols int) (int, []int, [][]uint8, error)}
-combines \texttt{RowReducedEcholonForm} and \texttt{GeneralSolutionFromRref}.
+The method~\lstinline{(bm *BitMatrix) XorSatSolve(rhCols int) (int, []int, [][]uint8, error)}
+combines \lstinline{RowReducedEcholonForm} and \lstinline{GeneralSolutionFromRref}.
 \end{implementation}
 
 
@@ -1359,9 +1394,10 @@ This section is inspired by the Leiden Declaration on Artificial Intelligence an
 The referenced software is developed on a of the shelf laptop \cite{thinkpadT16} running Ubuntu \cite{ubuntu26}
 and the Go compiler \cite{godev}.
 
-During the preparation of this work, the author used Google search with integrated AI support for searching concepts and references
-and used Mistral to improve the readability and language of the manuscript.
-After using each these tools, the author reviewed and edited the content as needed and takes full
+During the preparation of this work, the author used Google search \cite{google_gemini_2026}
+with integrated Gemini AI support for searching concepts and references
+and to improve the readability and language of the manuscript.
+After using this tool, the author reviewed and edited the content as needed and takes full
 responsibility for the content of the publication.
 
 \section*{Acknowledgements}
