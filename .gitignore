@@ -6,3 +6,5 @@
 *.out
 *.run.xml
 *.synctex.gz
+r*
+*.kate-swp

@@ -93,18 +93,18 @@ func (e *LinearSystemError) Error() string {
 	return fmt.Sprint(e.What)
 }
 
-// systemValuesForRref verify we can compute a row reduced echolon form and return the system values
+// systemValuesForRref verify we can compute a reduced row echelon form and return the system values
 // or an error.
-func (bm *BitMatrix) systemValuesForRref(rightHandColumns int) (lines, columnCount int, err error) {
+func (bm *BitMatrix) systemValuesForRref(rhCols int) (lines, columnCount int, err error) {
 	lines = len((*bm))
 	if lines == 0 {
 		return 0, 0, &LinearSystemError{"given BitMatrix has no elements"}
 	}
-	if rightHandColumns < 0 {
+	if rhCols < 0 {
 		return 0, 0, &LinearSystemError{"negative count of values on right side"}
 	}
-	if rightHandColumns > bits.UintSize-1 { // bit len of int
-		msg := fmt.Sprintf("right hand columns = %v to big for int on this processor", rightHandColumns)
+	if rhCols > bits.UintSize-1 { // bit len of int
+		msg := fmt.Sprintf("right hand columns = %v to big for int on this processor", rhCols)
 		return 0, 0, &LinearSystemError{msg}
 	}
 
@@ -113,14 +113,14 @@ func (bm *BitMatrix) systemValuesForRref(rightHandColumns int) (lines, columnCou
 	return
 }
 
-// RowReducedEcholonForm convert a binary matrix to row reduced echolon form,
-// and return the rank of the matrix, for rightHandColumns bits on right side.
+// ReducedRowEchelonForm convert a binary matrix to reduced row echelon form,
+// and return the rank of the matrix, for rhCols bits on right side.
 // Zero lines at the end are not trimmed from the matrix.
 // If last line has only values on right side we have a contradiction,
 // the corresponding linear system of equations has no solution, ok will be false,
 // rank is last valid line of matrix.
-func (bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int) (rank int, ok bool, err error) {
-	lines, columnCount, err := bm.systemValuesForRref(rightHandColumns)
+func (bm *BitMatrix) ReducedRowEchelonForm(rhCols int) (rank int, ok bool, err error) {
+	lines, columnCount, err := bm.systemValuesForRref(rhCols)
 	if err != nil {
 		return 0, false, err
 	}
@@ -147,7 +147,7 @@ func (bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int) (rank int, ok b
 		}
 
 		// is pivot column on right side
-		if pivotColumn >= columnCount-rightHandColumns {
+		if pivotColumn >= columnCount-rhCols {
 			// left side is 0, right > 0, contradiction
 			return pivotRow, false, nil
 		}
@@ -191,9 +191,9 @@ func (bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int) (rank int, ok b
 }
 
 // systemValuesforSolution verify we can compute a solution and return the system values or an error.
-func (bm *BitMatrix) systemValuesforSolution(rightHandColumns int) (lines, matSize int, err error) {
-	// the same errors as for row reduced echolon form can occur
-	lines, columnCount, err := bm.systemValuesForRref(rightHandColumns)
+func (bm *BitMatrix) systemValuesforSolution(rhCols int) (lines, matSize int, err error) {
+	// the same errors as for reduced row echelon form can occur
+	lines, columnCount, err := bm.systemValuesForRref(rhCols)
 	if err != nil {
 		return
 	}
@@ -208,12 +208,12 @@ func (bm *BitMatrix) systemValuesforSolution(rightHandColumns int) (lines, matSi
 	(*bm) = (*bm)[:lines]
 
 	// size of square system matrix
-	matSize = columnCount - rightHandColumns
+	matSize = columnCount - rhCols
 
 	// check matrix size
-	if matSize < rightHandColumns {
+	if matSize < rhCols {
 		msg := fmt.Sprintf("system has %v variables, not sufficient for %v right hand values",
-			matSize, rightHandColumns)
+			matSize, rhCols)
 		return 0, 0, &LinearSystemError{msg}
 	}
 	if matSize < lines {
@@ -225,22 +225,22 @@ func (bm *BitMatrix) systemValuesforSolution(rightHandColumns int) (lines, matSi
 }
 
 // GeneralSolutionFromRref determine a general solution of a linear system of equations.
-// given as an augmented coefficient BitMatrix in row reduced echolon form
-// with rightHandColumns right sides.
+// given as an augmented coefficient BitMatrix in reduced row echelon form
+// with rhCols right sides.
 // The general solution of a linear mapping consists of a partial solution and
 // a homogenous solution, see https://mml-book.github.io/book/mml-book.pdf p.27.
 // The result is a vetor of the particular solution and an array of the vectors
 // of the homogenous solution. This is the base of the null space of the linear
 // mapping. The vector of the particular solution has a value between
-// -1 and 2**rightHandColumns-1 for each variable. The value of -1 is returned
+// -1 and 2**rhCols-1 for each variable. The value of -1 is returned
 // for unknown variables. These are the free variables of the homogenous solution.
 // In this case the error "incomplete solution" is returned too.
 // If a line has only on the right hand side values other than zero, the
-// error is set to "contradiction of equations of echolon form".
-// Maximum value of rightHandColumns supported is bits.UintSize - 1
+// error is set to "contradiction of equations of echelon form".
+// Maximum value of rhCols supported is bits.UintSize - 1
 // Other errors are set on invalid input, see func systemValuesForSolution.
-func (bm *BitMatrix) GeneralSolutionFromRref(rightHandColumns int) (particular []int, nullSpace [][]uint8, err error) {
-	lines, matSize, err := bm.systemValuesforSolution(rightHandColumns)
+func (bm *BitMatrix) GeneralSolutionFromRref(rhCols int) (particular []int, nullSpace [][]uint8, err error) {
+	lines, matSize, err := bm.systemValuesforSolution(rhCols)
 	if err != nil {
 		return particular, nullSpace, err
 	}
@@ -273,7 +273,7 @@ func (bm *BitMatrix) GeneralSolutionFromRref(rightHandColumns int) (particular [
 
 	// check for contradiction
 	if lines > len(pivotToRow) {
-		msg := fmt.Sprintf("contradiction of equations of echolon form")
+		msg := fmt.Sprintf("contradiction of equations of echelon form")
 		return particular, nullSpace, &LinearSystemError{msg}
 	}
 
@@ -284,12 +284,12 @@ func (bm *BitMatrix) GeneralSolutionFromRref(rightHandColumns int) (particular [
 	for i := range particular {
 		particular[i] = -1
 	}
-	// for a particular solution we need rightHandColumns
-	if rightHandColumns != 0 {
+	// for a particular solution we need rhCols
+	if rhCols != 0 {
 		for i, row := range *bm {
 			right := row[matSize:]
 			val := 0
-			for j := range rightHandColumns {
+			for j := range rhCols {
 				val <<= 1
 				if right[j] == 1 {
 					val += 1
@@ -334,17 +334,17 @@ func (bm *BitMatrix) GeneralSolutionFromRref(rightHandColumns int) (particular [
 }
 
 // XorSatSolve return solution of a linear system of equations, a xor-sat problem given
-// as a bit matrix with rightHandColumns symbols on right side.
-// Solution vector values are between -1 and 1<<(rightHandColumns-1).
+// as a bit matrix with rhCols symbols on right side.
+// Solution vector values are between -1 and 1<<(rhCols-1).
 // The error Partial solution returned is returned if any variable is not
 // computed. Its value is -1. The rank is returned too.
 // If not all variables are determined, error is set to "Incomplete solution returned".
 // If there are contradicting equations, error is set to "Contradiction of equations of BitMatrix".
-func (bm *BitMatrix) XorSatSolve(rightHandColumns int) (int, []int, [][]uint8, error) {
-	rank, _, err := bm.RowReducedEcholonForm(rightHandColumns)
+func (bm *BitMatrix) XorSatSolve(rhCols int) (int, []int, [][]uint8, error) {
+	rank, _, err := bm.ReducedRowEchelonForm(rhCols)
 	if err != nil {
 		return 0, nil, nil, err
 	}
-	particular, nullspace, err := bm.GeneralSolutionFromRref(rightHandColumns)
+	particular, nullspace, err := bm.GeneralSolutionFromRref(rhCols)
 	return rank, particular, nullspace, err
 }

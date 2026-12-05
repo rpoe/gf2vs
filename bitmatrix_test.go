@@ -83,15 +83,15 @@ func TestBitMatrixString(t *testing.T) {
 
 // Common test case for functions used to compute the solution set of a linear system of bit equations
 type LinearSystemTestCase struct {
-	system           BitMatrix
-	rightHandColumns int
-	rref             BitMatrix
-	rank             int
-	noContradiction  bool
-	rrefErr          bool
-	particular       []int
-	nullSpace        [][]uint8
-	werr             string
+	system          BitMatrix
+	rhCols          int
+	rref            BitMatrix
+	rank            int
+	noContradiction bool
+	rrefErr         bool
+	particular      []int
+	nullSpace       [][]uint8
+	werr            string
 }
 
 var linearSystemCases = []LinearSystemTestCase{
@@ -241,7 +241,7 @@ var linearSystemCases = []LinearSystemTestCase{
 			{0, 0, 0, 0, 1},
 			{0, 0, 0, 0, 0},
 		}, 3, false, false,
-		[]int{}, [][]uint8{}, "contradiction of equations of echolon form",
+		[]int{}, [][]uint8{}, "contradiction of equations of echelon form",
 	},
 	// linear dependent line added
 	{
@@ -259,7 +259,7 @@ var linearSystemCases = []LinearSystemTestCase{
 			{0, 0, 0, 0, 1},
 			{0, 0, 0, 0, 0},
 		}, 3, false, false,
-		[]int{}, [][]uint8{}, "contradiction of equations of echolon form",
+		[]int{}, [][]uint8{}, "contradiction of equations of echelon form",
 	},
 	// multiple solutions
 	{
@@ -453,23 +453,23 @@ var linearSystemCases = []LinearSystemTestCase{
 	},
 }
 
-func TestRowReducedEcholonForm(t *testing.T) {
+func TestReducedRowEchelonForm(t *testing.T) {
 	for _, c := range linearSystemCases {
 		cinstr := c.system.String()
-		rank, ok, err := c.system.RowReducedEcholonForm(c.rightHandColumns)
+		rank, ok, err := c.system.ReducedRowEchelonForm(c.rhCols)
 		sgot := c.system.String()
 		swant := c.rref.String()
 		werr := c.werr
 		if !c.rrefErr {
-			// No error from RowReducedEcholonForm, but from the other functions
+			// No error from ReducedRowEchelonForm, but from the other functions
 			werr = ""
 		}
 		if (len(werr) == 0) != (err == nil) ||
 			len(werr) != 0 && c.werr != err.Error() ||
 			sgot != swant || rank != c.rank || ok != c.noContradiction {
 			//if sgot != swant || rank != c.rank || ok != c.noContradiction {
-			t.Errorf("\n%v.RowReducedEcholonForm(%v) == %v, %v\n%v\n%v\nwant %v, %v\n%v\n%v",
-				cinstr, c.rightHandColumns, rank, ok, sgot, err,
+			t.Errorf("\n%v.ReducedRowEchelonForm(%v) == %v, %v\n%v\n%v\nwant %v, %v\n%v\n%v",
+				cinstr, c.rhCols, rank, ok, sgot, err,
 				c.rank, c.noContradiction, swant, c.werr)
 		}
 	}
@@ -478,14 +478,14 @@ func TestRowReducedEcholonForm(t *testing.T) {
 func TestGeneralSolutionFromRref(t *testing.T) {
 	for _, c := range linearSystemCases {
 		cRrefStr := c.rref.String()
-		gotParticular, gotNullSpace, err := c.rref.GeneralSolutionFromRref(c.rightHandColumns)
+		gotParticular, gotNullSpace, err := c.rref.GeneralSolutionFromRref(c.rhCols)
 		if (len(c.werr) == 0) != (err == nil) ||
 			len(c.werr) != 0 && c.werr != err.Error() ||
 			fmt.Sprint(gotParticular) != fmt.Sprint(c.particular) ||
 			fmt.Sprint(gotNullSpace) != fmt.Sprint(c.nullSpace) {
 			t.Errorf("\n%v.GeneralSolutionFromRref(%v) == \n"+
 				"%v\n%v\n%v\nwant \n%v\n%v\n%v",
-				cRrefStr, c.rightHandColumns, gotParticular, gotNullSpace, err,
+				cRrefStr, c.rhCols, gotParticular, gotNullSpace, err,
 				c.particular, c.nullSpace, c.werr)
 		}
 	}
@@ -494,7 +494,7 @@ func TestGeneralSolutionFromRref(t *testing.T) {
 func TestXorSatSolve(t *testing.T) {
 	for _, c := range linearSystemCases {
 		cinstr := c.system.String()
-		rank, gotParticular, gotNullSpace, err := c.system.XorSatSolve(c.rightHandColumns)
+		rank, gotParticular, gotNullSpace, err := c.system.XorSatSolve(c.rhCols)
 		if (len(c.werr) == 0) != (err == nil) ||
 			len(c.werr) != 0 && c.werr != err.Error() ||
 			rank != c.rank ||
@@ -502,7 +502,7 @@ func TestXorSatSolve(t *testing.T) {
 			fmt.Sprint(gotNullSpace) != fmt.Sprint(c.nullSpace) {
 			t.Errorf("\n%v.XorSatSolve(%v) == %v\n"+
 				"%v\n%v\n%v\nwant %v\n%v\n%v\n%v",
-				cinstr, c.rightHandColumns, rank, gotParticular, gotNullSpace, err,
+				cinstr, c.rhCols, rank, gotParticular, gotNullSpace, err,
 				c.rank, c.particular, c.nullSpace, c.werr)
 		}
 	}
