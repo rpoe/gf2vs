@@ -1267,10 +1267,10 @@ adding rows upward~\cite[p.~50]{hefferon2020linear}.
 Finally, counting the remaining nonzero rows gives the rank $\operatorname{rk}(B)$ of the matrix.
 \end{algorithm}
 \begin{implementation}
-The method~\texttt{(bm *BitMatrix) RowReducedEcholonForm(rightHandColumns int)\\
+The method~\texttt{(bm *BitMatrix) RowReducedEcholonForm(rhCols int)\\
 (rank~int, ok~bool, err~error)}
 in \texttt{bitmatrix.go} computes the reduced row echelon form of a bit matrix \texttt{bm}
-whose right-hand side has \texttt{rightHandColumns}~columns.
+whose right-hand side has \texttt{rhCols}~columns.
 It returns the rank of the matrix and \texttt{true} if the system is consistent and no error in
 the input values is detected.
 \end{implementation}
@@ -1343,11 +1343,11 @@ these inserted rows form a basis of the null space of the homogeneous system $A 
 \end{enumerate}
 \end{algorithm}
 \begin{implementation}
-The method~\texttt{(bm *BitMatrix) GeneralSolutionFromRref(rhColumns int)} \\
-\texttt{([]int, [][]uint8, error)}
+The method \\
+\texttt{(bm *BitMatrix) GeneralSolutionFromRref(rhCols int) ([]int, [][]uint8, error)}
 in \texttt{bitmatrix.go} computes the
 general solution of an augmented matrix in reduced row echelon form.
-The method~\texttt{(bm *BitMatrix) XorSatSolve(rhColumns int) (int, []int, [][]uint8, error)}
+The method~\texttt{(bm *BitMatrix) XorSatSolve(rhCols int) (int, []int, [][]uint8, error)}
 combines \texttt{RowReducedEcholonForm} and \texttt{GeneralSolutionFromRref}.
 \end{implementation}
 
