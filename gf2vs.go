@@ -16,7 +16,7 @@
 // It is the result of the scalar product. It deliveres the count of common bits of 2 vectors.
 // Sub vector spaces are supported. Each set of vectors spans a sub vector space.
 // If the size of the set equals the dimension of the subspace. The set is
-// confined to a subspace. The func ProjectToOrthogonalComplement is projecting a seti
+// confined to a subspace. The func ProjectToOrthogonalComplement is projecting a set
 // of vectors to the orthogonal complement of a supspace.
 //
 // There is no func Equal, as you can use reflect.DeepEqual
