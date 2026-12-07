@@ -741,7 +741,7 @@ func TestHasSubspaceWithDim(t *testing.T) {
 	}
 }
 
-func TestProjectToOrthogonalComplement(t *testing.T) {
+func TestProjectToSubspace(t *testing.T) {
 	cases := []struct {
 		dim    uint
 		ones   uint
@@ -757,6 +757,35 @@ func TestProjectToOrthogonalComplement(t *testing.T) {
 		{3, 7, 5, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 0, 1, 4, 5, 4, 5}},
 		{3, 7, 6, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 2, 2, 4, 4, 6, 6}},
 		{3, 7, 7, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 2, 3, 4, 5, 6, 7}},
+	}
+	for _, c := range cases {
+		sp := GF2VectorSpace{c.dim, c.ones}
+		subvs := sp.NewGF2VectorSubspace(c.sbones)
+		vs := sp.NewGF2VectorSet(c.vsv)
+		vp := sp.NewGF2VectorSet(c.vsp)
+		vs.ProjectToSubspace(subvs)
+		if !reflect.DeepEqual(vs, vp) {
+			t.Errorf("%v.ProjectToSubspace(%v) =\n%v, want\n%v", c.vsv, subvs, vs, vp)
+		}
+	}
+}
+
+func TestProjectToOrthogonalComplement(t *testing.T) {
+	cases := []struct {
+		dim    uint
+		ones   uint
+		sbones uint
+		vsv    []uint
+		vsp    []uint
+	}{
+		{3, 7, 7, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 0, 0, 0, 0, 0, 0}},
+		{3, 7, 6, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 0, 1, 0, 1, 0, 1}},
+		{3, 7, 5, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 2, 2, 0, 0, 2, 2}},
+		{3, 7, 4, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 2, 3, 0, 1, 2, 3}},
+		{3, 7, 3, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 0, 0, 4, 4, 4, 4}},
+		{3, 7, 2, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 0, 1, 4, 5, 4, 5}},
+		{3, 7, 1, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 2, 2, 4, 4, 6, 6}},
+		{3, 7, 0, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 2, 3, 4, 5, 6, 7}},
 	}
 	for _, c := range cases {
 		sp := GF2VectorSpace{c.dim, c.ones}

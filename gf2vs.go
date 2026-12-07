@@ -371,9 +371,18 @@ func (set GF2VectorSet) HasSubspaceWithDim(dim int) (sp *GF2VectorSubspace, foun
 	return
 }
 
+// ProjectToSubspace projects the given set to a subspace.
+func (set GF2VectorSet) ProjectToSubspace(sp *GF2VectorSubspace) {
+	d := sp.subones
+	for i := range set {
+		set[i].val &= d
+	}
+}
+
 // ProjectToOrthogonalComplement projects the given set orthogonal to the subspace.
 func (set GF2VectorSet) ProjectToOrthogonalComplement(sp *GF2VectorSubspace) {
-	o := sp.subones
+	d := sp.subones
+	o := ^d
 	for i := range set {
 		set[i].val &= o
 	}
