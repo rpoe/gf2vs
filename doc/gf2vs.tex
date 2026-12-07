@@ -944,9 +944,11 @@ and use $d$ to determine the minimal canonical basis $\BA_X$ containing $X$:
 \end{algorithm}
 \begin{implementation}
 In \texttt{gf2vs.go}, we use the diagonal vector to store the basis of any subspace.
-The method \lstinline{set.GF2Diagonal() *GF2Vector} returns the diagonal vector of a
-set of vectors, and \lstinline{set.GF2VectorSpaceBase() GF2VectorSet} returns the
-corresponding canonical basis.
+The method \lstinline{func (s *GF2VectorSpace) GF2Diagonal() *GF2Vector} returns the diagonal
+vector of a vector space, and the method
+\lstinline{func (s *GF2VectorSpace) GF2VectorSpaceBasis() GF2VectorSet}
+returns the corresponding canonical basis.
+Equally named methods are provided for vector subspaces.
 \end{implementation}
 \subsection{Subspace}
 As with other vector spaces, we can define subspaces of $\BF_2^n$.
@@ -1011,8 +1013,9 @@ of a subspace, then for the diagonal vector $d = \rho(M)$ we have $w_H(d) = m$.
 \begin{implementation}
 We use this property to check whether the dimension of the span of a set of bit
 vectors equals the dimension of the basis of the containing subspace.
-This is implemented in the method \lstinline{set.HasSubspaceWithDim(int)} in \texttt{gf2vs.go}.
-\TODO correct method, or 2 different methods
+This is implemented in the method
+\lstinline{func (set GF2VectorSet) HasSubspaceWithDim(dim int) (sp *GF2VectorSubspace, found bool)}
+in \texttt{gf2vs.go}.
 \end{implementation}
 \begin{definition}[Sum of Subspaces]
 Adapted from \cite[Definition 1.36]{Axler2024},
@@ -1117,23 +1120,46 @@ d_W = \1 + d_U, \\
 \label{alg:complement}
 \end{algorithm}
 \begin{implementation}
-The method \lstinline{sb.GF2VectorSpaceComplement() *GF2VectorSubspace} implements Algorithm~\ref{alg:complement} in \texttt{gf2vs.go}.
+The method \lstinline{func (sb *GF2VectorSubspace) GF2VectorSpaceComplement() *GF2VectorSubspace}
+implements Algorithm~\ref{alg:complement} in \texttt{gf2vs.go}.
 \end{implementation}
+\begin{definition}[Projection] A projection (to a subspace) $P$ is a mapping of a vector $v \in \BF_2^n$
+to a subspace $U \subseteq \BF_2^n$.
+\end{definition}
 \begin{algorithm}
-Similarly, we can use Corollary~\ref{cor:complement} to compute the orthogonal projection $P(v)$
-of a vector $v$ in a subset $W \subseteq \BF_2^n$ onto a subspace $U^\perp \subseteq \BF_2^n$:
-\begin{eqnarray}
-P(v) = v \cdot d_{U^\perp}.
-\end{eqnarray}
-Applying this operation to all vectors in $W$ restricts the set to the orthogonal complement $U^\perp$
-(when projecting onto $d_{U^{\perp }}$).
 \label{alg:projection}
+Let $U \subseteq \BF_2^n$ with diagonal $d_U = \rho(U)$, we can compute the projection $P$ of a
+vector $v$ simply by multiplying with $d_U$.
+\begin{eqnarray}
+P : \BF_2^n \to \BF_2^n, \quad P(v) = v \cdot d_{U}.
+\end{eqnarray}
+Applying this operation to all vectors in a set of vectors $W$ restricts the set to the subspace.
 \end{algorithm}
 \begin{implementation}
-The method \lstinline{set.ProjectToOrthogonalComplement(sp *GF2VectorSubspace)} implements
-Algorithm~\ref{alg:projection} in \texttt{gf2vs.go}.
+The method \lstinline{func (set GF2VectorSet) ProjectToSubspace(sp *GF2VectorSubspace)}
+implements Algorithm~\ref{alg:projection} in \texttt{gf2vs.go}.
+\end{implementation}
+\begin{definition}[Orthogonal Projection] An orthogonal projection (to a subspace) $P^{\perp}$ is a mapping of a vector $v \in \BF_2^n$
+to the orthogonal complement $U^{\perp}$ of a subspace $U \subseteq \BF_2^n$.
+%using Corollary~\ref{cor:complement}.
+\end{definition}
+\begin{algorithm}
+\label{alg:orthoprojection}
+Let $U^{\perp}$ be the orthogonal complement of a subspace $U \subseteq \BF_2^n$ with
+the diagonal $d_U = \rho(U)$. We compute the orthogonal projection $P^{\perp}$ of a
+vector $v$ by multiplying with the complement of the diagonal of $U$.
+\begin{eqnarray}
+P^{\perp} : \BF_2^n \to \BF_2^n, \quad P^{\perp}(v) = v \cdot d_{U^\perp} = v \cdot \neg d_U.
+\end{eqnarray}
+Applying this operation to all vectors in a set of vectors $W$ restricts the
+set to the orthogonal complement $U^\perp$.
+\end{algorithm}
+\begin{implementation}
+The method \lstinline{func (set GF2VectorSet) ProjectToOrthogonalComplement(sp *GF2VectorSubspace)}
+implements Algorithm~\ref{alg:orthoprojection} in \texttt{gf2vs.go}.
 \end{implementation}
 
+\TODO 
 \section{System of Linear Equations of Vectors}
 \subsection{Gauss's Method}
 \begin{definition}[System of Linear Equations of bit vectors]
