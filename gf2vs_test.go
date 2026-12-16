@@ -345,14 +345,17 @@ func TestGF2BasisVector(t *testing.T) {
 		sp := NewGF2VectorSpace(c.dim)
 		v := sp.GF2BasisVector(c.index)
 		got := fmt.Sprint(v)
-		if got != c.want {
+		testfail := func() {
 			t.Errorf("%v.GF2BasisVector(%v) = %v, want %v", c.dim, c.index, got, c.want)
+		}
+		if got != c.want {
+			testfail()
 		}
 		z := sp.GF2Zeros()
 		v = z.GF2BasisVector(c.index)
 		got = fmt.Sprint(v)
 		if got != c.want {
-			t.Errorf("%v.GF2BasisVector(%v) = %v, want %v", c.dim, c.index, got, c.want)
+			testfail()
 		}
 	}
 }
@@ -461,7 +464,7 @@ func TestGF2VectorSpaceComplement(t *testing.T) {
 		{4, 15, 3, 12, "GF2vss{GF2vs{4: 15}, 2, 12}"},
 		{4, 15, 4, 11, "GF2vss{GF2vs{4: 15}, 3, 11}"},
 		{4, 15, 5, 10, "GF2vss{GF2vs{4: 15}, 2, 10}"},
-		{4, 15, 6, 9, "GF2vss{GF2vs{4: 15}, 2, 9}"},
+		{4, 15, 6, 9, "GF2vss{GF2vs{4: 15}, 2, 9}"}, // example
 		{4, 15, 7, 8, "GF2vss{GF2vs{4: 15}, 1, 8}"},
 		{4, 15, 8, 7, "GF2vss{GF2vs{4: 15}, 3, 7}"},
 		{4, 15, 9, 6, "GF2vss{GF2vs{4: 15}, 2, 6}"},
@@ -603,10 +606,10 @@ func TestIndexIsBasisVector(t *testing.T) {
 		{2, 3, 0, false},
 		{3, 0, 0, false},
 		{3, 1, 1, true},
-		{3, 2, 2, true},
+		{3, 2, 2, true}, // example
 		{3, 3, 0, false},
 		{3, 4, 3, true},
-		{3, 5, 0, false},
+		{3, 5, 0, false}, // example
 		{3, 6, 0, false},
 		{3, 7, 0, false},
 	}
@@ -689,7 +692,7 @@ func TestSubspace(t *testing.T) {
 	}{
 		{3, []uint{}, 0b0},
 		{3, []uint{0b001, 0b101, 0b100}, 0b101},
-		{3, []uint{0b001, 0b011, 0b010}, 0b011},
+		{3, []uint{0b001, 0b011, 0b010}, 0b011}, // example
 		{3, []uint{0b001, 0b011, 0b110}, 0b111},
 	}
 	for _, c := range cases[1:2] {
@@ -700,6 +703,46 @@ func TestSubspace(t *testing.T) {
 		if ones != c.ones {
 			t.Errorf("%v.Subspace(%v) = \n%0[3]*[4]b, want \n%0[3]*[5]b",
 				sp, set, c.n, ones, c.ones)
+		}
+	}
+}
+
+func TestInSubspaceWithDim(t *testing.T) {
+	cases := []struct {
+		n     uint
+		set   []uint
+		dim   int
+		ones  uint
+		found bool
+	}{
+		{3, []uint{0b001, 0b101, 0b100}, 0, 0b000, false},
+		{3, []uint{0b001, 0b101, 0b100}, 2, 0b101, true},
+		{3, []uint{0b001, 0b011, 0b010}, 1, 0b001, false},
+		{3, []uint{0b001, 0b011, 0b010}, 2, 0b011, true},
+		{3, []uint{0b001, 0b011, 0b010}, 3, 0, false},
+		{3, []uint{0b001, 0b011, 0b110}, 3, 0b111, true},
+		{4, []uint{0b0001, 0b0011, 0b0110}, 1, 0b0001, false},
+		{4, []uint{0b1001, 0b0011, 0b0110}, 1, 0, false},
+		{4, []uint{0b0001, 0b0101}, 2, 0b0101, true}, // example
+		{4, []uint{0b0001, 0b0011, 0b0110}, 3, 0b0111, true},
+	}
+	for _, c := range cases {
+		sp := NewGF2VectorSpace(c.n)
+		csubSp := sp.NewGF2VectorSubspace(c.ones)
+		set := sp.NewGF2VectorSet(c.set)
+		subSp, found := set.InSubspaceWithDim(c.dim)
+		testfail := func() {
+			t.Errorf("%v.InSubspaceWithDim(%v) = \n%v, %v, want \n%v, %v",
+				set, c.dim, subSp, found, csubSp, c.found)
+		}
+		if c.found {
+			if !found || !reflect.DeepEqual(subSp, csubSp) {
+				testfail()
+			}
+		} else {
+			if found || subSp != nil {
+				testfail()
+			}
 		}
 	}
 }
@@ -720,6 +763,7 @@ func TestHasSubspaceWithDim(t *testing.T) {
 		{3, []uint{0b001, 0b011, 0b110}, 3, 0b111, true},
 		{4, []uint{0b0001, 0b0011, 0b0110}, 1, 0b0001, true},
 		{4, []uint{0b1001, 0b0011, 0b0110}, 1, 0, false},
+		{4, []uint{0b0001, 0b0101, 0b1010}, 2, 0b0101, true}, // example
 		{4, []uint{0b0001, 0b0011, 0b0110}, 3, 0b0111, true},
 	}
 	for _, c := range cases {
@@ -727,15 +771,17 @@ func TestHasSubspaceWithDim(t *testing.T) {
 		csubSp := sp.NewGF2VectorSubspace(c.ones)
 		set := sp.NewGF2VectorSet(c.set)
 		subSp, found := set.HasSubspaceWithDim(c.dim)
+		testfail := func() {
+			t.Errorf("%v.HasSubspaceWithDim(%v) = \n%v, %v, want \n%v, %v",
+				set, c.dim, subSp, found, csubSp, c.found)
+		}
 		if c.found {
 			if !found || !reflect.DeepEqual(subSp, csubSp) {
-				t.Errorf("%v.HasSubspaceWithDim(%v) = \n%v, %v, want \n%v, %v",
-					set, c.dim, subSp, found, csubSp, c.found)
+				testfail()
 			}
 		} else {
 			if found || subSp != nil {
-				t.Errorf("%v.HasSubspaceWithDim(%v) = \n%v, %v, want \n%v, %v",
-					set, c.dim, subSp, found, csubSp, c.found)
+				testfail()
 			}
 		}
 	}
@@ -754,7 +800,7 @@ func TestProjectToSubspace(t *testing.T) {
 		{3, 7, 2, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 2, 2, 0, 0, 2, 2}},
 		{3, 7, 3, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 2, 3, 0, 1, 2, 3}},
 		{3, 7, 4, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 0, 0, 4, 4, 4, 4}},
-		{3, 7, 5, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 0, 1, 4, 5, 4, 5}},
+		{3, 7, 5, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 0, 1, 4, 5, 4, 5}}, // example
 		{3, 7, 6, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 2, 2, 4, 4, 6, 6}},
 		{3, 7, 7, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 2, 3, 4, 5, 6, 7}},
 	}
@@ -780,7 +826,7 @@ func TestProjectToOrthogonalComplement(t *testing.T) {
 	}{
 		{3, 7, 7, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 0, 0, 0, 0, 0, 0}},
 		{3, 7, 6, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 0, 1, 0, 1, 0, 1}},
-		{3, 7, 5, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 2, 2, 0, 0, 2, 2}},
+		{3, 7, 5, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 2, 2, 0, 0, 2, 2}}, // example
 		{3, 7, 4, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 2, 3, 0, 1, 2, 3}},
 		{3, 7, 3, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 0, 0, 4, 4, 4, 4}},
 		{3, 7, 2, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 0, 1, 4, 5, 4, 5}},
@@ -1877,7 +1923,7 @@ func TestOnesCount(t *testing.T) {
 		{3, 2, 1},
 		{3, 3, 2},
 		{3, 4, 1},
-		{3, 5, 2},
+		{3, 5, 2}, // example
 		{3, 6, 2},
 		{3, 7, 3},
 	}
@@ -1948,7 +1994,7 @@ func TestScalarProduct(t *testing.T) {
 		{3, 3, 3, 2},
 		{3, 3, 4, 0},
 		{3, 3, 5, 1},
-		{3, 3, 6, 1},
+		{3, 3, 6, 1}, // example
 		{3, 3, 7, 2},
 		{3, 4, 0, 0},
 		{3, 4, 1, 0},
@@ -1998,10 +2044,15 @@ func TestScalarProduct(t *testing.T) {
 
 func TestBinominalCoefficient(t *testing.T) {
 	cases := uint(5)
-	binCoeff := [][]uint{{1}, {1, 1}, {1, 2, 1}, {1, 3, 3, 1}, {1, 4, 6, 4, 1}}
+	binCoeff := [][]uint{{1},
+		{1, 1},
+		{1, 2, 1}, // example
+		{1, 3, 3, 1},
+		{1, 4, 6, 4, 1},
+	}
 	for n := range cases {
 		for j := range n {
-			bc := binominalCoefficient(n, j)
+			bc := BinominalCoefficient(n, j)
 			if bc != binCoeff[n][j] {
 				t.Errorf("binominalCoefficient(%v, %v) = %v, wwant %v",
 					n, j, bc, binCoeff[n][j])
@@ -2027,9 +2078,11 @@ func TestCombinations(t *testing.T) {
 			[][]int{{1, 2}}},
 		{[]int{1, 2}, 3,
 			[][]int{}},
+		{[]int{1, 2, 3}, 0,
+			[][]int{{}}},
 		{[]int{1, 2, 3}, 1,
 			[][]int{{1}, {2}, {3}}},
-		{[]int{1, 2, 3}, 2,
+		{[]int{1, 2, 3}, 2, // example
 			[][]int{{1, 2}, {1, 3}, {2, 3}}},
 		{[]int{1, 2, 3}, 3,
 			[][]int{{1, 2, 3}}},
@@ -2043,7 +2096,7 @@ func TestCombinations(t *testing.T) {
 			[][]int{{1, 2, 3, 4}}},
 	}
 	for _, c := range cases {
-		combs := combinations(c.elements, c.k)
+		combs := Combinations(c.elements, c.k)
 		if !reflect.DeepEqual(combs, c.combs) {
 			t.Errorf("combinations(%v, %v) = \n%v, want\n%v",
 				c.elements, c.k, combs, c.combs)

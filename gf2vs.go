@@ -339,7 +339,17 @@ func (set GF2VectorSet) Subspace() (ssp *GF2VectorSubspace) {
 	return set[0].sp.NewGF2VectorSubspace(ones.val)
 }
 
-// Subspace return first subspace of set, with dim.
+// InSubspaceWithDim are all vectors of set contained in a subspace of dimension dim.
+// Return sp and found = true if all vectors in sp, else nil and false.
+func (set GF2VectorSet) InSubspaceWithDim(dim int) (sp *GF2VectorSubspace, found bool) {
+	subSp := set.Subspace()
+	if subSp.subdim == uint(dim) {
+		return subSp, true
+	}
+	return
+}
+
+// HasSubspaceWithDim return first subspace of set, with dim.
 // Check all combinations of subsets of a set of bit vectors
 // to see wether a subset is confined to a subspace.
 // If found equals false and sp is nil.
@@ -358,13 +368,13 @@ func (set GF2VectorSet) HasSubspaceWithDim(dim int) (sp *GF2VectorSubspace, foun
 	}
 
 	// compute all combinations of subset of size dim
-	subsets := combinations(set, dim)
+	subsets := Combinations(set, dim)
 
 	for _, s := range subsets {
-		set := GF2VectorSet(s)
-		subSp := set.Subspace()
-		if subSp.subdim == uint(dim) {
-			return subSp, true
+		st := GF2VectorSet(s)
+		sp, found = st.InSubspaceWithDim(dim)
+		if found {
+			return
 		}
 	}
 
@@ -538,7 +548,7 @@ func ScalarProduct(a, b *GF2Vector) int {
 
 // binominalCoefficient compute the binomial coefficient (n over k)
 // = \prod_{j=1}^k (n+1-j)/j
-func binominalCoefficient(n, k uint) uint {
+func BinominalCoefficient(n, k uint) uint {
 	uOne := uint(1)
 
 	nmk := n - k
@@ -555,10 +565,10 @@ func binominalCoefficient(n, k uint) uint {
 	return b
 }
 
-// combinations return all k-element subsets from elements
-func combinations[T any](elements []T, k int) [][]T {
+// Combinations return all k-element subsets from elements
+func Combinations[T any](elements []T, k int) [][]T {
 	// prevent reallocations of result and comb, by using final length
-	est := binominalCoefficient(uint(len(elements)), uint(k))
+	est := BinominalCoefficient(uint(len(elements)), uint(k))
 	combSet := make([][]T, 0, est)
 	comb := make([]T, 0, k)
 

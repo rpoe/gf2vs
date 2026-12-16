@@ -340,8 +340,8 @@ func (bm *BitMatrix) GeneralSolutionFromRref(rhCols int) (particular []int, null
 // computed. Its value is -1. The rank is returned too.
 // If not all variables are determined, error is set to "Incomplete solution returned".
 // If there are contradicting equations, error is set to "Contradiction of equations of BitMatrix".
-func (bm *BitMatrix) XorSatSolve(rhCols int) (int, []int, [][]uint8, error) {
-	rank, _, err := bm.ReducedRowEchelonForm(rhCols)
+func (bm *BitMatrix) XorSatSolve(rhCols int) (rank int, particular []int, nullSpace [][]uint8, err error) {
+	rank, _, err = bm.ReducedRowEchelonForm(rhCols)
 	if err != nil {
 		return 0, nil, nil, err
 	}

@@ -19,6 +19,41 @@
 
 \refsection{0}
   \datalist[entry]{nty/global//global/global/global}
+    \entry{Aigner2006}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=ef95611aaa6551f2a39bf2efea6ee471}{%
+           family={Aigner},
+           familyi={A\bibinitperiod},
+           given={Martin},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{language}{1}{%
+        {de}%
+      }
+      \list{publisher}{1}{%
+        {Vieweg+teubner Verlag}%
+      }
+      \strng{namehash}{ef95611aaa6551f2a39bf2efea6ee471}
+      \strng{fullhash}{ef95611aaa6551f2a39bf2efea6ee471}
+      \strng{fullhashraw}{ef95611aaa6551f2a39bf2efea6ee471}
+      \strng{bibnamehash}{ef95611aaa6551f2a39bf2efea6ee471}
+      \strng{authorbibnamehash}{ef95611aaa6551f2a39bf2efea6ee471}
+      \strng{authornamehash}{ef95611aaa6551f2a39bf2efea6ee471}
+      \strng{authorfullhash}{ef95611aaa6551f2a39bf2efea6ee471}
+      \strng{authorfullhashraw}{ef95611aaa6551f2a39bf2efea6ee471}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{6}
+      \field{month}{8}
+      \field{series}{Vieweg Studium; Aufbaukurs Mathematik}
+      \field{title}{Diskrete Mathematik}
+      \field{year}{2006}
+      \verb{file}
+      \verb :/home/ralf/Projekte/Mathematik_Studium/Buecher_Mathe/Algebra/Aigner_Diskrete-Mathematik_978-3-322-94371-2.pdf:PDF
+      \endverb
+    \endentry
     \entry{Anderson2011}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=bfda6d7d5ae465404d023a20781181c9}{%
