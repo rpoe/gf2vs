@@ -13,8 +13,6 @@
 \usepackage[left=1in,right=1in,top=1in,bottom=.7in,includefoot]{geometry}
 \usepackage[colorlinks=true,allcolors=black]{hyperref}
 
-%TODO add O(n)
-
 %--- biblatex ----------------------------------------------------
 \usepackage[
     backend=biber,          % <-- biber required
@@ -68,6 +66,8 @@
 \newcommand{\0}{\mathbf{0}}
 \newcommand{\1}{\mathbf{1}}
 
+\newcommand\LO[1]{$\mathcal{O}(#1)$} % Landau symbol
+
 \newcommand{\TODO}{\text{\color{red} TODO }}
 
 % Define a custom inline code command
@@ -116,8 +116,8 @@
 \newtheorem*{implementation}{Implementation} % The linkage to the name in the source code.
 
 \title{Vector space of bit vectors}
-\author{Ralf Poeppel \\ \url{mailto:ralf@poeppel-familie.de}}
-\date{2026-12-16}
+\author{Ralf Pöppel \\ \url{mailto:ralf@poeppel-familie.de}}
+\date{2026-12-18}
 
 \begin{document}
 
@@ -370,7 +370,7 @@ D.~E.~Knuth~\cite[(4),~\dots,~(14)]{knuth:taocp_v4_f1} provides most of them:
 \end{flalign}
 
 \begin{implementation}
-Bit vectors of a vector space are implemented as 
+Bit vectors of a vector space are implemented as
 \code{type GF2Vector struct}
 in \texttt{gf2vs.go}. An array representation is provided by
 \code{type BitVector []uint8} in \texttt{bitmatrix.go}. In addition, bit
@@ -422,7 +422,7 @@ $(\lambda + \eta) v = \lambda v + \eta v, \enspace \lambda, \eta \in \BF_2, \  v
 \end{enumerate}
 
 \begin{implementation}
-A bit-vector space of size $n$ is implemented as 
+A bit-vector space of size $n$ is implemented as
 \code{type GF2VectorSpace struct}.
 \end{implementation}
 
@@ -529,9 +529,17 @@ Conversion from the integral type \code{uint} is performed by the functions
 \code{func (s *GF2VectorSpace) NewGF2Vector(value uint) *GF2Vector}
 and \code{func NewBitVector(val uint) *BitVector}, while the reverse conversion
 is provided by the polymorphic method \code{func (v *T) Val() uint}.
+
+The function \code{NewGF2Vector} and the method \code{func (v *GF2Vector) Val() uint}
+have a time complexity of \LO{1}, where as the function \code{NewBitVector} and the method
+\code{func (bv *BitVector) Val() (val uint)}
+a time complexity of \LO{n} exhibit. Similar relations exists for other functions.
+Hence for bit vectors of a size less than $\mathsf{w}$ the type \code{GF2Vector} is preferred.
+
 Operations on unsigned integers in programming languages include numerical arithmetic
 ($+, -, \cdot$) as defined for $\BN$ as well as bitwise operations.
 In Go, these are NOT: \code{^}, OR: \code{|}, XOR: \code{^}, and AND: \code{&}.
+Equally named functions are provided for the type \code{GF2Vector}. All run in \LO{1}.
 \end{implementation}
 
 \begin{definition}[Absolute value]
@@ -576,6 +584,7 @@ x = (1, 0, 1) \enspace \Leftrightarrow \enspace c = \varphi^{-1} (x) = 5 \enspac
 Equation~(\ref{powerOf2}) is used in the method~\code{func (v *GF2Vector) IsBasisVector() bool}
 of \texttt{gf2vs.go}.
 This algorithm provides the fastest test to verify whether a vector is a unit vector in $\BF_2^n$ for arbitrary $n$.
+The time complexity of this method is \LO{1}.
 \end{implementation}
 
 \begin{definition}[Index Set] The subset of $\BN$ of size $n$ containing the integers from $1$ to $n$ is the index set $\BI$:
@@ -598,9 +607,9 @@ e_2 = (0, 1, 0) \quad \Rightarrow \quad \iota(e_2) = 2.
 in \texttt{gf2vs.go} implements $\iota$.
 First, we test whether the given vector $x$ is a unit vector via $\chi(x) = \text{true}$ with method \code{IsBasisVector};
 see equation~(\ref{indicator}).
-We then use the Go standard library function~\code{math/bits.Len(x uint)} to compute the
+We then use the Go standard library function~\code{math/bits.Len(x uint)} (\LO{1}) to compute the
 index of the unit vector, which determines the minimum number of bits required to represent
-an unsigned integer using binary search and a lookup table.
+an unsigned integer using binary search and a lookup table. It follows the time complexity of \code{Index} is \LO{1}.
 \end{implementation}
 
 \subsection{Norm}
@@ -632,7 +641,8 @@ w_H(\ (1, 0, 1)\ ) = 2.
 \begin{implementation}
 Most programming languages provide a built-in or library function for computing the Hamming weight.
 In C, this function is named \code{popcount()}, whereas in Go it is provided as \code{func OnesCount(x uint) int}
-in package~\code{math/bits} and as \code{func OnesCount(x *GF2Vector) int} in \texttt{gf2vs.go}.
+in package~\code{math/bits} and as \code{func OnesCount(x *GF2Vector) int} in \texttt{gf2vs.go}. The time complexity
+of this method is \LO{1}.
 \end{implementation}
 \begin{definition}[Hamming distance]
 Associated with the Hamming weight is the Hamming distance $d_H$:
@@ -829,6 +839,7 @@ Furthermore, we have the following two identities:
 \end{example}
 \begin{implementation}
 This operation is implemented by the function \code{func ScalarProduct(a, b *GF2Vector) int} in \texttt{gf2vs.go}.
+This function has a time complexity of \LO{1}.
 \end{implementation}
 
 \section{Sets of Bit Vectors}
@@ -1054,27 +1065,30 @@ and use $d$ to determine the minimal canonical basis $\BE_X$ for representing th
 \begin{example}
 \begin{align}
 X = \begin{pmatrix}
-\begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}, 
-\begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix}, 
+\begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix},
+\begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix},
 \begin{pmatrix} 1 \\ 1 \\ 0 \end{pmatrix}
 \end{pmatrix}, \quad
 d = \rho(X) = \begin{pmatrix} 1 \\ 1 \\ 0 \end{pmatrix}, \quad
-\BE_X = 
+\BE_X =
 \begin{pmatrix}
-\begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}, 
-\begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix} 
+\begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix},
+\begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix}
 \end{pmatrix}.
 \end{align}
 \end{example}
+\sloppy
 \begin{implementation}
 In \texttt{gf2vs.go}, we use the diagonal vector to store the basis of any vector space in its \code{struct}.
 The method \code{func (set GF2VectorSet) Subspace() (ssp *GF2VectorSubspace)} computes the subspace of a set of bit vectors.
+The time complexity of this method is \LO{m}, with $m = |set|$.
 The method \code{func (s *GF2VectorSpace) GF2Diagonal() *GF2Vector} returns the diagonal
-vector of a vector space, and the method
+vector of a vector space. It has time complexity \LO{1}. And the method
 \code{func (s *GF2VectorSpace) GF2VectorSpaceBasis() GF2VectorSet}
-returns the corresponding canonical basis.
-Equally named methods are provided for vector subspaces.
+returns the corresponding canonical basis. This method has time complexity \LO{n}.
+Equally named methods are provided for vector subspaces, having the same time complexities.
 \end{implementation}
+\fussy
 \begin{remark}
 The dimension of a subspace equals the Hamming weight of the diagonal vector of the hypercube
 spanned by its canonical basis. If $M = \{e_j : j = 1, \dots, m\}$ is a canonical basis
@@ -1087,13 +1101,13 @@ This is implemented in the method
 \begin{lstlisting}
 func (set GF2VectorSet) InSubspaceWithDim(dim int) (sp *GF2VectorSubspace, found bool)
 \end{lstlisting}
-in \texttt{gf2vs.go}.
+in \texttt{gf2vs.go}. It has time complexity \LO{n}.
 \end{implementation}
 \begin{algorithm}
 Furthermore we use this property for testing a set of of bit vectors on existence of
-a subset confined to a subspace. 
+a subset confined to a subspace.
 
-For this we determine family of all k-subsets of a set. We test each subset on size $k$ equals the 
+For this we determine family of all k-subsets of a set. We test each subset on size $k$ equals the
 dimension of its subspace.
 
 The size $m$ of the family $F$ of k-subsets $S_i$ of a set $S$ of size $n = | S |$ is given by the
@@ -1135,7 +1149,7 @@ d_2 = \rho(F_2) = \begin{pmatrix}1 \\ 1 \\ 1 \\ 1 \end{pmatrix} = 4, \quad
 d_3 = \rho(F_3) = \begin{pmatrix}1 \\ 1 \\ 0 \\ 1 \end{pmatrix} = 3.
 \end{equation}
 \end{example}
-Here we have one subset $F_1$ of size $k = 2$ 
+Here we have one subset $F_1$ of size $k = 2$
 with diagonal $d_1 = 2$. So its subspace $\BE_{F_1} = \rho^{-1}(d_1)$
 has dimension $2$.
 \begin{equation}
@@ -1144,16 +1158,20 @@ has dimension $2$.
 \begin{pmatrix} 0 \\ 0 \\ 1 \\ 0 \end{pmatrix}
 \right\}, \quad \dim(\BE_{F_1}) = 2.
 \end{equation}
+\sloppy
 \begin{implementation}
 This algorithm is implemented in the method
 \begin{lstlisting}
 func (set GF2VectorSet) HasSubspaceWithDim(dim int) (sp *GF2VectorSubspace, found bool)
 \end{lstlisting}
-It uses the generic utility function
-\code{func Combinations[T any](elements []T, k int) [][]T} for computing the family $F$ of k-subsets. This uses internally
-\code{func BinominalCoefficient(n, k uint) uint} for computing the memory size of $F$ for allocation in advance. 
+This method has time complexity \LO{n^3}.
+For computing the family $F$ of k-subsets
+it uses the generic utility function
+\code{func Combinations[T any](elements []T, k int) [][]T} with time complexity \LO{n^2}. This uses internally
+\code{func BinominalCoefficient(n, k uint) uint} (\LO{n}) for computing the memory size of $F$ for allocation in advance.
 All functions are in \texttt{gf2vs.go}.
 \end{implementation}
+\fussy
 
 \subsection{Sum of Subspaces}
 \begin{definition}[Sum of Subspaces]
@@ -1265,11 +1283,11 @@ d_W = \1 + d_U, \\
 \begin{pmatrix} 1 \\ 0 \\ 0 \\ 0 \end{pmatrix},
 \begin{pmatrix} 0 \\ 0 \\ 1 \\ 0 \end{pmatrix}
 \right\}, \quad
-d_U = \rho(\BE_U) = 
+d_U = \rho(\BE_U) =
 \begin{pmatrix} 1 \\ 0 \\ 1 \\ 0 \end{pmatrix}.
 \end{equation}
 \begin{equation}
-d_W = \1 + d_U = 
+d_W = \1 + d_U =
 \begin{pmatrix} 0 \\ 1 \\ 0 \\ 1 \end{pmatrix},
 \quad
 \BE_W = \rho^{-1}(d_W) = \left\{
@@ -1280,7 +1298,7 @@ d_W = \1 + d_U =
 \end{example}
 \begin{implementation}
 The method \code{func (sb *GF2VectorSubspace) GF2VectorSpaceComplement() *GF2VectorSubspace}
-implements Algorithm~\ref{alg:complement} in \texttt{gf2vs.go}.
+implements Algorithm~\ref{alg:complement} in \texttt{gf2vs.go}. It has a time complexity of \LO{1}.
 \end{implementation}
 \begin{definition}[Projection] A projection (to a subspace) $P$ is a mapping of a vector $v \in \BF_2^n$
 to a subspace $U \subseteq \BF_2^n$.
@@ -1300,12 +1318,12 @@ P(W) = P\left(\left\{w_1, w_2, \dots \right\}\right) = \left\{P(w_1), P(w_2), \d
 \begin{example}
 % {3, 7, 5, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 1, 0, 1, 4, 5, 4, 5}}, // example
 \begin{equation}
-\BE_U = 
+\BE_U =
 \left\{
 \begin{pmatrix} 1 \\ 0 \\ 0 \\ 0 \end{pmatrix},
 \begin{pmatrix} 0 \\ 0 \\ 1 \\ 0 \end{pmatrix}
 \right\}, \quad
-d_U = \rho(\BE_U) = 
+d_U = \rho(\BE_U) =
 \begin{pmatrix} 1 \\ 0 \\ 1 \\ 0 \end{pmatrix},
 \end{equation}
 \begin{equation}
@@ -1322,7 +1340,7 @@ W = \left\{
 \end{example}
 \begin{implementation}
 The method \code{func (set GF2VectorSet) ProjectToSubspace(sp *GF2VectorSubspace)}
-implements Algorithm~\ref{alg:projection} in \texttt{gf2vs.go}.
+implements Algorithm~\ref{alg:projection} in \texttt{gf2vs.go}. This method has a time complexity of \LO{n}.
 \end{implementation}
 \begin{definition}[Orthogonal Projection] An orthogonal projection (to a subspace) $P^{\perp}$
 is a mapping of a vector $w \in \BF_2^n$
@@ -1346,12 +1364,12 @@ P^{\perp}(W) = P^{\perp}\left(\left\{w_1, w_2, \dots \right\}\right) = \left\{P^
 \begin{example}
 % {3, 7, 5, []uint{0, 1, 2, 3, 4, 5, 6, 7}, []uint{0, 0, 2, 2, 0, 0, 2, 2}}, // example
 \begin{equation}
-\BE_U = 
+\BE_U =
 \left\{
 \begin{pmatrix} 1 \\ 0 \\ 0 \\ 0 \end{pmatrix},
 \begin{pmatrix} 0 \\ 0 \\ 1 \\ 0 \end{pmatrix}
 \right\}, \quad
-d_U = \rho(\BE_U) = 
+d_U = \rho(\BE_U) =
 \begin{pmatrix} 1 \\ 0 \\ 1 \\ 0 \end{pmatrix},
 \quad
 d_{U^\perp} = \neg d_U =
@@ -1371,7 +1389,7 @@ W = \left\{
 \end{example}
 \begin{implementation}
 The method \code{func (set GF2VectorSet) ProjectToOrthogonalComplement(sp *GF2VectorSubspace)}
-implements Algorithm~\ref{alg:orthoprojection} in \texttt{gf2vs.go}.
+implements Algorithm~\ref{alg:orthoprojection} in \texttt{gf2vs.go}. It has a time complexity of \LO{n}.
 \end{implementation}
 
 \section{System of Linear Equations of Vectors}
@@ -1384,7 +1402,7 @@ a_1 v_1 + a_2 v_2 + a_3 v_3 + \dots + a_m v_m,
 where the scalars $a_1, \dots, a_m \in \BF_2$ are the combination's coefficients.
 
 A \emph{linear equation} in the variables $v_1, \dots, v_m \in \BF_2^n$
-has the form 
+has the form
 \begin{equation}
 a_1 v_1 + a_2 v_2 + a_3 v_3 + \dots + a_m v_m = d
 \end{equation}
@@ -1593,7 +1611,7 @@ func (bm *BitMatrix) ReducedRowEchelonForm(rhCols int) (rank int, ok bool, err e
 in \code{bitmatrix.go} computes the reduced row echelon form of a bit matrix \code{bm}
 whose right-hand side has \code{rhCols}~columns. Zero lines at the bottom are removed from the matrix.
 It returns the rank of the matrix and \code{true} if the system is consistent and no error in
-the input values is detected.
+the input values is detected. This method has a time complexity of \LO{n^3}.
 \end{implementation}
 \subsection{Solution Set}
 \begin{definition}[Null Space] The null space or kernel $R$ of an $m \times n$ matrix
@@ -1644,7 +1662,7 @@ where $h$ is the dimension of the solution vector space:
 vector directly gives the unique particular solution.
 \item Otherwise, the particular solution is constructed from the right-hand side entries of the
 pivot rows, with zeros placed in all free-variable positions.
-The homogeneous solution basis is computed using an adapted version of the 
+The homogeneous solution basis is computed using an adapted version of the
 ``Minus-1-trick''~\cite[p.~32]{Deisenroth2020_mml}\cite{jaenich2008}\cite[p.~147]{Strang2003}.
 Instead of minus 1 we use plus 1 obeying equation~(\ref{def:opaddition}).
 Starting from the reduced row echelon matrix $B$ with zero rows removed,
@@ -1674,11 +1692,11 @@ S = \left\{
 \end{pmatrix}
 % 	[][]uint8{{0, 1, 1, 0, 0, 0},
 % 		{0, 0, 0, 0, 0, 1}},
-+ \lambda_1 
++ \lambda_1
 \begin{pmatrix}
 0 \\ 1 \\ 1 \\ 0 \\ 0 \\ 0
 \end{pmatrix}
-+ \lambda_2 
++ \lambda_2
 \begin{pmatrix}
 0 \\ 0 \\ 0 \\ 0 \\ 0 \\ 1
 \end{pmatrix}
@@ -1691,12 +1709,13 @@ The method: \code{GeneralSolutionFromRref}
 func (bm *BitMatrix) GeneralSolutionFromRref(rhCols int) (particular []int, nullSpace [][]uint8, err error)
 \end{lstlisting} in \texttt{bitmatrix.go} computes the
 general solution of an augmented matrix in reduced row echelon form as vector \code{particular} and array of
-vectors of the \code{nullspace}.
+vectors of the \code{nullspace}. It has a time complexity of \LO{n^2}.
 
 The \code{XorSatSolve} method:
 \begin{lstlisting}
 func (bm *BitMatrix) XorSatSolve(rhCols int) (rank int, particular []int, nullSpace [][]uint8, err error)
-\end{lstlisting} combines \code{ReducedRowEchelonForm} and \code{GeneralSolutionFromRref}.
+\end{lstlisting} combines \code{ReducedRowEchelonForm} and \code{GeneralSolutionFromRref}. Hence this method
+has a time complexity of \LO{n^3}.
 \end{implementation}
 
 \section*{Tool and computational resource disclosure}
